@@ -1,62 +1,150 @@
-# Segmentation
+---
+title: "Mapping buildings with semantic segmentation"
+subtitle: "Train a U-Net on aerial imagery with TorchGeo and Lightning"
+toc: true
+---
+
+A [classifier](classification.qmd) can tell you that a tile looks residential. Where exactly are the buildings? If you need to estimate how much land they cover, a single label for the entire image leaves most of the question unanswered.
+
+In this lesson you will make a prediction for every pixel. You will check an image against its labels, fine-tune a U-Net and decide whether the resulting map is useful. Pay special attention to the empty tiles. A model can get nearly every pixel right while missing every building.
+
+[Open the building segmentation lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/segmentation.ipynb){.btn .btn-primary}
+
+Choose a GPU runtime in Colab for speed. A CPU also works. You need basic Python and some familiarity with tensors. The lab downloads about 1 GB of imagery plus encoder weights and installs TorchGeo. Allow 2 GB of disk for data and model files in addition to your Python environment.
+
+## Read the labels before training
+
+![From left to right, an RGB chip, the binary reference mask and an overlay. Compare the corners of the roofs with the highlighted area.](images/segmentation/alignment.png){fig-alt="One LandCover.ai training chip alongside its building mask and the same mask overlaid on the image."}
+
+Each white pixel in the middle panel has the label **building**. The other pixels have the label **background**, including roads, trees and water. The overlay on the right is a useful first test. If all the masks sit several pixels away from their roofs, investigate the imagery and labels before changing the model.
+
+This is **semantic segmentation**. Pixels belonging to two adjacent houses share the same class. If they touch in the mask, counting connected regions might turn two houses into one.
+
+- For **instance segmentation**, each house gets its own object mask. This is useful when the question is how many houses there are.
+- **Panoptic segmentation** also labels the surrounding landscape, combining individual objects with continuous regions such as woodland. See this [remote sensing example](https://www.mdpi.com/2072-4292/14/4/965).
+
+The same distinction applies to other targets. A flood extent map can be one binary mask. A crop inventory might need both the class of each pixel and a separate boundary for each field.
+
+### Annotating your own images
+
+You can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, [rasterize the polygons](https://gdal.org/programs/gdal_rasterize.html) onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.
+
+Decide whether to trace a visible roof or the footprint at ground level. They can be displaced in an off-nadir view. Write down how to treat shadows, trees covering roofs and partially visible buildings. If an area has not been labelled, give it an ignore value and exclude it from the loss and metrics. Otherwise the model learns that missing annotations mean background.
+
+## Build an honest split
+
+[LandCover.ai](https://landcover.ai.linuxpolska.com/) contains 41 RGB aerial orthophotos of Poland at 25 or 50 cm per pixel. The original labels distinguish buildings, woodland, water and roads [@boguszewski2021]. We use TorchGeo's pre-cut 512 × 512 chips and turn class 1 into our positive class.
+
+A random chip split could put one end of a street in training and the other in testing. The notebook groups chips by their parent photograph **before sampling**. For example, the final underscore separates the photograph ID from the chip number. We use a custom split, so these results should not be compared directly with published benchmark scores.
+
+| Split | Parent photographs | Chips | How we choose them |
+|:--|--:|--:|:--|
+| Training | 29 | 256 | 192 with at least 1% building cover and 64 empty |
+| Validation | 6 | 160 | Random chips, regardless of building cover |
+| Test | 6 | 160 | Random chips from the remaining photographs |
+
+Why deliberately seek out buildings during training? A field with no buildings can teach the model to suppress false alarms, but a succession of empty fields gives it few examples of what a roof looks like. We use the reference masks to choose **training** chips only. We keep empty chips in both evaluation splits and save all the IDs to `building-split.csv`.
+
+Grouping by photograph reduces one source of leakage. Nearby photographs can still share the same landscape. For deployment elsewhere, hold out entire towns or regions and test against imagery from the intended sensor.
+
+## Prepare a batch
+
+We resize both inputs to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.
+
+The notebook uses different interpolation rules for the two grids.
+
+```python
+image = F.resize(sample["image"] / 255, [size, size], antialias=True)
+mask = F.resize(sample["mask"][None], [size, size], InterpolationMode.NEAREST)[0]
+target = (mask == 1).long()
+```
+
+Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.
+
+## How the U-Net makes a map
+
+U-Net was originally developed for biomedical images [@ronneberger2015]. Its design also suits aerial imagery. To recognise a building, it helps to see the surrounding garden and street. To draw its boundary, it helps to retain the exact location of a roof edge.
+
+1. The **encoder** repeatedly reduces spatial resolution while learning features over larger areas. We start with a ResNet-18 trained on ImageNet.
+2. The **decoder** upsamples the features to recover spatial detail. Skip connections bring in fine-scale features from the encoder at matching resolutions.
+3. A final layer produces one raw score, or logit, per pixel. Applying a sigmoid gives a score between zero and one. The lab marks a pixel as building when its score exceeds 0.5.
+
+Follow a batch of 16 chips. The image tensor has shape `[16, 3, 160, 160]`. The U-Net returns `[16, 1, 160, 160]`. Removing the singleton channel aligns its scores with the `[16, 160, 160]` target masks.
+
+### Fine-tune with Lightning
+
+```python
+task = BuildingTask(
+    model="unet", backbone="resnet18", weights=True,
+    task="binary", loss="dice", lr=0.001
+)
+best = ModelCheckpoint(
+    monitor="val_OverallJaccardIndex", mode="max", save_weights_only=True
+)
+```
+
+The notebook defines `BuildingTask` as a short subclass of TorchGeo’s `SemanticSegmentation`. It keeps the training and validation steps and adds a cosine learning rate schedule. The first updates are larger and the last ones are smaller. Lightning runs 20 epochs with 16 batches of 16 training chips per epoch. Both the encoder and the new decoder learn. Dice loss encourages overlap with foreground pixels, which are scarce in this dataset. The notebook restores the checkpoint with the highest validation building IoU before looking at the test predictions.
+
+## Measure the building pixels
+
+Imagine a reference roof covering 100 pixels. The model finds 80, misses 20 and wrongly includes 10 pixels of driveway. The intersection contains 80 pixels. The union contains the entire reference roof plus the 10 extra pixels, giving **80 / 110 = 72.7% IoU**.
+
+| Metric | Question | Roof example |
+|:--|:--|--:|
+| Precision | How many predicted building pixels were correct? | 80 / 90 = 88.9% |
+| Recall | How many reference building pixels were found? | 80 / 100 = 80.0% |
+| Intersection over union | How much of the combined area overlaps? | 80 / 110 = 72.7% |
+| Dice | How large is twice the overlap relative to the two areas added together? | 160 / 190 = 84.2% |
+
+The notebook adds up true positives, false positives and false negatives across the entire test split before dividing. Larger buildings therefore contribute more pixels. A correctly empty tile contributes nothing to the union. A false building on an empty tile increases the denominator. If the entire split has no reference or predicted buildings, IoU is undefined.
+
+### Test results
+
+The best validation building IoU was 54.3% at epoch 18. We restored those weights and evaluated all 160 test chips at the fixed 0.5 threshold. Only 47 of the original test chips contain any building pixels.
+
+| Predictor | Pixel accuracy | Building IoU | Precision | Recall | Dice |
+|:--|--:|--:|--:|--:|--:|
+| Always background | 98.75% | 0% | Undefined | 0% | 0% |
+| U-Net | 99.13% | 47.24% | 66.18% | 62.28% | 64.17% |
+
+The two accuracy values differ by less than half a percentage point. Yet the U-Net found **31,891 of the 51,209 building pixels**. It missed 19,318 and marked 16,296 background pixels as building. If you were using this map to guide a survey, where would you send a human reviewer first?
+
+![Two test chips. Teal shows correctly detected buildings, orange shows false alarms and purple shows missed building pixels.](images/segmentation/predictions.png){fig-alt="Rows show the RGB input, reference mask, probability map and errors. Several houses are detected in the first example. The second shows long buildings with large missing sections."}
+
+The top row has the most correctly detected building pixels. Look at the white roof just above the road. The model captures most of it, but rounds off the corners and merges some neighbouring surfaces. In the bottom row, the chip with the most pixel errors, the model picks up only parts of the long roofs. This would make estimates of their area unreliable.
+
+These examples were selected to show the extremes. A separate check on 320 unused chips from the same six test photographs gave 47.30% IoU. This supports using the model as a starting point for reviewing similar imagery. It does not establish performance in a different region.
+
+## Use the model on another chip
+
+The notebook exports `building-unet.pt` with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes `buildings.png`. To try your own image, change `path` to an RGB aerial chip covering a similar ground area.
+
+The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, process large images in overlapping windows and merge scores before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.
+
+### Try it yourself
+
+1. Find a roof boundary with errors. What pattern would you expect if the whole mask were shifted slightly east?
+2. Suppose an analyst must review each predicted building. Would you try a higher or lower threshold first? Run the comparison on **validation** chips.
+3. What would change if you wanted separate building counts instead of total building area?
+
+::: {.callout-tip collapse="true"}
+## Check your reasoning
+
+A shifted prediction would tend to miss the western edge and include extra pixels on the eastern edge. Raising the threshold can remove false positives but may also erode or break up roofs. Compare precision and recall, then inspect whole objects. Counting buildings requires separating adjacent structures. Start with an instance-labelled validation set and measure object-level errors.
+:::
+
+## Further viewing and code
 
 {{< video https://youtu.be/0I1TOOGfdZ0 >}}
 
-Segmentation is a technique which assigns a single label to *each pixel* in an image, allowing the identification of regions of an image that contain the same target class, and the boundaries between regions. Specifically this technique is often referred to as *semantic* segmentation, in orer to distinguish it from *instance segmentation* and *panoptic segmentation*, which are specialist techniques I will discuss later in this post. However when people say 'segmentation' they are usually referring to semantic segmentation, so I will drop the use of 'semantic' and just refer to 'segmentation'. Since an image is worth a thousand words, I refer to the image below which shows an image which has been manually annotated[^1] as training data for a (semantic) segmentation model. In this image each colour represents a single class, and all pixels in the image are assigned a class:
+- The [segmentation collection](https://github.com/satellite-image-deep-learning/techniques#segmentation) groups examples by target. Compare a road network with a compact building. A small break can disconnect a road with little effect on IoU.
+- [BuildingExtraction](https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/README.md) documents a transformer approach on WHU. Inspect how it prepares a separate benchmark and reports IoU and F1. Its scores use different data.
+- [HED-UNet](https://github.com/khdlr/hed-unet/blob/014b12d27571e01f18bcfc634705fd99f8434c8c/README.md) combines boundary detection and segmentation. Before comparing results, establish which tiles and boundary masks were held out.
 
-<p align="center">
-  <img src="images/segmentation/seg-main.png" width="400" />
-</p>
+## Run notes and credits
 
-As shown in the example above, a common use case for image segmentation is to label the land use & land cover in an image, which is a multi-class labelling challenge. However segmentation can also be used to identify single classes against a background, e.g. to segment floodwater or fire. To give an idea of the many targets used with this technique I refer you to the [segmentation section](https://github.com/robmarkcole/satellite-image-deep-learning#Segmentation) in my repository, and summarise the main ones here:
+This AI-assisted lesson was run on CPU with Python 3.12.11, PyTorch 2.16.0, TorchGeo 0.10.1, Lightning 2.6.6 and segmentation-models-pytorch 0.6.0. Training and checkpoint selection took about eight minutes locally. A clean GitHub Actions CPU job completed in 6 minutes 35 seconds. Colab GPU timing and independent review are pending.
 
-- Roads & buildings
-- Vegetation, typically crops or trees
-- Water, coastlines & floods
-- Fire, smoke & burn areas
-- Landslides
-- Glaciers
-- Large manmade structures including solar panels & swimming pools
+The alignment and prediction figures use cropped, resized and annotated [LandCover.ai imagery and labels](https://landcover.ai.linuxpolska.com/) by Adrian Boguszewski, Dominik Batorski, Natalia Ziemba-Jankowska, Tomasz Dziedzic and Anna Zambrzycka. The dataset and these adapted figures are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Keep the attribution and licence with the images and check permissions before commercial use.
 
-The segmentation of roads & buildings has a clear commercial use for mapping urban areas, and there are many publications on this use case. Vegetation is of interest to identify changes to land use (e.g. deforestation) or to identify vegetation that might impact some critical infrastructure such as power lines or railways. Identification of fire and floodwater is useful to first responders in an emergency situation, and these techniques may be integrated into live monitoring tools. For more on these use cases see the section [Disaster response](https://github.com/robmarkcole/satellite-image-deep-learning#disaster-response) in my repository. In a later blog post I might dive into some of these use cases in more detail, but for now lets move onto a quick discussion of how data is annotated for image segmentation.
-
-## Annotation
-Image annotation for segmentation can be very time consuming since every pixel must be reviewed by the annotator. Furthermore there are two common approaches to supplying annotations and this can lead to confusion. These are:
-
-1. Pixel level masks (Masks)
-2. Polygon boundaries (Geometries)
-
-The first approach is that annotation is provided as pixel level mask files. These mask files are images (jpeg, png or tif) that are the same size as the image they are annotating, and they are typically 8 bit images i.e. with integer pixel values in the range 0 to 255. If your task had two classes, say background and floodwater, this mask image would use pixel values of 0 to represent background, and another value (say 255) to represent floodwater. The mask images are accompanied with a text file that lists the mapping of pixel value to class value - this is typically a python dictionary dumped to a json file.
-
-In the second approach, a text file is provided which lists the polygon boundaries (or Geometry) of all regions in an image. This is also a popular format since:
-
-- Annotating every pixel in an image is very time consuming, so often a polygon tool is use to trace the outline of a region instead
-- Just storing the polygon data can be much more efficient than creating a mask image for every file, reducing storage and transfer costs
-- Polygons are used to represent objects in GIS[^2] system using the GeoJSON format, so annotations can be created by exporting from these systems
-
-Note that it is relatively straightforward to generate mask files from polygons using [gdal_rasterize](https://gdal.org/programs/gdal_rasterize.html), but going the other direction (masks to polygons) is challenging. Also you typically must use annotation software to visualise polygons, wheres a mask image can be viewed with the image viewer in any operating system. Nevertheless if you use dedicated image annotation software, then that software will handle all of the details of generating and exporting annotations in your preferred/required format. It is more common to see polygon annotations for datasets of manmade structures (e.g. buildings) and rarer to see this for natural classes, e.g. fire would be very awkward to represent with polygons. I will cover the practical aspects of annotating data later in this post. One final note that annotation is a requirement for supervised segmentation, but unsupervised segmentation is also possible where annotation is not required (e.g. K-means clustering). However unsupervised techniques bring their own set of challenges and are beyond the scope of this post. If you want to read more on unsupervised techniques see [this section](https://github.com/robmarkcole/satellite-image-deep-learning#self-supervised-unsupervised--contrastive-learning) in my repository. Let us now move on to review annotated open source datasets.
-
-## Datasets
-There are a very large number of semantic segmentation datasets available online, varying in spatial resolution, sensor modality and target class (vegetation, building etc). A couple of places I recommend checking for datasets include my own repository [here](https://github.com/robmarkcole/satellite-image-deep-learning/blob/master/assets/datasets.md) (search for 'segmentation'), the [Awesome_Satellite_Benchmark_Datasets](https://github.com/Seyed-Ali-Ahmadi/Awesome_Satellite_Benchmark_Datasets) repository (search for 'SemSeg') and the [Earth Observation Database](https://eod-grss-ieee.com/). For datasets that can easily be loaded into pytorch check the [datasets in torchgeo](https://torchgeo.readthedocs.io/en/latest/api/datasets.html). There are also a couple of research repositories that provide good integration of models with datasets, for example [GeoSeg](https://github.com/WangLibo1995/GeoSeg) and [mmsegmentation](https://github.com/open-mmlab/mmsegmentation). If you simply want a small dataset for learning purposes I recommend the [Dubai dataset](https://www.kaggle.com/datasets/humansintheloop/semantic-segmentation-of-aerial-imagery). Further references for the Dubai dataset are [here](https://github.com/robmarkcole/satellite-image-deep-learning/blob/master/assets/datasets.md#kaggle---dubai-segmentation).
-
-## Selecting & training models
-A very successful model for semantic segmentation is the Unet. This model was [published in 2015](https://arxiv.org/abs/1505.04597) and many modern models are essentially refinements of this model (e.g. Unet++ & RSUnet). There are many implementations of the Unet but the one I typically begin with is available in fastai via the [unet_learner](https://docs.fast.ai/vision.learner.html#unet_learner). Fastai makes it straightforward to perform transfer learning[^3] and experiment with different pretrained encoders, but is also very limited in the segmentation metrics available (Dice & Jaccard). When you want to progress to a more fully featured library for segmentation I suggest checking out [segmentation_models.pytorch](https://github.com/qubvel/segmentation_models.pytorch) (also available in Keras [here](https://github.com/qubvel/segmentation_models)). This library features a set of modern models, and also benefits from a simple API which enables rapid experimentation. A limitation of the Unet is that the boundaries of regions tend to be quite noisy, so it is useful to be able to experiment with a wide range of models via a single API. This is also possible using the [SemanticSegmentationTask](https://torchgeo.readthedocs.io/en/latest/api/trainers.html#torchgeo.trainers.SemanticSegmentationTask) in TorchGeo. If you want to experiment with a very modern model checkout SegNeXt, which was [published in 2022](https://arxiv.org/abs/2209.08575). This paper provides a comparison of model performance on the iSAID remote sensing dataset (shown below), highlighting the significance of model choice.
-
-<p align="center">
-  <img src="images/segmentation/segnext.png" width="400" />
-</p>
-
-## Panoptic segmentation
-Panoptic segmentation combines semantic and instance segmentation, so that all pixels in the image are labelled i.e. as foreground objects or background. The image below is from the paper [Panoptic Segmentation Meets Remote Sensing](https://www.mdpi.com/2072-4292/14/4/965) and compares (A) Original image, (B) semantic segmentation, (C) instance segmentation, and (D) panoptic segmentation. A significant challenge to using this technique is that annotation will be very labour intensive, and I suspect that this is why there are relatively few publications on this technique. Again to read further see the [Panoptic segmentation](https://github.com/robmarkcole/satellite-image-deep-learning#panoptic-segmentation) section of my repository.
-
-<p align="center">
-  <img src="images/segmentation/panoptic.png" width="500" />
-</p>
-
-## How to approach your first segmentation project
-For your first project I will assume you are working on a custom dataset that you will create. You should first consider which of the segmentation techniques you require, but if in doubt try semantic segmentation first since this requires the least annotation time. A good first project should focus on the simplest case of binary segmentation (i.e. of a target class vs background) as this will minimise annotation time. Aim to create a dataset of images where there is a good balance of the target to background in the images, in order to avoid working with a highly imbalanced dataset. If your target class is easily distinguished from background then this is likely to be a relatively straightforward problem and you could begin experiments with a smaller training dataset of say 50-75 images. Note that annotation quality is very important, particularly with smaller datasets, so take the time to perform accurate annotations. Annotating every pixel in an image is very time consuming, and it is more common to perform annotation with polygons. There are however many annotation platforms that provide a 'smart assist' to speed up annotation. These often use a region growing algorithm to allow pixel level annotation using only a few points as input from the annotator. One annotation platform I am familiar with that offers this kind of functionality is [Roboflow](https://roboflow.com/robincole). You could also create your own polygon annotation tool using Streamlit, and [I did this recently](https://github.com/robmarkcole/streamlit-segmentation-app) since I discovered a heuristic (thresholding in my case) that worked particularly well for outlining the target class I was annotating.
-
-Once you have your dataset, create train, validation and a holdout test set, and begin training experiments using a Unet. As I mentioned earlier I will often used fastai for this initial training, and the goal is to establish a baseline performance you can achieve. It is important to evaluate not just your chosen metric (e.g. IOU[^4]) but also visualise predictions from the model. You may find that poor metrics are actually a result of poor & inaccurate annotation, and this can be used to refine your annotation approach. Once you have established a credible baseline performance, begin experiments with model type, data augmentation and hyperparameter tuning. However you should also be regularly evaluating where your model is performing poorly, and adding more training examples for these cases. Once you have achieved satisfactory peformance you could then consider post processing of the model outputs, for example to generate polygon outlines of buildings or roads that can then be displayed in a GIS system. For further inspiration see the [Segmentation](https://github.com/robmarkcole/satellite-image-deep-learning#Segmentation) section of my repository.
-
-## Exercise notebook
-The exercise notebook for this lesson is available to [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/segmentation.ipynb)
+## References

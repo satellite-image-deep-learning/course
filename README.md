@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. Other chapters are works in progress.
 
 ## Build and check
 
@@ -14,7 +14,7 @@ python3 tools/validate_course.py
 quarto preview
 ```
 
-The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions checks feature branches and pull requests. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
+The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
 
 ## Run the classification labs
 
@@ -28,6 +28,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 not
 ```
 
 Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It installs TorchGeo and downloads the 2.07 GB EuroSAT multispectral archive. Allow 3 GB for data. The notebook checks the original split digest, extracts only 1,500 TIFFs and caches their tensors in memory. CUDA runs three paired seeds, CPU runs one by default. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+
+## Run the building segmentation lab
+
+Open [segmentation.ipynb](notebooks/segmentation.ipynb) in a fresh Colab runtime, preferably with a GPU. For CPU verification use the same local setup as above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/segmentation.ipynb
+```
+
+The lab downloads the LandCover.ai archive (1.02 GB) and a pretrained ResNet-18 encoder. Allow 2 GB for data and model files. Keep building-split.csv, building-unet.pt and buildings.png outside Git. The data and [two derived figures](images/segmentation/ATTRIBUTION.md) have separate CC BY-NC-SA 4.0 terms.
 
 ## Prepare chapter sources
 

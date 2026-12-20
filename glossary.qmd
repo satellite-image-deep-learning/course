@@ -31,3 +31,15 @@ Correct predictions divided by all predictions. Overall accuracy gives frequent 
 **Confusion matrix**
 
 Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.
+
+**Mask**
+
+A grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).
+
+**Intersection over union (IoU)**
+
+For a target class, divide the number of pixels shared by the prediction and reference by the number in either one. Also called the Jaccard index.
+
+**Dice score**
+
+Twice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.

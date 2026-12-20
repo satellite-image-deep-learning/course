@@ -27,12 +27,12 @@ website:
     contents:
       - index.qmd
       - classification.qmd
+      - segmentation.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
           - introduction.qmd
           - regression.qmd
-          - segmentation.qmd
           - object-detection.qmd
           - change-detection.qmd
       - section: "Planned advanced techniques"
