@@ -62,13 +62,14 @@ for path, page in pages.items():
         elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
             errors.append(f"{path.name}: missing anchor {link}")
 
-lab = Path("notebooks/classification.ipynb")
-check_lab(lab)
 chapter = pages.get(SITE / "classification.html")
-if not chapter or COLAB + str(lab) not in chapter.links:
-    errors.append("Missing classification lab link")
+for name in ("classification", "classification-torchgeo"):
+    lab = Path(f"notebooks/{name}.ipynb")
+    check_lab(lab)
+    if not chapter or COLAB + str(lab) not in chapter.links:
+        errors.append(f"Missing link to {lab}")
 if not chapter or "helber2019" not in chapter.citations:
     errors.append("Missing EuroSAT citation")
 if errors:
     raise SystemExit("\n".join(sorted(set(errors))))
-print(f"Checked {len(pages)} pages and the classification notebook")
+print(f"Checked {len(pages)} pages and both classification notebooks")

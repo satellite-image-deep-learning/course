@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The classification lab teaches the PyTorch training loop on CPU. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. Other chapters are works in progress.
 
 ## Build and check
 
@@ -16,9 +16,9 @@ quarto preview
 
 The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions checks feature branches and pull requests. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
 
-## Run the classification lab
+## Run the classification labs
 
-Open the notebook in Google Colab with a CPU runtime and run all cells. For local verification use a fresh Python environment.
+Open either notebook in Google Colab with a CPU runtime and run all cells. For local verification use a fresh Python environment.
 
 ```sh
 python3 -m venv .venv
@@ -27,7 +27,7 @@ python -m pip install nbconvert ipykernel
 jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=300 notebooks/classification.ipynb
 ```
 
-The first cell installs the four direct lab dependencies. The run downloads about 95 MB from Zenodo and writes the split and an executed notebook under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split. For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It downloads EuroSAT100 (about 7.4 MiB) and installs the larger TorchGeo stack. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
 
 ## Prepare chapter sources
 

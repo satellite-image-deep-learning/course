@@ -8,11 +8,15 @@ A motorway runs diagonally across a field. Most pixels show vegetation. If you h
 
 That choice matters before you write any code. A transport planner searching for roads and an ecologist measuring grassland could want different answers from the same pixels. In this lesson the dataset supplies one label per tile, and we train a model to predict that label.
 
-[Open the lab in Google Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb){.btn .btn-primary}
+Start with the manual PyTorch loop or jump to [example 2, comparing RGB and multispectral imagery](#torchgeo).
+
+## Example 1. Train a CNN in plain PyTorch
+
+[Open the PyTorch lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb){.btn .btn-primary}
 
 Use a CPU runtime and run the cells in order. The lab downloads about 95 MB. You need basic Python and familiarity with tensors. By the end you should be able to train a small convolutional neural network (CNN), read a confusion matrix and explain why a high score on familiar imagery might fail in a new area.
 
-## What is the prediction?
+### What is the prediction?
 
 A **single-label classifier** chooses one class from a fixed list. It can tell you which tiles to inspect first. To trace the road itself, you would need labels for individual pixels, a task called semantic segmentation. To record both road and vegetation as present, you would need a multilabel dataset.
 
@@ -22,7 +26,7 @@ The [EuroSAT dataset](https://github.com/phelber/EuroSAT) contains 27,000 Sentin
 
 Look for the regular outlines of fields and the fine texture of rooftops. **Forest** describes a type of cover. **Industrial** describes how an area is used. The latter can require clues from several objects and their surroundings. A single roof may tell you very little.
 
-## Decide how to test the model
+### Decide how to test the model
 
 The notebook shuffles sorted filenames within each class using a fixed seed, then writes the chosen filenames and labels to `split.csv`. Keep that file with your results. A seed alone is hard to interpret if someone changes the input ordering.
 
@@ -40,7 +44,7 @@ Start with a constant classifier. Every training class occurs equally often, so 
 The three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See the [glossary](glossary.qmd) for spatial leakage.
 :::
 
-## Follow one batch
+### Follow one batch
 
 The notebook decodes the selected JPEGs and scales pixel values to the interval from 0 to 1. A full batch has shape `[32, 3, 64, 64]` in PyTorch. The first number counts images. The others give channels, height and width. The label tensor contains 32 integer class indices.
 
@@ -48,7 +52,7 @@ A convolution slides a small learned filter over each image. Early filters can r
 
 The output has shape `[32, 10]`. Each row contains raw scores called **logits**. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalization twice.
 
-### The training loop
+#### The training loop
 
 These are the updates inside each epoch in the [notebook](https://github.com/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb). Trace the five operations on one batch before running all six epochs.
 
@@ -70,9 +74,9 @@ for x, y in loader:
 
 For validation, call `model.eval()` and use `torch.no_grad()`. They solve different problems. Evaluation mode tells batch normalization to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to `model.train()` before the next epoch.
 
-Later labs will move this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.
+The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.
 
-## Read a real result
+### Read a real result
 
 In the reference run, training loss fell from 1.705 to 0.974. Validation accuracy peaked at 61.5% in epoch three and finished at 43.5%. A falling training loss does not guarantee better predictions on unseen tiles. We kept the six-epoch rule for this demonstration. The final model correctly classified **123 of 300 test tiles (41%)**.
 
@@ -87,13 +91,13 @@ Read the **Residential** row first. All 30 residential tiles were found. Now rea
 
 Imagine reviewing every positive prediction by hand. You would inspect three false alarms for every correct hit. Meanwhile, the model failed to recognise a single AnnualCrop or PermanentCrop test tile. The overall score hides both problems.
 
-## Inspect mistakes
+### Inspect mistakes
 
 ![Four errors from the same run. The first line gives the dataset label and the second gives the model prediction.](images/classification/mistakes.png){fig-alt="An annual crop predicted as herbaceous vegetation, forest as river, vegetation as residential and highway as vegetation."}
 
 Look at the highway on the right. The road occupies a narrow strip, and averaging features over the whole tile could dilute that signal. The forest tile is dark blue-green. Colour alone might make water plausible. These are hypotheses. To test the first, compare errors on tiles with different road widths. To test the second, examine whether the same confusion persists with near-infrared imagery.
 
-### Try it yourself
+#### Try it yourself
 
 1. Find two errors in your own run. Record the filenames and one visible clue for each prediction. What extra observation would help you decide?
 2. A colleague wants to use this classifier to find every highway tile. Calculate Highway recall from the figure. Would you deploy it?
@@ -105,6 +109,63 @@ Look at the highway on the right. The road occupies a narrow strip, and averagin
 The Highway row has nine correct predictions out of 30. At 30% recall this model misses seven in ten highway tiles. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.
 :::
 
+## Example 2. Does colour tell the whole story? {#torchgeo}
+
+[Open the TorchGeo and Lightning lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/classification-torchgeo.ipynb){.btn .btn-primary}
+
+The first CNN confused crops and other vegetation. Would information beyond visible light help? Before you run this experiment, pick two classes you expect to benefit and write down why.
+
+Use a fresh CPU runtime for this notebook. [TorchGeo](https://github.com/torchgeo/torchgeo) adds more dependencies, so installation may take a few minutes. Its EuroSAT100 teaching subset is a small download (about 7.4 MiB). Each class has six training tiles, two validation tiles and two test tiles.
+
+### What the frameworks do
+
+In the first lab you wrote each update by hand. Here is the core of the all-band run. The notebook wraps it in a function so we can change the inputs and repeat it.
+
+```python
+data = EuroSAT100DataModule(
+    root="data/eurosat100", download=True, checksum=True, batch_size=10
+)
+task = Classification(
+    model="resnet18", weights=None, in_channels=13, num_classes=10, lr=0.001
+)
+trainer = Trainer(accelerator="cpu", max_epochs=3, logger=False,
+                  enable_checkpointing=False)
+trainer.fit(task, datamodule=data)
+trainer.test(task, datamodule=data)
+```
+
+| In the first lab | In the second lab |
+|:--|:--|
+| Select filenames, decode images and make batches | TorchGeo's data module loads fixed splits and normalizes each band |
+| Define the network, loss and optimizer | TorchGeo's classification task configures them and calculates metrics |
+| Write the epoch loop and switch modes | Lightning's trainer runs the updates, validation and final test |
+
+### Change one thing at a time
+
+Both runs start from the same multispectral TIFFs. For the **RGB condition** we keep B04, B03 and B02 and zero the ten other channels after normalization. For the **multispectral condition** we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.
+
+![The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.](images/classification/bands.png){fig-alt="Side-by-side views of the same EuroSAT100 tile with channels B04, B03, B02 and B08, B04, B03."}
+
+Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalized measurements.
+
+### Compare the runs
+
+In this CPU run, the all-band model classified **four to seven more tiles correctly** than the RGB model at each seed. Both models started from scratch and trained for three epochs.
+
+![Each line connects runs with the same seed on the same 20 test tiles.](images/classification/paired.png){fig-alt="Seed 7 rises from 3 to 10 correct, seed 42 from 4 to 11 and seed 123 from 6 to 10." width=560}
+
+| Seed | RGB correct | All bands correct | Extra correct |
+|---:|---:|---:|---:|
+| 7 | 3 / 20 | 10 / 20 | +7 |
+| 42 | 4 / 20 | 11 / 20 | +7 |
+| 123 | 6 / 20 | 10 / 20 | +4 |
+
+Across the three seeds, mean accuracy rose from **21.7% to 51.7%**. Repeating training tells us how sensitive the result is to initialization and batch order. There are still only 20 distinct test images. This experiment cannot tell us which of the ten extra bands helped, or how well the model would transfer to a new country.
+
+Do not compare these scores directly with the 41% in example 1. The network, training budget, data representation and test set all changed. Compare the two conditions **within each seed**. A single extra correct prediction changes accuracy by five percentage points here.
+
+**Next experiment.** Keep only B08 in addition to RGB. What would you learn if that fourth band gave a similar result to all 13? For a stronger test, choose the protocol in advance and use a larger geographically separated split such as [EuroSATSpatial](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py).
+
 ## Where to go next
 
 - [EuroSAT paper and dataset](https://github.com/phelber/EuroSAT) explain how the labels were defined. Inspect the multispectral version before designing an infrared experiment.
@@ -113,7 +174,7 @@ The Highway row has nine correct predictions out of 30. At 30% recall this model
 
 ## Run notes and credits
 
-AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The clean run took about 35 seconds including download on the test machine. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
+AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 35 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 71 seconds with dependencies already installed. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
 
 Images are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt).
 

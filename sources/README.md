@@ -17,3 +17,11 @@ On 2026-12-20, a fresh local CPU notebook run on Apple silicon took 35 seconds i
 The initial model struggled with several classes. After adding batch normalization, the final evaluation reserved the last 30 shuffled filenames per class, disjoint from the development evaluation. The saved split.csv SHA-256 was cefe19ef1244757491902db893c6048c052b6fe467681ccca2ccc46feea91c11. The fixed sixth epoch reached 43.5% validation accuracy. Test accuracy was 41% versus 10% for the constant predictor. The three plots in images/classification are notebook outputs in cell order. Check these against the same run whenever refreshing them.
 
 Independent review and a fresh Colab run are pending. Record reviewer time and any corrections before expanding to subsequent chapters.
+
+## TorchGeo and Lightning extension
+
+- [EuroSAT100](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py) defines the band order, checksums and fixed 60/20/20 teaching split. [TorchGeo's data module](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datamodules/eurosat.py) supplies per-band normalization. Use the paired TIFF inputs within this example. The original JPEG split belongs to a separate experiment.
+- [Classification](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/classification.py) and [BaseTask](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/base.py) implement the model, cross entropy and AdamW optimizer. The [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html) manages the loops.
+- [Sentinel-2 instrument](https://sentiwiki.copernicus.eu/web/s2-mission) documents the spectral bands. EuroSAT imagery credits and licence above apply to the false-colour figure too.
+
+A local CPU run on 2026-12-20 took 71 seconds including data download with dependencies installed (Python 3.12.11, torch 2.16.0, torchgeo 0.10.1, lightning 2.6.6, timm 1.0.32). The three split files matched the SHA-256 values in EuroSAT100. For seeds 7, 42 and 123, RGB scored 3, 4 and 6 correct. The 13-band condition scored 10, 11 and 10 on the same 20 test images. The two figures are notebook outputs in cell order. An independent Colab run remains pending.

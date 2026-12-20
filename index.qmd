@@ -9,7 +9,7 @@ Can you recognise a motorway from a single tile? Could you trace it pixel by pix
 
 ## Start here
 
-[**Classify a satellite image**](classification.qmd) with a small convolutional network. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.
+[**Classify a satellite image**](classification.qmd) with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.
 
 Keep the [glossary](glossary.qmd) handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.
 
