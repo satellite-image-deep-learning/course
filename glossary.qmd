@@ -1,0 +1,33 @@
+# Glossary
+
+**Band**
+
+Measurements from one range of wavelengths. An RGB image uses three colour channels.
+
+**Ground sampling distance**
+
+The ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.
+
+**Scene and tile**
+
+A scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.
+
+**Label**
+
+The target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.
+
+**Split**
+
+Training data update model weights. Validation data guide design choices. A held-out test set measures the final choice.
+
+**Spatial leakage**
+
+Nearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.
+
+**Accuracy**
+
+Correct predictions divided by all predictions. Overall accuracy gives frequent classes more influence.
+
+**Confusion matrix**
+
+Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.

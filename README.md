@@ -1,9 +1,44 @@
-# course
-- Course website using [quarto](https://quarto.org/docs/books/)
-- Goal: create MVP course ASAP by keeping contributing simple and enabling reuse of existing material as much as possible
-- Each chapter is a markdown file that can contain links to videos, presentations and notebooks. 
-- Note the `.qmd` file format is Quarto flavour of markdown.
-- Notebooks should be self contained by including a cell for installing requirements, and runnable on Google colab
+# Deep learning with satellite and aerial imagery
+
+[Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
+
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The classification lab teaches the PyTorch training loop on CPU. Other chapters are works in progress.
+
+## Build and check
+
+Install Quarto and Python 3.12. Run from the repository root.
+
+```sh
+quarto render --fail-if-warnings
+python3 tools/validate_course.py
+quarto preview
+```
+
+The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions checks feature branches and pull requests. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
+
+## Run the classification lab
+
+Open the notebook in Google Colab with a CPU runtime and run all cells. For local verification use a fresh Python environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install nbconvert ipykernel
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=300 notebooks/classification.ipynb
+```
+
+The first cell installs the four direct lab dependencies. The run downloads about 95 MB from Zenodo and writes the split and an executed notebook under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+
+## Prepare chapter sources
+
+With a local checkout of [techniques](https://github.com/satellite-image-deep-learning/techniques), generate a candidate list using standard Python. Replace the checkout path if needed.
+
+```sh
+python3 tools/extract_resources.py ../techniques Classification EuroSAT > /tmp/eurosat-candidates.json
+diff -u sources/classification.json /tmp/eurosat-candidates.json
+```
+
+Review the diff and copy selected updates into sources/. See [source notes](sources/README.md), [authoring instructions](AGENTS.md) and the [chapter template](STYLE_GUIDE.md).
 
 ## Contributing
 Contributions are welcome! Each chapter has an Issue on this repository, feel free to comment on these issues and if you decided to work on a chapter, assign the relevant issue to yourself. Then create a fork of this repository with your changes and make a pull request. Note that notebooks must be runnable in the Google Colab environment. Useful links below:

@@ -1,6 +1,12 @@
 project:
   type: website
-  
+  render:
+    - "*.qmd"
+  resources:
+    - images/classification/EuroSAT-LICENSE.txt
+
+bibliography: references.bib
+
 website:
   title: "Deep learning with satellite & aerial imagery"
   sidebar:
@@ -19,16 +25,17 @@ website:
       - icon: youtube
         href: https://www.youtube.com/playlist?list=PLHifi5Wnkifd5ZndO2ichD_7nnB26eDBj
     contents:
-      - welcome.qmd
-      - introduction.qmd
-      - section: "Basic techniques"
+      - index.qmd
+      - classification.qmd
+      - glossary.qmd
+      - section: "Course drafts"
         contents:
-          - classification.qmd
+          - introduction.qmd
           - regression.qmd
           - segmentation.qmd
           - object-detection.qmd
           - change-detection.qmd
-      - section: "Advanced techniques"
+      - section: "Planned advanced techniques"
         contents:
           - sar.qmd
           - hyperspectral.qmd
@@ -36,12 +43,12 @@ website:
           - data-fusion.qmd
           - time-series.qmd
           - clouds.qmd
-      - section: "Applications"
+      - section: "Planned applications"
         contents:
           - urban-mapping.qmd
           - crop-monitoring.qmd
           - disaster-response.qmd
-      - section: "Appendix"
+      - section: "Planned appendix"
         contents:
           - image-preprocessing.qmd
           - dataset-preparation.qmd

@@ -1,0 +1,18 @@
+---
+title: "Welcome"
+aliases: [welcome.html]
+---
+
+![](images/banner.png){fig-alt="Deep learning with satellite and aerial imagery course banner" width=500}
+
+Can you recognise a motorway from a single tile? Could you trace it pixel by pixel, or tell when it was built? Each question calls for a different kind of prediction.
+
+## Start here
+
+[**Classify a satellite image**](classification.qmd) with a small convolutional network. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.
+
+Keep the [glossary](glossary.qmd) handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.
+
+## Contribute
+
+Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification pilot used AI assistance for drafting and code. See the chapter for its testing status.

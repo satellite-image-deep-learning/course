@@ -1,0 +1,77 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Classification",
+  "pattern": "EuroSAT",
+  "items": [
+    {
+      "line": 64,
+      "entry": "🟡 [EuroSat-Satellite-CNN-and-ResNet](https://github.com/Rumeysakeskin/EuroSat-Satellite-CNN-and-ResNet) -> Classifying custom image datasets by creating Convolutional Neural Networks and Residual Networks from scratch with PyTorch · *Training dependencies not specified.*",
+      "links": [
+        "https://github.com/Rumeysakeskin/EuroSat-Satellite-CNN-and-ResNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "rumeysakeskin/eurosat-satellite-cnn-and-resnet",
+          "Rating": "Yellow",
+          "Experiment": "EuroSat-Satellite-CNN-and-ResNet — Classifying custom image datasets by creating Convolutional Neural Networks and Residual Networks from scratch with PyTorch",
+          "Reason": "Training dependencies not specified.",
+          "Date": "2026-12-15",
+          "Revision": "a81b8a99a0d63df2fa82faefc781f23626b05718",
+          "Source": "https://github.com/rumeysakeskin/eurosat-satellite-cnn-and-resnet/blob/a81b8a99a0d63df2fa82faefc781f23626b05718/README.md",
+          "Related passage": "https://github.com/rumeysakeskin/eurosat-satellite-cnn-and-resnet/blob/a81b8a99a0d63df2fa82faefc781f23626b05718/README.md#L55",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 66,
+      "entry": "🟡 [Land-Cover-Classification-using-Sentinel-2-Dataset](https://github.com/raoofnaushad/Land-Cover-Classification-using-Sentinel-2-Dataset) -> [well written Medium article](https://raoofnaushad7.medium.com/applying-deep-learning-on-satellite-imagery-classification-5f2588b932c1) accompanying this repo but using the EuroSAT dataset · *Dependency versions not specified.*",
+      "links": [
+        "https://github.com/raoofnaushad/Land-Cover-Classification-using-Sentinel-2-Dataset",
+        "https://raoofnaushad7.medium.com/applying-deep-learning-on-satellite-imagery-classification-5f2588b932c1"
+      ],
+      "assessments": [
+        {
+          "Repository": "raoofnaushad/land-cover-classification-using-sentinel-2-dataset",
+          "Rating": "Yellow",
+          "Experiment": "Land-Cover-Classification-using-Sentinel-2-Dataset — well written Medium article accompanying this repo but using the EuroSAT dataset",
+          "Reason": "Dependency versions not specified.",
+          "Date": "2026-12-15",
+          "Revision": "6dc5f8bc1fb7a6a2ec7faa0c85371635840de32c",
+          "Source": "https://github.com/raoofnaushad/land-cover-classification-using-sentinel-2-dataset/blob/6dc5f8bc1fb7a6a2ec7faa0c85371635840de32c/README.md",
+          "Related passage": "https://github.com/raoofnaushad/land-cover-classification-using-sentinel-2-dataset/blob/6dc5f8bc1fb7a6a2ec7faa0c85371635840de32c/Land_Cover_Classification_using_Sentinel_2_Satellite_Imagery_and_Deep_Learning.ipynb",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/raoofnaushad/land-cover-classification-using-sentinel-2-dataset/blob/6dc5f8bc1fb7a6a2ec7faa0c85371635840de32c/LICENCE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 84,
+      "entry": "🟡 [image.classification.on.EuroSAT](https://github.com/canturan10/image.classification.on.EuroSAT) -> solution in pure pytorch · *Data split and saved model unclear.*",
+      "links": [
+        "https://github.com/canturan10/image.classification.on.EuroSAT"
+      ],
+      "assessments": [
+        {
+          "Repository": "canturan10/image.classification.on.eurosat",
+          "Rating": "Yellow",
+          "Experiment": "EuroSAT scene classification",
+          "Reason": "The training utility generates partitions. Identify the actual split and saved model behind the quoted accuracy.",
+          "Date": "2026-12-15",
+          "Revision": "caaee82b8d1bae9888779e5d2e60674291cedb81",
+          "Source": "https://github.com/canturan10/image.classification.on.eurosat/blob/caaee82b8d1bae9888779e5d2e60674291cedb81/README.md",
+          "Related passage": "https://github.com/canturan10/image.classification.on.eurosat/blob/caaee82b8d1bae9888779e5d2e60674291cedb81/README.md#L43",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/canturan10/image.classification.on.eurosat/blob/caaee82b8d1bae9888779e5d2e60674291cedb81/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

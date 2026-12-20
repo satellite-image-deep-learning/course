@@ -130,3 +130,11 @@ dmypy.json
 
 /.quarto/
 _site/*
+
+# Local notebook runs
+/data/
+/notebooks/data/
+split.csv
+*.nbconvert.ipynb
+
+**/*.quarto_ipynb
