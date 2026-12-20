@@ -24,10 +24,10 @@ Open either notebook in Google Colab with a CPU runtime and run all cells. For l
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install nbconvert ipykernel
-jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 notebooks/classification.ipynb
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 notebooks/classification.ipynb
 ```
 
-Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It downloads EuroSAT100 (about 7.4 MiB) and installs the larger TorchGeo stack. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It installs TorchGeo and downloads the 2.07 GB EuroSAT multispectral archive. Allow 3 GB for data. The notebook checks the original split digest, extracts only 1,500 TIFFs and caches their tensors in memory. CUDA runs three paired seeds, CPU runs one by default. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
 
 ## Prepare chapter sources
 

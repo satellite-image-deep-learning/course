@@ -24,7 +24,7 @@ Using the same environment, split and batch size, train for 30 epochs with cosin
 
 The previous results motivated the revision, so the original test split serves as a comparison. A separate CPU reload of the saved weights classified 216 of 300 additional tiles correctly. To reconstruct this supplementary check, exclude the lab split and the earlier development test tiles (positions 120 through 149 in each class after the notebook shuffle). Iterate over sorted class names, drawing 30 paths per class without replacement from the remaining sorted filenames with one NumPy default_rng(2026). No geographic independence is implied.
 
-## TorchGeo and Lightning extension
+## Earlier EuroSAT100 pilot
 
 - [EuroSAT100](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py) defines the band order, checksums and fixed 60/20/20 teaching split. [TorchGeo's data module](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datamodules/eurosat.py) supplies per-band normalization. Use the paired TIFF inputs within this example. The original JPEG split belongs to a separate experiment.
 - [Classification](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/classification.py) and [BaseTask](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/base.py) implement the model, cross entropy and AdamW optimizer. The [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html) manages the loops.
@@ -33,3 +33,9 @@ The previous results motivated the revision, so the original test split serves a
 The initial three-epoch CPU run on 2026-12-20 took 71 seconds including data download with dependencies installed (Python 3.12.11, torch 2.16.0, torchgeo 0.10.1, lightning 2.6.6, timm 1.0.32). The three split files matched the SHA-256 values in EuroSAT100. For seeds 7, 42 and 123, RGB scored 3, 4 and 6 correct. The 13-band condition scored 10, 11 and 10 on the same 20 test images.
 
 The revised 12-epoch runs used the same software versions, splits and seeds, selecting the minimum validation loss for each model. The full notebook took 95 seconds on CPU, including data download. RGB scored 7, 9 and 6 correct. The 13-band condition scored 10, 11 and 10. The two figures are notebook outputs in cell order. An independent Colab run remains pending.
+
+## Matched multispectral experiment
+
+Use the [TorchGeo EuroSAT archive](https://huggingface.co/datasets/torchgeo/eurosat/tree/1ce6f1bfb56db63fd91b6ecc466ea67f2509774c) and the [0.10.1 band definitions and checksum](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py). Rebuild the JPEG manifest from TIFF names and check its digest against the first lab before extraction. All 1,500 IDs and assignments matched the original CSV. These custom splits replace TorchGeo's default lists. The lab caches only the selected samples.
+
+The CPU reference run used the same package versions as the earlier TorchGeo pilot. Seed 42, 12 epochs, batch size 50, minimum validation loss. RGB scored 208/300 and all bands scored 240/300. The paired run took 140.5 seconds after data preparation. The bands and paired figures are from this execution. CUDA defaults to three seeds. Colab and CUDA timings have not been verified.

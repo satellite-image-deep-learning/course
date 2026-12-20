@@ -132,21 +132,21 @@ The Highway row has 11 correct predictions out of 30. At 36.7% recall this model
 
 The first CNN confused crops and other vegetation. Would information beyond visible light help? Before you run this experiment, pick two classes you expect to benefit and write down why.
 
-Use a fresh CPU runtime for this notebook. [TorchGeo](https://github.com/torchgeo/torchgeo) adds more dependencies, so installation may take a few minutes. Its EuroSAT100 teaching subset is a small download (about 7.4 MiB). Each class has six training tiles, two validation tiles and two test tiles.
+Select a GPU runtime in Colab if available. [TorchGeo](https://github.com/torchgeo/torchgeo) downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.
+
+The two examples now use **exactly the same tile IDs and split assignments**. The notebook reconstructs the first lab's CSV from the TIFF filenames and checks its SHA-256 digest. This guards against accidentally placing a training tile into the test set. Each class contributes 100 training tiles, 20 validation tiles and 30 test tiles.
 
 ### What the frameworks do
 
-In the first lab you wrote each update by hand. Here is the core of the all-band run. The notebook wraps it in a function so we can change the inputs and repeat it.
+In the first lab you wrote each update by hand. Here is the core of the all-band run. The notebook defines `CourseData` as a small subclass of `EuroSATDataModule` that uses our cached splits. It wraps the following steps in a function to repeat the experiment.
 
 ```python
-data = EuroSAT100DataModule(
-    root="data/eurosat100", download=True, checksum=True, batch_size=10
-)
+data = CourseData(batch_size=50)
 task = Classification(
     model="resnet18", weights=None, in_channels=13, num_classes=10, lr=0.001
 )
 best = ModelCheckpoint(monitor="val_loss", mode="min", save_weights_only=True)
-trainer = Trainer(accelerator="cpu", max_epochs=12, logger=False,
+trainer = Trainer(accelerator=accelerator, devices=1, max_epochs=12, logger=False,
                   callbacks=[best])
 trainer.fit(task, datamodule=data)
 trainer.test(task, datamodule=data, ckpt_path="best")
@@ -162,25 +162,24 @@ trainer.test(task, datamodule=data, ckpt_path="best")
 
 Both runs start from the same multispectral TIFFs. For the **RGB condition** we keep B04, B03 and B02 and zero the ten other channels after normalization. For the **multispectral condition** we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.
 
-![The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.](images/classification/bands.png){fig-alt="Side-by-side views of the same EuroSAT100 tile with channels B04, B03, B02 and B08, B04, B03."}
+![The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.](images/classification/bands.png){fig-alt="Side-by-side views of the same EuroSAT tile with channels B04, B03, B02 and B08, B04, B03."}
 
 Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalized measurements.
 
 ### Compare the runs
 
-In this CPU run, the all-band model classified **two to four more tiles correctly** than the RGB model at each seed. Both models started from scratch and trained for 12 epochs. For each run we restored the weights with the lowest validation loss. This metric accounts for how much probability the model assigns to the correct answer, which helps distinguish checkpoints that get the same number right on just 20 validation tiles.
+We trained two ResNet-18 models from scratch for 12 epochs each. Each epoch uses 20 batches of 50 tiles. For each model we restored the checkpoint with the lowest loss on the 200 validation tiles. That loss takes account of how much probability the model assigns to the correct answer.
 
-![Each line connects runs with the same seed on the same 20 test tiles.](images/classification/paired.png){fig-alt="Seed 7 rises from 7 to 10 correct, seed 42 from 9 to 11 and seed 123 from 6 to 10." width=560}
+| Input | Correct predictions | Test accuracy |
+|:--|--:|--:|
+| RGB only | 208 / 300 | 69.3% |
+| All 13 bands | 240 / 300 | 80.0% |
 
-| Seed | RGB correct | All bands correct | Extra correct |
-|---:|---:|---:|---:|
-| 7 | 7 / 20 | 10 / 20 | +3 |
-| 42 | 9 / 20 | 11 / 20 | +2 |
-| 123 | 6 / 20 | 10 / 20 | +4 |
+![The same 300 tiles, evaluated with two different sets of bands.](images/classification/paired.png){fig-alt="With seed 42, RGB gave 208 correct predictions and all 13 bands gave 240." width=560}
 
-Across the three seeds, mean accuracy rose from **36.7% to 51.7%**. Repeating training tells us how sensitive the result is to initialization and batch order. There are still only 20 distinct test images. This experiment cannot tell us which of the ten extra bands helped, or how well the model would transfer to a new country.
+The difference was **32 tiles (10.7 percentage points)** in this CPU run with seed 42. The GPU notebook repeats the comparison at seeds 7, 42 and 123. Compare the two conditions **within each seed**. These repetitions measure training variability on the same images. They do not give us 900 independent test tiles.
 
-Do not compare these scores directly with the 71.7% in example 1. The network, training budget, data representation and test set all changed. Compare the two conditions **within each seed**. A single extra correct prediction changes accuracy by five percentage points here.
+The first notebook scored 71.7% on the same tile IDs. The JPEG processing, network and training schedule differ, so use the TIFF pair above to judge the effect of the extra bands.
 
 **Next experiment.** Keep only B08 in addition to RGB. What would you learn if that fourth band gave a similar result to all 13? For a stronger test, choose the protocol in advance and use a larger geographically separated split such as [EuroSATSpatial](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py).
 
@@ -192,7 +191,7 @@ Do not compare these scores directly with the 71.7% in example 1. The network, t
 
 ## Run notes and credits
 
-AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 95 seconds with dependencies already installed. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
+AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
 
 Images are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt).
 
