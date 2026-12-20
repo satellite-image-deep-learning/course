@@ -141,3 +141,9 @@ split.csv
 
 # Local EuroSAT classifier
 eurosat-rgb.pt
+
+# Building segmentation lab
+building-split.csv
+building-unet.pt
+/notebooks/buildings.png
+/buildings.png
