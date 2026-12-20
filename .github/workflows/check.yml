@@ -22,7 +22,7 @@ jobs:
       matrix:
         lab: [classification, classification-torchgeo]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -33,4 +33,4 @@ jobs:
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install matplotlib numpy nbconvert ipykernel
       - name: Run the EuroSAT lab from scratch
-        run: jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=300 notebooks/${{ matrix.lab }}.ipynb
+        run: jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 notebooks/${{ matrix.lab }}.ipynb

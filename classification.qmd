@@ -54,7 +54,7 @@ The output has shape `[32, 10]`. Each row contains raw scores called **logits**.
 
 #### The training loop
 
-These are the updates inside each epoch in the [notebook](https://github.com/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb). Trace the five operations on one batch before running all six epochs.
+These are the updates inside each epoch in the [notebook](https://github.com/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb). Trace the five operations on one batch before running all 30 epochs.
 
 ```python
 model.train()
@@ -76,24 +76,41 @@ For validation, call `model.eval()` and use `torch.no_grad()`. They solve differ
 
 The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.
 
+### Choose a checkpoint
+
+An epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalization statistics.
+
+```python
+if accuracy.item() > best_accuracy:
+    best_accuracy = accuracy.item()
+    best_epoch = epoch + 1
+    best_weights = deepcopy(model.state_dict())
+```
+
+Without the deep copy, later updates could change the values we meant to keep. At the end we restore this checkpoint before evaluating the test set. The lab saves it with the class names in `eurosat-rgb.pt` so you can classify more tiles without retraining.
+
+![Validation accuracy after each pass through the training set. The orange point marks the selected checkpoint.](images/classification/validation.png){fig-alt="Validation accuracy across 30 epochs with the earliest maximum highlighted." width=650}
+
 ### Read a real result
 
-In the reference run, training loss fell from 1.705 to 0.974. Validation accuracy peaked at 61.5% in epoch three and finished at 43.5%. A falling training loss does not guarantee better predictions on unseen tiles. We kept the six-epoch rule for this demonstration. The final model correctly classified **123 of 300 test tiles (41%)**.
+Validation accuracy reached 81% at epoch 18 and finished at 79.5%. The selected model correctly classified **215 of 300 test tiles (71.7%)**. The earlier six-epoch version scored 41% on those same tiles. We changed the learning rate schedule and the checkpoint rule as well as the training budget, so the difference reflects all three changes.
 
-![Each row contains 30 test tiles. Correct predictions lie on the diagonal.](images/classification/confusion.png){fig-alt="Confusion matrix showing 30 correct residential predictions, 16 highways labelled residential and zero correctly classified annual or permanent crops." width=690}
+![Each row contains 30 test tiles. Correct predictions lie on the diagonal.](images/classification/confusion.png){fig-alt="The model finds 29 residential tiles and labels only three other tiles residential. It finds 11 of 30 highways." width=690}
 
-Read the **Residential** row first. All 30 residential tiles were found. Now read down the Residential column. The model used this label 120 times, including for 16 highways and 13 industrial tiles.
+Read across the **Residential** row. The model found 29 of the 30 residential tiles and labelled one Industrial. Now read down the Residential column. Of 32 predictions, two were highways and one was herbaceous vegetation.
 
 | Question | Calculation | Result |
 |:--|:--|--:|
-| What fraction of residential tiles did we find? (recall) | 30 / 30 | 100% |
-| How often was a residential prediction right? (precision) | 30 / 120 | 25% |
+| What fraction of residential tiles did we find? (recall) | 29 / 30 | 96.7% |
+| How often was a residential prediction right? (precision) | 29 / 32 | 90.6% |
 
-Imagine reviewing every positive prediction by hand. You would inspect three false alarms for every correct hit. Meanwhile, the model failed to recognise a single AnnualCrop or PermanentCrop test tile. The overall score hides both problems.
+The earlier model found every residential tile but raised 90 false alarms. With the new checkpoint a reviewer would inspect 32 tiles instead of 120, at the cost of missing one true residential tile. Would that trade-off be acceptable if you were screening imagery for a new housing survey?
+
+The largest remaining confusion is between HerbaceousVegetation and PermanentCrop. Ten tiles went one way and nine the other. A second image from a different season might reveal differences in growing cycles.
 
 ### Inspect mistakes
 
-![Four errors from the same run. The first line gives the dataset label and the second gives the model prediction.](images/classification/mistakes.png){fig-alt="An annual crop predicted as herbaceous vegetation, forest as river, vegetation as residential and highway as vegetation."}
+![Four errors from the same run. The first line gives the dataset label and the second gives the model prediction.](images/classification/mistakes.png){fig-alt="An annual crop predicted as herbaceous vegetation, forest as river, vegetation and highway both as permanent crop."}
 
 Look at the highway on the right. The road occupies a narrow strip, and averaging features over the whole tile could dilute that signal. The forest tile is dark blue-green. Colour alone might make water plausible. These are hypotheses. To test the first, compare errors on tiles with different road widths. To test the second, examine whether the same confusion persists with near-infrared imagery.
 
@@ -101,12 +118,12 @@ Look at the highway on the right. The road occupies a narrow strip, and averagin
 
 1. Find two errors in your own run. Record the filenames and one visible clue for each prediction. What extra observation would help you decide?
 2. A colleague wants to use this classifier to find every highway tile. Calculate Highway recall from the figure. Would you deploy it?
-3. How would you choose between three and six epochs without consulting the test labels?
+3. Why save weights as training progresses instead of keeping the last epoch?
 
 ::: {.callout-tip collapse="true"}
 ## Check your reasoning
 
-The Highway row has nine correct predictions out of 30. At 30% recall this model misses seven in ten highway tiles. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.
+The Highway row has 11 correct predictions out of 30. At 36.7% recall this model misses 19 highways. It would be a poor choice for finding every road. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.
 :::
 
 ## Example 2. Does colour tell the whole story? {#torchgeo}
@@ -128,10 +145,11 @@ data = EuroSAT100DataModule(
 task = Classification(
     model="resnet18", weights=None, in_channels=13, num_classes=10, lr=0.001
 )
-trainer = Trainer(accelerator="cpu", max_epochs=3, logger=False,
-                  enable_checkpointing=False)
+best = ModelCheckpoint(monitor="val_loss", mode="min", save_weights_only=True)
+trainer = Trainer(accelerator="cpu", max_epochs=12, logger=False,
+                  callbacks=[best])
 trainer.fit(task, datamodule=data)
-trainer.test(task, datamodule=data)
+trainer.test(task, datamodule=data, ckpt_path="best")
 ```
 
 | In the first lab | In the second lab |
@@ -150,19 +168,19 @@ Vegetation often reflects strongly in near infrared. A red patch in the second v
 
 ### Compare the runs
 
-In this CPU run, the all-band model classified **four to seven more tiles correctly** than the RGB model at each seed. Both models started from scratch and trained for three epochs.
+In this CPU run, the all-band model classified **two to four more tiles correctly** than the RGB model at each seed. Both models started from scratch and trained for 12 epochs. For each run we restored the weights with the lowest validation loss. This metric accounts for how much probability the model assigns to the correct answer, which helps distinguish checkpoints that get the same number right on just 20 validation tiles.
 
-![Each line connects runs with the same seed on the same 20 test tiles.](images/classification/paired.png){fig-alt="Seed 7 rises from 3 to 10 correct, seed 42 from 4 to 11 and seed 123 from 6 to 10." width=560}
+![Each line connects runs with the same seed on the same 20 test tiles.](images/classification/paired.png){fig-alt="Seed 7 rises from 7 to 10 correct, seed 42 from 9 to 11 and seed 123 from 6 to 10." width=560}
 
 | Seed | RGB correct | All bands correct | Extra correct |
 |---:|---:|---:|---:|
-| 7 | 3 / 20 | 10 / 20 | +7 |
-| 42 | 4 / 20 | 11 / 20 | +7 |
+| 7 | 7 / 20 | 10 / 20 | +3 |
+| 42 | 9 / 20 | 11 / 20 | +2 |
 | 123 | 6 / 20 | 10 / 20 | +4 |
 
-Across the three seeds, mean accuracy rose from **21.7% to 51.7%**. Repeating training tells us how sensitive the result is to initialization and batch order. There are still only 20 distinct test images. This experiment cannot tell us which of the ten extra bands helped, or how well the model would transfer to a new country.
+Across the three seeds, mean accuracy rose from **36.7% to 51.7%**. Repeating training tells us how sensitive the result is to initialization and batch order. There are still only 20 distinct test images. This experiment cannot tell us which of the ten extra bands helped, or how well the model would transfer to a new country.
 
-Do not compare these scores directly with the 41% in example 1. The network, training budget, data representation and test set all changed. Compare the two conditions **within each seed**. A single extra correct prediction changes accuracy by five percentage points here.
+Do not compare these scores directly with the 71.7% in example 1. The network, training budget, data representation and test set all changed. Compare the two conditions **within each seed**. A single extra correct prediction changes accuracy by five percentage points here.
 
 **Next experiment.** Keep only B08 in addition to RGB. What would you learn if that fourth band gave a similar result to all 13? For a stronger test, choose the protocol in advance and use a larger geographically separated split such as [EuroSATSpatial](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/eurosat.py).
 
@@ -174,7 +192,7 @@ Do not compare these scores directly with the 41% in example 1. The network, tra
 
 ## Run notes and credits
 
-AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 35 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 71 seconds with dependencies already installed. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
+AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 95 seconds with dependencies already installed. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
 
 Images are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt).
 

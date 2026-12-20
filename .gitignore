@@ -138,3 +138,6 @@ split.csv
 *.nbconvert.ipynb
 
 **/*.quarto_ipynb
+
+# Local EuroSAT classifier
+eurosat-rgb.pt
