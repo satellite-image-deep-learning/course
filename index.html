@@ -339,6 +339,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where does one field end and another begin?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -502,11 +508,12 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="./segmentation.html"><strong>Map buildings pixel by pixel</strong></a> with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.</p>
 <p><a href="./change-detection.html"><strong>Find buildings that changed</strong></a> between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.</p>
 <p><a href="./object-detection.html"><strong>Count aircraft with bounding boxes</strong></a> using Faster R-CNN. See why one aircraft can attract several boxes and when suppressing duplicates can hide a neighbour.</p>
+<p><a href="./instance-segmentation.html"><strong>Separate neighbouring fields</strong></a> using two seasons of Sentinel-2 imagery. Train a U-Net, grow individual regions with watershed and open the resulting polygons in a GIS.</p>
 <p>Keep the <a href="./glossary.html">glossary</a> handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.</p>
 </section>
 <section id="contribute" class="level2">
 <h2 class="anchored" data-anchor-id="contribute">Contribute</h2>
-<p>Robin Cole started this open course. Visit the <a href="https://github.com/satellite-image-deep-learning/course">course repository</a> to suggest a correction or help develop a chapter. The classification, segmentation, change detection and object detection lessons used AI assistance for drafting and code. See each chapter for its testing status.</p>
+<p>Robin Cole started this open course. Visit the <a href="https://github.com/satellite-image-deep-learning/course">course repository</a> to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection and instance segmentation lessons used AI assistance for drafting and code. See each chapter for its testing status.</p>
 
 
 </section>

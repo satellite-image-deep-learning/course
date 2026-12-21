@@ -339,6 +339,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where does one field end and another begin?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -510,6 +516,12 @@ ul.task-list li input[type="checkbox"] {
 <p>A rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.</p>
 <p><strong>Non-maximum suppression (NMS)</strong></p>
 <p>A rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.</p>
+<p><strong>Instance segmentation</strong></p>
+<p>Giving each individual object its own mask. Two neighbouring fields can share the same class while having different IDs.</p>
+<p><strong>Connected component</strong></p>
+<p>A group of pixels reachable from one another within a mask. The field lab connects pixels through shared edges, excluding diagonal contact.</p>
+<p><strong>Marker-controlled watershed</strong></p>
+<p>A way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.</p>
 
 
 </section>
