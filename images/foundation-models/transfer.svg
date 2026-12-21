@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 318" font-family="system-ui,sans-serif" font-size="17" fill="#18354b">
+  <title>Pretraining and transfer to a new field</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#365676"/>
+    </marker>
+    <g id="arrowLine"><path d="M0 0h53" stroke="#365676" stroke-width="2" marker-end="url(#arrow)"/></g>
+  </defs>
+  <rect width="840" height="318" rx="15" fill="#f4f7fa"/>
+  <g font-weight="bold">
+    <text x="20" y="30">Pretraining at Ai2</text>
+    <text x="20" y="185">Our field experiment</text>
+  </g>
+  <g fill="#dce8f7">
+    <rect x="20" y="48" width="183" height="70" rx="9"/>
+    <rect x="20" y="205" width="183" height="70" rx="9"/>
+    <rect x="491" y="48" width="328" height="70" rx="9"/>
+    <rect x="491" y="205" width="129" height="70" rx="9"/>
+  </g>
+  <g fill="#b8e4d6">
+    <rect x="264" y="48" width="166" height="70" rx="9"/>
+    <rect x="264" y="205" width="166" height="70" rx="9"/>
+  </g>
+  <g fill="#f8dfb8">
+    <rect x="681" y="181" width="138" height="49" rx="9"/>
+    <rect x="681" y="252" width="138" height="49" rx="9"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="112" y="78">Partially hidden<tspan x="112" dy="22">observations</tspan></text>
+    <text x="347" y="78">Train the<tspan x="347" dy="22">encoder</tspan></text>
+    <text x="655" y="78">Predict missing information<tspan x="655" dy="22">and match views of a scene</tspan></text>
+    <text x="112" y="235">Eight dates of<tspan x="112" dy="22">Sentinel-2</tspan></text>
+    <text x="347" y="235">Frozen<tspan x="347" dy="22">encoder</tspan></text>
+    <text x="555" y="235">One vector<tspan x="555" dy="22">per field</tspan></text>
+    <text x="750" y="211">Find matches</text>
+    <text x="750" y="282">Predict crop</text>
+  </g>
+  <text x="362" y="166">Reuse weights</text>
+  <use href="#arrowLine" x="207" y="83"/><use href="#arrowLine" x="434" y="83"/>
+  <use href="#arrowLine" x="207" y="240"/><use href="#arrowLine" x="434" y="240"/>
+  <g stroke="#365676" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M347 122V201"/><path d="M624 240H650V205H677"/><path d="M650 240V276H677"/>
+  </g>
+</svg>

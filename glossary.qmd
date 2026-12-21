@@ -99,3 +99,23 @@ A grid of canopy heights above local ground level. The ground elevation can vary
 **Residual**
 
 A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.
+
+**Foundation model**
+
+A model pretrained on broad data that can be adapted to several tasks. The OlmoEarth lab uses the same encoder for similarity search and crop classification.
+
+**Token**
+
+A vector representing one unit of input to a transformer. In the foundation models lab each Sentinel-2 token covers four by four pixels on one date.
+
+**Embedding**
+
+A learned vector representation. Two fields whose embeddings point in similar directions have high cosine similarity.
+
+**Linear probe**
+
+A linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.
+
+**Label efficiency**
+
+How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.

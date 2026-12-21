@@ -182,3 +182,8 @@ canopy-*.pt
 canopy-*.tif
 /canopy-*.png
 /notebooks/canopy-*.png
+
+# OlmoEarth lab
+olmo-fields.npz
+/olmo-*.png
+/notebooks/olmo-*.png
