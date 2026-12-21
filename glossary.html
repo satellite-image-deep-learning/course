@@ -357,6 +357,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How many labelled fields do we need?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -536,6 +542,16 @@ ul.task-list li input[type="checkbox"] {
 <p>A grid of canopy heights above local ground level. The ground elevation can vary across the grid.</p>
 <p><strong>Residual</strong></p>
 <p>A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.</p>
+<p><strong>Foundation model</strong></p>
+<p>A model pretrained on broad data that can be adapted to several tasks. The OlmoEarth lab uses the same encoder for similarity search and crop classification.</p>
+<p><strong>Token</strong></p>
+<p>A vector representing one unit of input to a transformer. In the foundation models lab each Sentinel-2 token covers four by four pixels on one date.</p>
+<p><strong>Embedding</strong></p>
+<p>A learned vector representation. Two fields whose embeddings point in similar directions have high cosine similarity.</p>
+<p><strong>Linear probe</strong></p>
+<p>A linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.</p>
+<p><strong>Label efficiency</strong></p>
+<p>How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.</p>
 
 
 </section>
