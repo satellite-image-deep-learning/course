@@ -204,3 +204,10 @@ cloud-course.pt
 cloud-ndvi.tif
 /cloud-*.png
 /notebooks/cloud-*.png
+
+# OpenSR lab
+sr-opensr.tif
+sr-scores.csv
+sr-seeds.csv
+/sr-*.png
+/notebooks/sr-*.png
