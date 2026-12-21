@@ -187,3 +187,9 @@ canopy-*.tif
 olmo-fields.npz
 /olmo-*.png
 /notebooks/olmo-*.png
+
+# Sen1Floods11 lab
+sar-*.pt
+sar-water.tif
+/sar-*.png
+/notebooks/sar-*.png

@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. Other chapters are works in progress.
 
 ## Build and check
 
@@ -94,6 +94,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 6 GB plus dependencies. The lab reuses the PASTIS100 cache and downloads Ai2's OlmoEarth v1.2 Tiny (107 MB). It writes olmo-fields.npz and five figures. The [OlmoEarth Artifact License](images/foundation-models/OlmoEarth-Artifact-License.txt) applies to the checkpoint. Follow its Section 2 restrictions for derivatives and require them in downstream distribution. See [figure credits](images/foundation-models/ATTRIBUTION.md).
+
+## Run the Sentinel-1 lab
+
+Open [sar.ipynb](notebooks/sar.ipynb) in a fresh Colab GPU runtime or use the local CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/sar.ipynb
+```
+
+Reserve 2 GB plus the Python environment. The lab downloads about 734 MB from Cloud to Street and 47 MB of pretrained weights. It caches the files in data/sen1floods11, trains three models, and saves sar-VV.pt, sar-VH.pt, sar-Both.pt and sar-water.tif. Delete the cache to repeat the download. See [SAR evidence](sources/README.md#sar-evidence) for preprocessing, licences and runs.
 
 ## Prepare chapter sources
 

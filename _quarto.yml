@@ -35,13 +35,13 @@ website:
       - time-series.qmd
       - regression.qmd
       - foundation-models.qmd
+      - sar.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
           - introduction.qmd
       - section: "Planned advanced techniques"
         contents:
-          - sar.qmd
           - hyperspectral.qmd
           - super-resolution.qmd
           - data-fusion.qmd

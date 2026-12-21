@@ -130,3 +130,29 @@ Python 3.12, torch 2.16.0, torchgeo 0.10.1, olmoearth-pretrain 0.1.3, scikit-lea
 CPU execution with cached archive and weights took 80 s including 53 s in the extraction loop. Zero-based date indices 3, 9, 15, 19, 21, 23, 30 and 36 span October 2018 to August 2019. Sixteen 32-pixel windows per patch keep the sequence length to 512 tokens. We average across dates, then weight each cell by parcel coverage. The spectral and encoder features use the same dates but have different spatial context.
 
 Folds 1–3, 4 and 5 yield 1,430 training candidates, 792 validation fields and 717 test fields. Seeds 7, 21, 42, 77 and 123 give nested samples of 1, 5, 10, 25 and 50 per class. Fixed defaults for logistic regression with 500 maximum iterations, fitted scalers within each draw, three neighbours with cosine distance weighting. Validation macro F1 at seed 42 and ten per class was 0.785, 0.757 and 0.835 for spectral, neighbours and probe respectively. At 50 per class mean test accuracy was 0.921, 0.888 and 0.959. The chapter reports macro F1. Replaying from the saved cache reproduced the two score figures byte for byte. Independent draws share the same evaluation geography. AI assisted with preparation and testing.
+
+## SAR evidence
+
+Course issue [#15](https://github.com/satellite-image-deep-learning/course/issues/15) and the original Woodhouse video frame the lesson. The [SAR shortlist](sar.json) and [water segmentation shortlist](sar-water.json) record the techniques revision. Regenerate from the course root with
+
+```sh
+python tools/extract_resources.py ../techniques SAR 'sidgan|MERLIN|ESA-PhiLab/infrastructure' > sources/sar.json
+python tools/extract_resources.py ../techniques Segmentation 'taylor-millin-reade/Flood-Mapping' > sources/sar-water.json
+```
+
+### Radar and labels
+
+- [NASA radar interpretation](https://airsar.jpl.nasa.gov/documents/genairsar/radar.html) supports polarisation, scattering and geometry. [Earth Engine's processing guide](https://developers.google.com/earth-engine/guides/sentinel1) describes orbit files, noise removal, calibration and geometric terrain correction. The [JRC report](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf) discusses wind and flooded vegetation.
+- [Bonafilia et al.](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html) motivate water segmentation. The [v1.1 repository](https://github.com/cloudtostreet/Sen1Floods11) documents IW GRD, dB, VV/VH order, QC codes and public storage. [Event metadata](https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson) give 31 October 2018 for both Paraguay acquisitions and 15 February 2018 for Bolivia. Use the four actual split CSVs in v1.1/splits/flood_handlabeled for membership.
+- The [image](https://storage.googleapis.com/sen1floods11/v1.1/catalog/sen1floods11_hand_labeled_source/collection.json) and [label](https://storage.googleapis.com/sen1floods11/v1.1/catalog/sen1floods11_hand_labeled_label/collection.json) collections say proprietary. Keep source imagery and reference masks outside the repository. The notebook fetches directly from the publisher. See [figure credits](../images/sar/ATTRIBUTION.md).
+- [ETCI](https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection) and [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) illustrate pseudo-labelling and fusion respectively. We did not run these external pipelines.
+
+### Reproduction
+
+The v1.1 hand-labelled split files enumerate 446 disjoint filenames across train, valid, test and bolivia. The 892 input and target TIFFs total 732,049,815 bytes. The extra S2Hand image Paraguay_149787 is for illustration only. The downloader checks the service MD5 on transfer. The bucket is versioned by folder and may change upstream. We verified matching CRS and pixel transforms within 0.00001 pixel, VV/VH descriptions, and membership in the three label codes. We exclude non-finite measurements in either channel everywhere.
+
+The statistics sample starts at (0, 0) and takes every eighth row and column of valid training chips. Use per-channel percentiles 1 and 99, then standardise the clipped data. For thresholds we search the original dB scale in 0.5 dB steps on fixed validation centres, with equality classified as non-water. The neural decision rule is logit >= 0. Pooled test metrics include every valid pixel, without averaging per-chip scores. No acquisition-specific tuning.
+
+Local CPU on Python 3.12, torch 2.16.0, TorchGeo 0.10.1, Lightning 2.6.6 and Rasterio 1.5.2. Cached notebook time 335.91 seconds. Seed 42, AdamW at 0.001, batch 16, six epochs on 128-pixel crops. Network fits took 69, 76 and 72 seconds in VV, VH and dual-channel order. Selected epochs 4, 2 and 4 with validation IoUs 0.558, 0.558 and 0.516. The 12-epoch GPU path uses 256-pixel crops and mixed precision. Colab timing and independent review remain open.
+
+The notebook selects reference water fractions nearest 20% for comparison panels (Paraguay_1029191 and Bolivia_242570). The website shows predictions on the export chip instead. For sar-predictions.png, take the first Bolivia radar pair, apply the two raw thresholds and three saved checkpoints, mask only non-finite radar and plot the five binary maps. Predicted counts are 31,763, 32,017, 48,320, 40,735 and 56,785 over 101,623 valid radar pixels. The exported score GeoTIFF matched standalone dual-channel inference exactly, including CRS, transform and missing pixels. AI-assisted text, research, code and illustrations.
