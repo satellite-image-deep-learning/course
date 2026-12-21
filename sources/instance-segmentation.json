@@ -1,0 +1,76 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Segmentation",
+  "pattern": "ftw-prue|Fields of the Planet|transfer-field-delineation",
+  "items": [
+    {
+      "line": 231,
+      "entry": "🟢 [Fields of the Planet](https://github.com/taylor-geospatial/fields-of-the-planet) -> code and dataset for paper: Fields of the Planet: Field Boundary Mapping Beyond 10m",
+      "links": [
+        "https://github.com/taylor-geospatial/fields-of-the-planet"
+      ],
+      "assessments": [
+        {
+          "Repository": "taylor-geospatial/fields-of-the-planet",
+          "Rating": "Green",
+          "Experiment": "Fields of the Planet PRUE+",
+          "Reason": "The regional shards and patch index, split checker, EfficientNet-B3 configuration, seed 7 and reproduction command cover this experiment.",
+          "Date": "2026-12-15",
+          "Revision": "a626650d2944773b48b9ddd43d914405e6d95cae",
+          "Source": "https://github.com/taylor-geospatial/fields-of-the-planet/blob/a626650d2944773b48b9ddd43d914405e6d95cae/README.md",
+          "Related passage": "https://github.com/taylor-geospatial/fields-of-the-planet/blob/a626650d2944773b48b9ddd43d914405e6d95cae/README.md#L73",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/taylor-geospatial/fields-of-the-planet/blob/a626650d2944773b48b9ddd43d914405e6d95cae/LICENSE",
+          "Reuse notes": "Planet imagery has noncommercial terms. FTW polygons use CC BY 4.0.",
+          "Terms source": "https://github.com/taylor-geospatial/fields-of-the-planet/blob/a626650d2944773b48b9ddd43d914405e6d95cae/README.md#L148"
+        }
+      ]
+    },
+    {
+      "line": 299,
+      "entry": "🟡 [transfer-field-delineation](https://github.com/kerner-lab/transfer-field-delineation) -> Multi-Region Transfer Learning for Segmentation of Crop Field Boundaries in Satellite Images with Limited Labels · *Label-only regions require dated Earth Engine imagery.*",
+      "links": [
+        "https://github.com/kerner-lab/transfer-field-delineation"
+      ],
+      "assessments": [
+        {
+          "Repository": "kerner-lab/transfer-field-delineation",
+          "Rating": "Yellow",
+          "Experiment": "Regional field delineation transfer",
+          "Reason": "Some regions supply labels only. Recreate their Earth Engine imagery with the original time windows before testing transfer.",
+          "Date": "2026-12-15",
+          "Revision": "852fc82a29bbfca228d85e87c64fb5a93d96f3fc",
+          "Source": "https://github.com/kerner-lab/transfer-field-delineation/blob/852fc82a29bbfca228d85e87c64fb5a93d96f3fc/README.md",
+          "Related passage": "https://github.com/kerner-lab/transfer-field-delineation/blob/852fc82a29bbfca228d85e87c64fb5a93d96f3fc/README.md#L1",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/kerner-lab/transfer-field-delineation/blob/852fc82a29bbfca228d85e87c64fb5a93d96f3fc/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 325,
+      "entry": "🟡 [ftw-prue](https://github.com/fieldsoftheworld/ftw-prue) -> PRUE: A Practical Recipe for Field Boundary Segmentation at Scale. · *Country splits and cross-country aggregation unclear.*",
+      "links": [
+        "https://github.com/fieldsoftheworld/ftw-prue"
+      ],
+      "assessments": [
+        {
+          "Repository": "fieldsoftheworld/ftw-prue",
+          "Rating": "Yellow",
+          "Experiment": "FTW panoptic field comparison",
+          "Reason": "The single-country launchers need to be matched to the full set of country partitions and cross-country aggregation.",
+          "Date": "2026-12-15",
+          "Revision": "202af067b021c4f1f33cc9de83d12a64c18215da",
+          "Source": "https://github.com/fieldsoftheworld/ftw-prue/blob/202af067b021c4f1f33cc9de83d12a64c18215da/README.md",
+          "Related passage": "https://github.com/fieldsoftheworld/ftw-prue/blob/202af067b021c4f1f33cc9de83d12a64c18215da/README.md#L9",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

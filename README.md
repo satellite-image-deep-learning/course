@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. Other chapters are works in progress.
 
 ## Build and check
 
@@ -58,6 +58,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 [NWPU VHR-10](https://gcheng-nwpu.github.io/) is for research use only. Allow 1 GB on disk plus Python packages. Keep the data, executed notebook and aircraft.pt local.
+
+## Run the field instance segmentation lab
+
+Open [instance-segmentation.ipynb](notebooks/instance-segmentation.ipynb) in a fresh Colab GPU runtime or use the CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/instance-segmentation.ipynb
+```
+
+Allow 3 GB for the Luxembourg FTW data, weights and results plus the Python environment. GPU training uses 643 complete tiles. CPU training uses 320 central crops. Both evaluate all 81 validation and 84 test tiles. The notebook writes fields.pt and fields.geojson in its working directory. See [data credits](images/instance-segmentation/ATTRIBUTION.md) and the [run record](sources/README.md#field-instance-segmentation-evidence).
 
 ## Prepare chapter sources
 

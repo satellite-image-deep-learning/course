@@ -63,6 +63,7 @@ for path, page in pages.items():
             errors.append(f"{path.name}: missing anchor {link}")
 
 lessons = {
+    "instance-segmentation": (["instance-segmentation"], ["kerner2024", "ronneberger2015"]),
     "object-detection": (["object-detection"], ["cheng2014", "ren2015", "robinson2025"]),
     "change-detection": (["change-detection"], ["chen2020levir", "daudt2018"]),
     "classification": (["classification", "classification-torchgeo"], ["helber2019"]),
