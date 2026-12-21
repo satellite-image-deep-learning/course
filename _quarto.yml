@@ -15,7 +15,7 @@ website:
   page-navigation: true
   sidebar:
     collapse-level: 2
-    style: "docked"
+    style: "floating"
     search: true
     logo: "images/logo.png"
     tools:
@@ -70,6 +70,11 @@ website:
 
 format:
   html:
+    css: styles.css
+    grid:
+      body-width: 1000px
+      sidebar-width: 200px
+      margin-width: 200px
     theme:
       light: cosmo
       dark: darkly
