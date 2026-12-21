@@ -1,4 +1,238 @@
-# SAR
+---
+title: "Where is the water?"
+subtitle: "Sentinel-1 radar, VV and VH backscatter, and five ways to map water"
+toc: true
+---
+
+A river has risen and cloud covers the valley. A radar image arrives with a dark ribbon along the river, a dark patch behind a hill and bright returns beside flooded buildings. Which pixels would you mark as water?
+
+![Follow the radar pulse from the sensor at the upper left of each panel. Water can produce a weak return in the open and a strong one beside a vertical surface.](images/sar/scattering.svg){fig-alt="On smooth water an incoming pulse reflects away. A canopy scatters energy along multiple paths. The combination of water and a wall redirects energy back towards the sensor."}
+
+We'll use **synthetic aperture radar** (SAR) to map water during flood events. You'll learn to read Sentinel-1's two polarisation channels, prepare decibel measurements for a network and test whether a second channel improves a water map.
+
+[Open the Sentinel-1 lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/sar.ipynb){.btn .btn-primary}
+
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Use a fresh GPU runtime if available. The shorter training schedule runs on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.
+
+## What makes a pixel bright?
+
+An optical sensor such as Sentinel-2 measures reflected sunlight. Sentinel-1 sends its own C-band microwave pulses and listens for echoes. It works at night and through most cloud. The antenna looks sideways. Combining echoes acquired from successive positions along the orbit creates a much longer effective antenna, the *synthetic aperture*.
+
+**Backscatter** is the part of the signal scattered towards the sensor. Brightness in a radar display depends on surface roughness relative to the wavelength, moisture, structure and viewing direction. Try reading the three paths in the diagram again.
+
+- **Smooth water** acts like a mirror tilted away from the sensor. Little energy comes back. Wind can roughen the surface and make the water brighter.
+- **Vegetation** scatters energy among leaves, branches and stems. The returning wave can have a different polarisation.
+- **Double bounce** occurs when a pulse reflects off two surfaces, such as water and a wall or upright trunk. Flooding can increase the return.
+
+A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (*foreshortening*). On a steep slope the top can appear closer than the foot (*layover*). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. See [NASA's radar interpretation guide](https://airsar.jpl.nasa.gov/documents/genairsar/radar.html).
+
+## Read both letters
+
+The first letter gives the orientation of the transmitted electric field. The second tells us which component the receiver measured.
+
+| Channel | Transmit | Receive | What to look for |
+|:--|:--|:--|:--|
+| VV, co-polarised | Vertical | Vertical | Surface roughness and strong returns from built structures |
+| VH, cross-polarised | Vertical | Horizontal | Changes in polarisation, often from vegetation |
+
+Both channels respond to more than one process. In **Compare the sensors** in the notebook, find the island inside the broad river at the top of the Paraguay chip. Compare the channel on its southern side with the narrow streams below it. Where does the water stand out most clearly?
+
+The first panel is a Sentinel-2 reference. Only the radar measurements go into the models. In the false-colour panel red shows VV, green shows VH and blue shows their power ratio on a logarithmic scale. The colours depend on the display stretch. The trained networks get two numeric channels.
+
+## Start at the right processing stage
+
+The name *Sentinel-1* alone doesn't tell you what numbers are in a file. A single look complex (SLC) product retains amplitude and phase in slant-range geometry. A ground range detected (GRD) product has been detected, averaged over looks and projected onto ground range. The original phase is unavailable in GRD.
+
+[Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) supplies processed Interferometric Wide swath (IW) GRD imagery. The dataset points to the [Earth Engine Sentinel-1 processing guide](https://developers.google.com/earth-engine/guides/sentinel1). Its processing chain uses orbit information for positioning, removes border and thermal noise where applicable, calibrates the signal to a backscatter coefficient and uses terrain information to geocode the image. The resulting sigma nought ($\sigma^0$) values are stored here in decibels. Geometric terrain correction and radiometric correction for local slope are distinct operations.
+
+For this lab, **do not calibrate the values again or take another logarithm**. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides.
+
+## Do the arithmetic in the right units
+
+A decibel (dB) expresses a ratio on a logarithmic scale. For a linear backscatter power coefficient $P$,
+
+$$
+D = 10\log_{10}(P), \qquad P = 10^{D/10}.
+$$
+
+| Linear power coefficient | 1 | 0.1 | 0.01 | 0.001 |
+|:--|--:|--:|--:|--:|
+| Decibels | 0 | −10 | −20 | −30 |
+
+A 10 dB increase means ten times the power. Negative dB values are ordinary measurements. A return of −20 dB has one tenth the power of a return of −10 dB. Zero dB is a valid measurement too.
+
+### Ratios become differences
+
+For the blue channel of our composite, divide linear VV power by linear VH power. In dB this becomes subtraction.
+
+$$
+10\log_{10}(P_{VV}/P_{VH}) = D_{VV} - D_{VH}.
+$$
+
+```python
+ratio_db = vv_db - vh_db
+ratio_linear = 10 ** (ratio_db / 10)
+```
+
+Dividing two dB numbers gives the wrong quantity. Calculate the difference **before** standardising each channel. After standardisation the channels have different origins and scales.
+
+### What does an average mean?
+
+Look at two measurements, −10 and −20 dB. Their arithmetic mean in dB is −15 dB. To estimate mean **power**, convert back first.
+
+```python
+db = torch.tensor([-10., -20.])
+power = 10 ** (db / 10)                  # 0.1 and 0.01
+mean_power_db = 10 * torch.log10(power.mean())  # −12.60 dB
+```
+
+Averaging dB instead gives the logarithm of the geometric mean power. This distinction matters when smoothing an image or building a time composite.
+
+**Speckle** is the grainy texture produced when coherent echoes within a resolution cell reinforce or cancel each other. Local averaging in linear power can reduce that variation, but a window that spans both banks may erase a narrow stream. We leave the chips as supplied so all five experiments see the same detail.
+
+## Prepare the two channels for training
+
+![The same sampled training pixels on three scales. The first panel shows only the lower part of the long power tail. The small spikes in the last panel are clipped observations.](images/sar/sar-scales.png){fig-alt="VH power clusters near zero. In dB the VH peak is left of the VV peak. After separate clipping and standardisation the two peaks lie close together."}
+
+In **Prepare the dB values**, sample every eighth row and column of the training images, excluding invalid pixels. Estimate the first and 99th percentiles separately for each channel. Clip to those limits, then estimate the mean and standard deviation on the clipped sample.
+
+| Channel | Lower limit (dB) | Upper limit (dB) | Mean (dB) | Standard deviation (dB) |
+|:--|--:|--:|--:|--:|
+| VV | −23.98 | −2.46 | −10.45 | 3.90 |
+| VH | −34.36 | −9.62 | −17.28 | 4.51 |
+
+A measurement of −18 dB becomes about −1.94 standard deviations in VV but only −0.16 in VH. A single shared stretch would hide that distinction. These limits describe this training sample. Save them with the model and reuse them at inference. Rescaling every chip to its own minimum and maximum would make a given dB value mean something different from scene to scene.
+
+**Keep the mask separate.** The label raster uses −1 for ignore, 0 for other and 1 for water. The radar files use NaN for missing measurements. If either radar channel is missing, exclude the pixel from both loss and scoring for all five methods. Feed zero in standardised space at those locations so missing values cannot propagate through the network. The value −1 in a radar channel has no special mask meaning.
+
+## Can one threshold do the job?
+
+![A sample of valid training observations. The two colours overlap, so any single vertical or horizontal boundary will make mistakes.](images/sar/sar-scatter.png){fig-alt="Water points tend towards lower VV and VH in the lower left. The orange non-water cloud overlaps the blue water observations around the middle of the graph."}
+
+Imagine drawing a vertical line on the plot and calling everything to its left water. That's our VV threshold. A horizontal line gives the VH threshold. In **Set two water thresholds** we try cutoffs from −45 to 0 dB in half-decibel steps. We choose the highest water intersection over union (IoU) on the centre 256 × 256 pixels of each validation chip.
+
+| Rule | Validation water IoU |
+|:--|--:|
+| VV below −16.5 dB | 0.471 |
+| VH below −23.0 dB | 0.487 |
+
+The rules use the original dB values. They are fitted to this dataset. A different orbit, incidence angle or landscape may need a different cutoff.
+
+## Does the network need both channels?
+
+The hand-labelled part of Sen1Floods11 [@bonafilia2020] contains 446 chips of 512 × 512 pixels. We keep the published splits and the original geographic grid. Pixel spacing is about 10 m north–south. East–west ground spacing varies with latitude.
+
+| Split | Chips | Valid pixels | Water pixels | Purpose |
+|:--|--:|--:|--:|:--|
+| Training | 252 | 57,279,257 | 5,446,678 | Learn weights and input statistics |
+| Validation | 89 | 20,274,154 | 2,231,206 | Choose cutoffs and checkpoints |
+| Test | 90 | 20,443,959 | 2,515,008 | Compare all five methods |
+| Bolivia | 15 | 2,824,434 | 451,901 | Transfer to a separate event |
+
+The counts cover complete chips. One training chip, three validation chips and two test chips have no usable pixels. We skip the empty training chip. Fully ignored chips add nothing to the scores. A valid chip with **no water** still matters because it can expose false alarms.
+
+Training, validation and standard test chips come from the same ten events. The test checks new chips within those events. We keep the Bolivia event separate to ask a harder question about a new location and acquisition.
+
+### Hide one channel at a time
+
+In **Change just the available channels**, TorchGeo builds three U-Nets [@ronneberger2015] with ImageNet-pretrained ResNet-18 encoders. Each takes two channels. Masking one channel after standardisation keeps the architecture and initial weights the same across experiments.
+
+```python
+modes = {"VV": [1, 0], "VH": [0, 1], "Both": [1, 1]}
+keep = torch.tensor(modes[mode])[:, None, None]
+model_input = standardise(x) * keep
+```
+
+The hidden channel is constant at its training mean. Zeroing the *raw* dB channel instead would insert a power coefficient of one, a very bright value for these chips.
+
+On GPU, a batch of 16 crops has shape `[16, 2, 256, 256]`. The network returns `[16, 1, 256, 256]`. Remove the singleton channel to compare logits with the label grid. The Lightning training loop uses two terms.
+
+- **Binary cross-entropy** penalises incorrect scores on valid pixels.
+- **Soft Dice** rewards overlap with the water mask. Water accounts for only 5,446,678 of 57,279,257 valid training pixels, so missing it can look deceptively good under pixel accuracy.
+
+Reset the seed for each run. Save the epoch with the highest pooled validation IoU at a sigmoid score of 0.5. Use that checkpoint on full test chips without changing the decision rule.
+
+## What would you miss on the map?
+
+**Precision** is the fraction of predicted water pixels that really are water according to the reference. **Recall** is the fraction of reference water recovered. F1 is their harmonic mean. Water IoU divides the overlap by the union of predicted and reference water.
+
+We pool true positives, false positives and false negatives across all valid pixels of a split before calculating each metric. Events with extensive water can have a large influence on the result.
+
+### Standard test · 90 chips
+
+| Method | Water IoU | Precision | Recall | F1 |
+|:--|--:|--:|--:|--:|
+| VV threshold | 0.465 | **0.752** | 0.549 | 0.635 |
+| VH threshold | 0.539 | 0.714 | 0.687 | 0.700 |
+| VV U-Net | 0.492 | 0.630 | 0.691 | 0.659 |
+| VH U-Net | **0.596** | 0.701 | 0.800 | **0.747** |
+| VV + VH U-Net | 0.471 | 0.497 | **0.903** | 0.641 |
+
+In this CPU run, **the VH U-Net had the highest water IoU**. It recovered 80.0% of reference water pixels. The dual-channel model recovered 90.3%, but only 49.7% of its water predictions matched the reference. Sending a team to investigate every predicted patch could create a lot of extra work.
+
+Look at the Paraguay example in **Look at mistakes**. The VV threshold follows the broad river and leaves scattered blue dots on the land. The networks remove many isolated detections, but the two-channel prediction widens the river near the bend and fills some narrow gaps. Spatial context can help with speckle and hurt at edges.
+
+### Held-out Bolivia event · 15 chips
+
+| Method | Water IoU | Precision | Recall | F1 |
+|:--|--:|--:|--:|--:|
+| VV threshold | 0.464 | **0.875** | 0.497 | 0.634 |
+| VH threshold | 0.581 | 0.856 | 0.644 | 0.735 |
+| VV U-Net | 0.638 | 0.791 | 0.767 | 0.779 |
+| VH U-Net | **0.698** | 0.819 | 0.825 | **0.822** |
+| VV + VH U-Net | 0.635 | 0.667 | **0.930** | 0.777 |
+
+The VH U-Net again has the highest IoU. In fact its score is higher here than on the standard test. A new event can be easier than some of the familiar ones.
+
+![The orange line separates standard test events from Bolivia. Read across each row to compare methods on the same pixels.](images/sar/sar-events.png){fig-alt="VH U-Net scores 0.83 on Mekong and 0.18 on Pakistan. The two-channel network leads in Ghana and Somalia while VV U-Net leads in Nigeria."}
+
+For Sri Lanka, switching the U-Net from VV to VH moved IoU from 0.23 to 0.82. In Nigeria VV did better. The two-channel network led in Ghana and Somalia. In Pakistan every method scored below 0.18. Before attributing any of this to the sensor, inspect the imagery, acquisition dates and labels. This experiment uses one training seed and a short schedule. It does not establish a universal ranking.
+
+**Try a different operating point.** Keep the two-channel weights frozen and raise the score threshold on validation chips. How much precision can you gain before recall falls below 0.8? Decide what a missed channel and a false alarm cost before choosing a threshold for a new survey.
+
+![Five predictions for Bolivia chip 103757. Blue shows predicted water, cream shows other land cover and grey marks missing radar. This is the chip exported by the lab.](images/sar/sar-predictions.png){fig-alt="A large diagonal grey wedge covers the left side. The thresholds show speckled water edges on the right. The U-Nets give more continuous water regions and the two-channel map has the most blue."}
+
+Only 101,623 of the 262,144 pixels have both radar measurements in this chip. The VH U-Net calls 40,735 of those pixels water. The two-channel U-Net calls 56,785 water. Treating the grey wedge as dry land would distort both estimates.
+
+### Take the result into a GIS
+
+The last cell loads the two-channel checkpoint and a radar file without reading a reference mask. It exports `sar-water.tif` on the original grid. Open the file in a GIS and stretch the values from 0 to 1. Set −9999 to no-data. To reproduce the model's binary decisions, select scores of at least 0.5.
+
+The exported sigmoid score has not been calibrated as a probability. It covers all pixels with usable radar, including places a human annotator might have left unlabelled. The notebook's comparison panels hide those excluded pixels so the five methods can be judged against the same reference.
+
+## Exercise
+
+A pixel has VV of −12 dB and VH of −18 dB. What is its linear VV/VH power ratio? Would either threshold predict water? What if both returns fell by 10 dB?
+
+::: {.callout-note collapse="true"}
+## Check the ratio and the decisions
+
+The difference is $-12 - (-18) = 6$ dB. The linear ratio is $10^{6/10} \approx 3.98$. Neither measurement is below its water cutoff.
+
+After the change, VV is −22 dB and VH is −28 dB. Both rules now predict water. The ratio is still 3.98. Relying on the ratio alone would discard the change in absolute brightness.
+:::
+
+**Try it on validation.** Find a chip where the two thresholds disagree. Mark pixels where only one rule predicts water and inspect them alongside the reference. How many lie along banks? A third input channel containing VV minus VH would make the contrast explicit, but it carries no additional measurement.
+
+## Is this newly flooded land?
+
+Sen1Floods11's hand labels describe **water at the time of the event**. A permanent river is a correct water prediction. To estimate newly inundated land, compare with a suitable pre-event water map. Match the viewing geometry where possible, account for seasonal water and check registration at river edges. The [change detection lesson](change-detection.qmd) explains why shifts between images can look like real changes.
+
+## Further reading
+
+- [Sen1Floods11 paper](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html) describes the hand and weak labels. We use only the hand-labelled splits.
+- [JRC global flood monitoring report](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf) examines how wind, vegetation and imaging geometry complicate radar water mapping.
+- [ETCI flood segmentation](https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection) explores using model predictions to label extra training data. Consider which false positives could be reinforced.
+- [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.
+
+For a longer introduction to interpreting radar imagery, watch Iain Woodhouse on *Minds Behind Maps*.
 
 {{< video https://youtu.be/WaY8e7YqaWI >}}
 
+## Run notes and credits
+
+The local CPU run took 5 minutes 36 seconds with cached data and weights. Each network trained for six epochs with 128 × 128 crops. The GPU path uses 12 epochs, 256 × 256 crops and mixed precision. Colab GPU timing and independent review are pending. The figures and scores above come from the CPU run. See [reproduction notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#sar-evidence).
+
+Contains modified Copernicus Sentinel data (2016–2019) from Cloud to Street's Sen1Floods11. The publisher lists proprietary terms for the source and hand-label collections. The notebook retrieves the files directly. Check permissions before sharing source images or annotations. See [figure credits and catalogue links](https://github.com/satellite-image-deep-learning/course/blob/main/images/sar/ATTRIBUTION.md). AI assisted with writing, code and diagrams. Reviewers, please run the notebook in a fresh Colab GPU runtime and record the device, time and scores.
+
+## References

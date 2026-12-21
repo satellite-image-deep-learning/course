@@ -119,3 +119,23 @@ A linear classifier or regressor trained on features from a frozen encoder. Free
 **Label efficiency**
 
 How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.
+
+**Synthetic aperture radar (SAR)**
+
+A side-looking instrument that combines radar echoes from different positions along its flight path to form a detailed image.
+
+**Backscatter**
+
+The part of a radar signal scattered back towards the sensor. A calibrated backscatter coefficient such as sigma nought describes the return per unit reference area.
+
+**VV and VH**
+
+The first letter gives the transmitted polarisation and the second the received polarisation. V means vertical and H horizontal. VV is co-polarised and VH is cross-polarised.
+
+**Decibel (dB)**
+
+A logarithmic measure of a ratio. For a power ratio of 0.01 the value is −20 dB. A difference of 10 dB corresponds to a factor of ten in power.
+
+**Speckle**
+
+The grainy texture that arises when coherent radar echoes within a resolution cell reinforce or cancel one another.

@@ -1,0 +1,30 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Segmentation",
+  "pattern": "taylor-millin-reade/Flood-Mapping",
+  "items": [
+    {
+      "line": 369,
+      "entry": "🟢 [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) -> self-contained Sentinel-1, Sentinel-2, and dual-encoder fusion pipelines for training and comparing flood-segmentation models on STURM-Fusion-24.",
+      "links": [
+        "https://github.com/taylor-millin-reade/Flood-Mapping"
+      ],
+      "assessments": [
+        {
+          "Repository": "taylor-millin-reade/flood-mapping",
+          "Rating": "Green",
+          "Experiment": "Sturm Sentinel-1 flood mapping",
+          "Reason": "The data archive, metadata-derived splits, modality configuration and complete test-set CSV export identify a local evaluation route.",
+          "Date": "2026-12-15",
+          "Revision": "896dce5dca140724cb3b801a4ccbd3fb97c64a9d",
+          "Source": "https://github.com/taylor-millin-reade/flood-mapping/blob/896dce5dca140724cb3b801a4ccbd3fb97c64a9d/README.md",
+          "Related passage": "https://github.com/taylor-millin-reade/flood-mapping/blob/896dce5dca140724cb3b801a4ccbd3fb97c64a9d/README.md#L28",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

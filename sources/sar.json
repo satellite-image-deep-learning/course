@@ -1,0 +1,61 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "SAR",
+  "pattern": "sidgan|MERLIN|ESA-PhiLab/infrastructure",
+  "items": [
+    {
+      "line": 3605,
+      "entry": "🟡 [MERLIN](https://gitlab.telecom-paris.fr/ring/MERLIN) -> self-supervised training of deep despeckling networks with MERLIN · *COSAR restoration scene and crop unclear.*",
+      "links": [
+        "https://gitlab.telecom-paris.fr/ring/MERLIN"
+      ],
+      "assessments": []
+    },
+    {
+      "line": 3613,
+      "entry": "🟡 [Experiments on Flood Segmentation on Sentinel-1 SAR Imagery with Cyclical Pseudo Labeling and Noisy Student Training](https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection) · *External competition scoring required.*",
+      "links": [
+        "https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection"
+      ],
+      "assessments": [
+        {
+          "Repository": "sidgan/etci-2021-competition-on-flood-detection",
+          "Rating": "Yellow",
+          "Experiment": "ETCI 2021 flood challenge",
+          "Reason": "Published ensemble weights permit regeneration of predictions. The official test result relies on the competition scorer.",
+          "Date": "2026-12-15",
+          "Revision": "90d47ca217e240395fcf16287bd85e3cf79afe88",
+          "Source": "https://github.com/sidgan/etci-2021-competition-on-flood-detection/blob/90d47ca217e240395fcf16287bd85e3cf79afe88/README.md",
+          "Related passage": "https://github.com/sidgan/etci-2021-competition-on-flood-detection/blob/90d47ca217e240395fcf16287bd85e3cf79afe88/README.md#L3",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/sidgan/etci-2021-competition-on-flood-detection/blob/90d47ca217e240395fcf16287bd85e3cf79afe88/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3617,
+      "entry": "🟡 [Mapping and monitoring of infrastructure in desert regions with Sentinel-1](https://github.com/ESA-PhiLab/infrastructure) · *Training dependencies not specified.*",
+      "links": [
+        "https://github.com/ESA-PhiLab/infrastructure"
+      ],
+      "assessments": [
+        {
+          "Repository": "esa-philab/infrastructure",
+          "Rating": "Yellow",
+          "Experiment": "Mapping and monitoring of infrastructure in desert regions with Sentinel-1",
+          "Reason": "Confirm the TensorFlow version and dependencies used for training.",
+          "Date": "2026-12-15",
+          "Revision": "18e21e2b0fde233c2962628d2cd702c5c7c007b0",
+          "Source": "https://github.com/esa-philab/infrastructure/blob/18e21e2b0fde233c2962628d2cd702c5c7c007b0/README.md",
+          "Related passage": "https://github.com/esa-philab/infrastructure/blob/18e21e2b0fde233c2962628d2cd702c5c7c007b0/DeepLearning/DesertRoads.ipynb",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/esa-philab/infrastructure/blob/18e21e2b0fde233c2962628d2cd702c5c7c007b0/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
