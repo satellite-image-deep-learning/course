@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. Other chapters are works in progress.
 
 ## Build and check
 
@@ -48,6 +48,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 6 GB for the archives and extracted files. The three LEVIR-CD archives total 2.46 GB. The lab also downloads ResNet-18 weights and holds training features in memory. Keep the imagery, annotations, executed notebook, levir-change.pt and change-mask.png out of Git. [LEVIR-CD terms](https://justchenhao.github.io/LEVIR/) limit images and annotations to academic use and require compliance with Google Earth terms.
+
+## Run the aircraft detection lab
+
+Open [object-detection.ipynb](notebooks/object-detection.ipynb) in a fresh Colab runtime or use the CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/object-detection.ipynb
+```
+
+[NWPU VHR-10](https://gcheng-nwpu.github.io/) is for research use only. Allow 1 GB on disk plus Python packages. Keep the data, executed notebook and aircraft.pt local.
 
 ## Prepare chapter sources
 

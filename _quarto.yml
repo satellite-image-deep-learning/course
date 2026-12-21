@@ -29,12 +29,12 @@ website:
       - classification.qmd
       - segmentation.qmd
       - change-detection.qmd
+      - object-detection.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
           - introduction.qmd
           - regression.qmd
-          - object-detection.qmd
       - section: "Planned advanced techniques"
         contents:
           - sar.qmd

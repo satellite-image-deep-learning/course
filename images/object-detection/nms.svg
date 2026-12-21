@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 328" font-family="system-ui, sans-serif">
+  <title>Three candidate boxes around two aircraft</title>
+  <defs>
+    <path id="plane" fill="#faf9f3" stroke="#263b54" stroke-width="2" d="M0 -87 Q10 -83 10 -65 L10 -20 47 14 47 25 9 12 6 57 22 73 22 80 0 76 -22 80 -22 73 -6 57 -9 12 -47 25 -47 14 -10 -20 -10 -65 Q-10 -83 0 -87Z"/>
+    <g id="scene">
+      <rect rx="10" width="390" height="254" fill="#dbe3e5"/>
+      <path d="M0 127H390 M195 0V254" stroke="#b4c4c8" stroke-width="2" stroke-dasharray="7 7"/>
+      <use href="#plane" x="140" y="127"/><use href="#plane" x="250" y="127"/>
+      <g fill="none" stroke-width="4">
+        <rect x="30" y="17" width="220" height="220" stroke="#135388"/>
+        <rect x="140" y="17" width="220" height="220" stroke="#08755e" stroke-dasharray="12 5"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="800" height="328" fill="white"/>
+  <g font-size="19" font-weight="600" fill="#263b54">
+    <text x="5" y="23">Three candidates</text><text x="405" y="23">After NMS at 0.50</text>
+    <use href="#scene" x="5" y="34"/><use href="#scene" x="405" y="34"/>
+    <rect x="57" y="51" width="220" height="220" fill="none" stroke="#bb4309" stroke-width="4" stroke-dasharray="4 5"/>
+    <text x="35" y="316" fill="#135388">A  0.95</text><text x="147" y="316" fill="#bb4309">B  0.86</text><text x="257" y="316" fill="#08755e">C  0.78</text>
+    <text x="435" y="316" fill="#135388">A  0.95</text><text x="657" y="316" fill="#08755e">C  0.78</text>
+  </g>
+</svg>

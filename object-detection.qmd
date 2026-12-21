@@ -1,4 +1,115 @@
-# Object detection
+---
+title: "How many aircraft are parked here?"
+subtitle: "Object detection with Faster R-CNN, TorchGeo and Lightning"
+toc: true
+---
 
+An airport analyst wants a list of occupied parking stands. A classifier can tell us that aircraft are present. A [segmentation map](segmentation.qmd) can trace their outlines. To count them and mark their locations, try predicting **one bounding box per aircraft**.
 
+![Three guesses for two aircraft. The orange box B scores higher than C, yet B is the one we discard. Original course illustration with invented scores.](images/object-detection/nms.svg){fig-alt="Two aircraft viewed from above. Blue A and orange B almost coincide over the left aircraft. Green C covers the right aircraft. Only A and C survive suppression."}
 
+By the end of the lab you can fine-tune a detector, explain why B disappears and check whether the surviving boxes actually match aircraft. To assign them to stands you would also need a map of the stands.
+
+[Open the aircraft lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb){.btn .btn-primary}
+
+Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses [NWPU VHR-10](https://gcheng-nwpu.github.io/) **for research only**. Read the dataset terms before running.
+
+## What counts as an aircraft?
+
+NWPU VHR-10 includes 715 Google Earth colour images at 0.5–2 metres per pixel and 85 pansharpened colour infrared images from Vaihingen at 8 centimetres per pixel. The three channels can therefore mean different things. Orientation and apparent size vary too [@cheng2014; @cheng2016survey; @cheng2016rotation].
+
+We use the airplane rectangles from the instance annotations distributed through [TorchGeo](https://torchgeo.readthedocs.io/en/stable/api/datasets.html#torchgeo.datasets.VHR10) [@su2019; @su2020]. Of 650 images labelled with at least one of ten object types, 90 have aircraft labels. We add 30 images with other objects so that a detector guessing aircraft everywhere incurs false alarms.
+
+| Split | Images | Images without aircraft labels | Aircraft |
+|:--|--:|--:|--:|
+| Train | 80 | 20 | 552 |
+| Validation | 20 | 5 | 117 |
+| Test | 20 | 5 | 88 |
+
+Section 1 shuffles the two groups separately with seed 42. Whole images stay together. Crops might show nearby parts of the same airport. This small, aircraft-rich sample tells us little about performance at a new airport or the number of false alarms across a city.
+
+## Keep the box on the wings
+
+In section 2, each rectangle is `[left, top, right, bottom]` in pixels from the top left. Suppose the original image is 960 pixels wide and 768 high. When we stretch it to 384 × 384, x coordinates shrink by 0.4 and y coordinates by 0.5. A box at `[100, 80, 200, 160]` moves to `[40, 40, 80, 80]`. Using the width ratio for both axes would shift the box upwards.
+
+Plot the transformed labels before training. The images stack into a tensor of shape `[4, 3, 384, 384]`. Each image keeps its own `[N, 4]` tensor of boxes, including `[0, 4]` when there are no aircraft. A dummy rectangle would teach the detector to find an aircraft where none exists.
+
+## How Faster R-CNN finds a box
+
+Start with a detector trained on COCO photographs. Keep its background and airplane outputs and the corresponding box adjustments. Removing the other classes changes the scores, so measure this two-class starting point before training.
+
+Faster R-CNN shares a feature map between two stages [@ren2015]. In the lab a ResNet-50 produces features at several scales.
+
+1. **Propose regions.** A region proposal network scores candidate rectangles called anchors and adjusts their edges. It suppresses overlapping proposals within each pyramid level. We pass at most 256 proposals per image to the next stage.
+2. **Inspect each region.** Region of interest alignment (RoIAlign) samples a 7 × 7 grid of features for each proposal. The heads predict background or airplane and refine the four coordinates again. Several proposals can converge on the same aircraft.
+
+In section 3, TorchGeo builds the [Faster R-CNN model](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/detection.py). We freeze the backbone and feature pyramid. Lightning trains the proposal network and region heads for four epochs. Section 6 reloads the weights for prediction without a trainer.
+
+## Why the second-best box disappears
+
+**Non-maximum suppression (NMS)** keeps the highest scoring remaining box, removes lower scoring boxes of the same class that overlap it too much, then repeats. Measure overlap by **intersection over union (IoU)**, the area shared by two rectangles divided by the area covered by either.
+
+In the opening drawing the three squares each have area 100. Section 7 uses exactly these coordinates.
+
+| Box | Corners | Score | IoU with A |
+|:--|:--|--:|--:|
+| A | `[0, 0, 10, 10]` | 0.95 | 1 |
+| B | `[1, 0, 11, 10]` | 0.86 | 90 / 110 ≈ 0.82 |
+| C | `[5, 0, 15, 10]` | 0.78 | 50 / 150 ≈ 0.33 |
+
+Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the left aircraft twice and missed the right one.
+
+::: {.callout-tip collapse="true"}
+## Predict the result at 0.25 and 0.90
+
+At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A **lower** NMS threshold is more aggressive. Try [torchvision.ops.nms](https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html) in section 7. A removed box never takes a turn suppressing its neighbours.
+:::
+
+## Three thresholds, three questions
+
+| Question | What gets compared? | Rule in the lab |
+|:--|:--|:--|
+| Is this prediction worth reporting? | One score against a cutoff | Select on validation F1 |
+| Is this a duplicate? | Prediction against kept prediction | Suppress above 0.50 IoU |
+| Did we locate an aircraft? | Prediction against reference | Match at or above 0.50 IoU |
+
+For evaluation, process predictions in descending score order. Match each to the highest-IoU unused label in its image if it qualifies. Each match is a hit. Unmatched predictions are false alarms and unused labels are misses. A correct count can conceal a false alarm and a miss.
+
+## What changed after training?
+
+At a fixed score cutoff of 0.50, the starting detector matched just 1 of 117 validation aircraft. After four epochs it matched 112, with 20 false alarms. We then tried five score cutoffs on validation images and selected 0.70. This gave the highest **F1**, which balances finding aircraft with limiting false alarms.
+
+Now hold that score cutoff fixed. In validation scene 6, the notebook shows **73 boxes for 12 aircraft** when final NMS is off. Turn it back on and 12 boxes remain. Here is what happened across all 20 validation images.
+
+| Final NMS | Hits | False alarms | Misses | F1 |
+|:--|--:|--:|--:|--:|
+| Off (threshold 1.00) | 109 | 537 | 8 | 0.286 |
+| On (threshold 0.50) | 109 | 6 | 8 | 0.940 |
+
+The head was often confident several times about the same aircraft. Suppression removed 531 false alarms without reducing the total hits in this run. The proposal stage still used NMS in both cases. In a tightly packed row of aircraft, axis-aligned boxes can overlap even when the wings do not touch. Check for missing neighbours before lowering the threshold.
+
+With both thresholds fixed, the model found 79 of 88 aircraft on the **test** split. It reported 96 boxes, including 17 false alarms, and missed 9 aircraft.
+
+- **Precision** asks how many reported boxes matched. Here 79 / 96 = 82.3%.
+- **Recall** asks how many labelled aircraft were found. Here 79 / 88 = 89.8%.
+- **F1** is twice the hits divided by twice the hits plus false alarms and misses. Here 158 / 184 = 0.859.
+
+This is a single operating point at one matching IoU. Average precision instead summarises a precision–recall curve as the score cutoff varies. Avoid comparing these F1 numbers directly with published mean average precision scores.
+
+## Run notes and credits
+
+The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagram is an original schematic. The lab downloads the imagery separately.
+
+A local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#aircraft-detection-evidence) for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.
+
+## Where to go next
+
+The [aircraft examples in techniques](https://github.com/satellite-image-deep-learning/techniques#object-detection---planes--aircraft) include a [Faster R-CNN implementation on Airbus images](https://github.com/miko7879/pytorch-remote-sensing). Look for its test labels, split and matching rules before comparing results.
+
+### Can we skip NMS?
+
+[RF-DETR](https://github.com/roboflow/rf-detr) is a modern detection transformer [@carion2020; @robinson2025]. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard [single-image postprocessor](https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py) selects high-scoring outputs **without NMS**.
+
+You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.
+
+## References
