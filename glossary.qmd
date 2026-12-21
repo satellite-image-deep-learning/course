@@ -139,3 +139,19 @@ A logarithmic measure of a ratio. For a power ratio of 0.01 the value is −20 d
 **Speckle**
 
 The grainy texture that arises when coherent radar echoes within a resolution cell reinforce or cancel one another.
+
+**Modality**
+
+A type of observation. In the fusion chapter radar and optical imagery are two modalities. Each has several measurement channels.
+
+**Data fusion**
+
+Combining observations from different sources. Early fusion combines inputs, intermediate fusion combines learned features and late fusion combines predictions.
+
+**Modified normalised difference water index (MNDWI)**
+
+Green reflectance minus shortwave infrared reflectance, divided by their sum. The lab uses Sentinel-2 B03 and B11. Water often has higher values than surrounding land.
+
+**Modality dropout**
+
+Deliberately hiding an entire input modality on some training examples to teach a model to work when that input is unavailable.

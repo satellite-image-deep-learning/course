@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 444" font-family="system-ui, sans-serif" font-size="18" fill="#1b374a">
+  <title>Three places to combine Sentinel-1 and Sentinel-2</title>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#53677b"/>
+    </marker>
+    <g id="sources" text-anchor="middle">
+      <rect width="900" height="140" fill="#f3f6fa" rx="12"/>
+      <rect x="15" y="43" width="128" height="37" fill="#e3dbf6" rx="6"/>
+      <rect x="15" y="89" width="128" height="37" fill="#fbe1c2" rx="6"/>
+      <text x="79" y="68">S1 · radar</text>
+      <text x="79" y="114">S2 · optical</text>
+      <rect x="757" y="62" width="129" height="44" fill="#d2e7fa" rx="6"/>
+      <text x="822" y="90">Water score</text>
+    </g>
+    <g id="pair" fill="#dbe4ed">
+      <rect x="192" y="43" width="192" height="37" rx="6"/>
+      <rect x="192" y="89" width="192" height="37" rx="6"/>
+    </g>
+    <g id="parallel" stroke="#53677b" stroke-width="2" marker-end="url(#end)">
+      <path d="M147 61H187"/><path d="M147 107H187"/>
+    </g>
+    <g id="join" stroke="#53677b" stroke-width="2" fill="none" marker-end="url(#end)">
+      <path d="M147 61H165V84H187"/><path d="M147 107H165V84"/>
+    </g>
+  </defs>
+  <use href="#sources"/><use href="#sources" y="152"/><use href="#sources" y="304"/>
+  <text x="16" y="28" font-weight="bold">Early fusion · combine measurements</text>
+  <text x="16" y="180" font-weight="bold">Intermediate fusion · combine learned features</text>
+  <text x="16" y="332" font-weight="bold">Late fusion · combine predictions</text>
+  <use href="#join"/><use href="#parallel" y="152"/><use href="#parallel" y="304"/>
+  <use href="#pair" y="152"/><use href="#pair" y="304"/>
+  <use href="#join" x="240" y="152"/>
+  <use href="#join" x="401" y="304"/>
+  <g fill="#bce8d7">
+    <rect x="192" y="62" width="192" height="44" rx="6"/>
+    <rect x="432" y="214" width="132" height="44" rx="6"/>
+    <rect x="593" y="366" width="116" height="44" rx="6"/>
+  </g>
+  <g fill="#dbe4ed">
+    <rect x="432" y="62" width="277" height="44" rx="6"/>
+    <rect x="605" y="214" width="104" height="44" rx="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="288" y="90">Stack 8 channels</text><text x="571" y="90">One U-Net</text>
+    <text x="288" y="220">Radar encoder</text><text x="288" y="266">Optical encoder</text>
+    <text x="498" y="242">Join features</text><text x="657" y="242">Decoder</text>
+    <text x="288" y="372">Radar U-Net</text><text x="288" y="418">Optical U-Net</text>
+    <text x="467" y="372">Score A</text><text x="467" y="418">Score B</text>
+    <text x="651" y="394">Average</text>
+  </g>
+  <g stroke="#53677b" stroke-width="2" marker-end="url(#end)">
+    <path d="M389 84H427"/><path d="M568 236H600"/>
+    <path d="M389 365H422"/><path d="M389 411H422"/>
+    <path d="M714 84H752"/><path d="M714 236H752"/><path d="M714 388H752"/>
+  </g>
+</svg>
