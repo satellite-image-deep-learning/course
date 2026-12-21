@@ -1,0 +1,100 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Cloud detection & removal",
+  "pattern": "CloudSEN12|U-TILISE|UnCRtainTS|jnyborg/fcd",
+  "items": [
+    {
+      "line": 1650,
+      "entry": "🟢 [fcd](https://github.com/jnyborg/fcd) -> Fixed-Point GAN for Cloud Detection. A weakly-supervised approach, training with only image-level labels",
+      "links": [
+        "https://github.com/jnyborg/fcd"
+      ],
+      "assessments": [
+        {
+          "Repository": "jnyborg/fcd",
+          "Rating": "Green",
+          "Experiment": "Fixed-point GAN Landsat-8 Biome",
+          "Reason": "The guide links the full benchmark, training and cloud-mask generation. Prepared Landsat masks feed the IoU evaluator.",
+          "Date": "2026-12-15",
+          "Revision": "866f4323c8b8ff512b27eb23501dfefedb10ed4e",
+          "Source": "https://github.com/jnyborg/fcd/blob/866f4323c8b8ff512b27eb23501dfefedb10ed4e/README.md",
+          "Related passage": "https://github.com/jnyborg/fcd/blob/866f4323c8b8ff512b27eb23501dfefedb10ed4e/README.md#L39",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/jnyborg/fcd/blob/866f4323c8b8ff512b27eb23501dfefedb10ed4e/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1652,
+      "entry": "🟢 [UnCRtainTS](https://github.com/PatrickTUM/UnCRtainTS) -> Uncertainty Quantification for Cloud Removal in Optical Satellite Time Series",
+      "links": [
+        "https://github.com/PatrickTUM/UnCRtainTS"
+      ],
+      "assessments": [
+        {
+          "Repository": "patricktum/uncrtaints",
+          "Rating": "Green",
+          "Experiment": "UnCRtainTS SEN12MS-CR-TS reconstruction",
+          "Reason": "The dataset loader defines temporal sampling and split modes. Model flags, training and reconstruction testing share the same input specification.",
+          "Date": "2026-12-15",
+          "Revision": "5e1f1b58e993645e765b64e10b6e9c7ff828b36f",
+          "Source": "https://github.com/patricktum/uncrtaints/blob/5e1f1b58e993645e765b64e10b6e9c7ff828b36f/README.md",
+          "Related passage": "https://github.com/patricktum/uncrtaints/blob/5e1f1b58e993645e765b64e10b6e9c7ff828b36f/README.md#L45",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1654,
+      "entry": "🟢 [U-TILISE](https://github.com/prs-eth/U-TILISE) -> A Sequence-to-sequence Model for Cloud Removal in Optical Satellite Time Series",
+      "links": [
+        "https://github.com/prs-eth/U-TILISE"
+      ],
+      "assessments": [
+        {
+          "Repository": "prs-eth/u-tilise",
+          "Rating": "Green",
+          "Experiment": "U-TILISE EarthNet2021 IID test",
+          "Reason": "Dataset and checkpoint download scripts, conversion tools and the explicit IID evaluation command cover the released reconstruction model.",
+          "Date": "2026-12-15",
+          "Revision": "1ea50fe1e4f1840a14b3f23062334077fc5f943b",
+          "Source": "https://github.com/prs-eth/u-tilise/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/README.md",
+          "Related passage": "https://github.com/prs-eth/u-tilise/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/README.md#L36",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/prs-eth/u-tilise/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1656,
+      "entry": "[CloudSEN12](https://github.com/cloudsen12) -> Sentinel 2 cloud dataset with a 🟡 [varierty of models here](https://github.com/cloudsen12/models) *(Imagery export and temporal filters unclear)*",
+      "links": [
+        "https://github.com/cloudsen12",
+        "https://github.com/cloudsen12/models"
+      ],
+      "assessments": [
+        {
+          "Repository": "cloudsen12/models",
+          "Rating": "Yellow",
+          "Experiment": "CloudSEN12 — Sentinel 2 cloud dataset with a varierty of models here",
+          "Reason": "Recreate the imagery export and temporal filtering used for the reference input.",
+          "Date": "2026-12-15",
+          "Revision": "9c50b5da275df122165039ef788de830c1ea73a2",
+          "Source": "https://github.com/cloudsen12/models/blob/9c50b5da275df122165039ef788de830c1ea73a2/README.md",
+          "Related passage": "https://github.com/cloudsen12/models/blob/9c50b5da275df122165039ef788de830c1ea73a2/kappamask/ml4floods/models/utils/metrics.py#L238",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

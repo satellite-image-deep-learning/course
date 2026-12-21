@@ -37,6 +37,7 @@ website:
       - foundation-models.qmd
       - sar.qmd
       - data-fusion.qmd
+      - clouds.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
@@ -45,7 +46,6 @@ website:
         contents:
           - hyperspectral.qmd
           - super-resolution.qmd
-          - clouds.qmd
       - section: "Planned applications"
         contents:
           - urban-mapping.qmd

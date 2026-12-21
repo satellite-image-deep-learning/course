@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" role="img" aria-labelledby="title desc">
+<title id="title">A shadow can fall outside a training crop</title>
+<desc id="desc">A cloud at a height of two kilometres casts a shadow two kilometres to its right when solar zenith is 45 degrees. A 1.6 kilometre crop sees the shadow alone.</desc>
+<rect width="880" height="290" rx="12" fill="#eff6f9"/>
+<path fill="#aacbb1" d="M0 214H880V290H0Z"/>
+<rect x="480" y="16" width="144" height="198" fill="#fff" opacity=".5"/>
+<g fill="none" stroke-width="2.5">
+<path stroke="#196776" stroke-dasharray="7 5" d="M480 214V16H624V214"/>
+<path stroke="#e39e27" d="M317 2L529 214M365 2L577 214"/>
+<path stroke="#486375" stroke-dasharray="5 4" d="M373 34V214"/>
+<path stroke="#486375" d="M373 84Q394 84 409 70M373 234V248M373 241H553M553 234V248"/>
+</g>
+<ellipse cx="553" cy="215" rx="52" ry="7" fill="#523869"/>
+<path d="M331 53C308 51 310 28 330 28C332 6 369 2 377 24C394 9 420 19 419 35C445 33 443 54 423 54Z" fill="#fff" stroke="#628498" stroke-width="2"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#163549">
+<text x="24" y="40" font-weight="bold">Sunlight from the left</text>
+<path d="M215 34H300L330 64" stroke="#cf8516" stroke-width="2" fill="none"/>
+<text x="355" y="141" text-anchor="end">Cloud height · 2 km</text>
+<text x="394" y="104">45°</text>
+<text x="552" y="44" text-anchor="middle" font-weight="bold">160 pixels</text>
+<text x="552" y="67" text-anchor="middle">CPU crop</text>
+<text x="643" y="195" fill="#523869" font-weight="bold">Shadow</text>
+<path d="M601 210L635 191" stroke="#523869" stroke-width="2"/>
+<text x="463" y="271" text-anchor="middle">2 km displacement · 200 pixels</text>
+</g></svg>

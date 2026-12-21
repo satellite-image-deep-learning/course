@@ -1,6 +1,184 @@
-# Clouds
+---
+title: "Which Sentinel-2 pixels can we trust?"
+subtitle: "Detect clouds and shadows before measuring vegetation"
+toc: true
+---
+
+A patch of forest looks darker than its neighbours. Has the canopy changed, or is a cloud casting a shadow? Before you add this observation to a vegetation time series, decide which pixels you would keep.
+
+![Look just above and to the left of the white cloud in the upper right. The dark patch is easiest to see in the second panel. The last panel shows how an annotator interpreted the scene.](images/clouds/cloud-scene.png){fig-alt="The same forest in visible light, infrared and a nearly black cirrus band. The reference shows thick clouds in cream, thin cloud in gold, shadow in purple and clear pixels in teal."}
+
+You’ll compare four cloud detectors, train a four-class segmentation model and measure how much usable land you lose when you reject uncertain observations. Start with basic PyTorch and [semantic segmentation](segmentation.qmd).
+
+[Open the clouds lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/clouds.ipynb){.btn .btn-primary}
+
+Choose a fresh GPU runtime if available. The shorter CPU schedule uses the same test scenes. Allow 1 GB of disk space plus packages and about 8 GB of available memory. The lab downloads 700 MB of paired images and masks, a 27 MB checkpoint and an ImageNet encoder. No Earth Engine account is needed.
+
+## Where is the cloud that cast this shadow?
+
+In **Read the scene**, follow the dark shapes beside the bright clouds. They mostly lie in the same direction. A shadow reduces direct sunlight reaching the ground, so its appearance depends on both the cloud and the surface beneath it. Water and terrain shadows can look just as dark.
+
+![A side view of the Sun, cloud and ground. The dashed box is as wide as a training crop in the CPU lab.](images/clouds/geometry.svg){fig-alt="At 45 degrees from vertical, a cloud two kilometres above flat ground casts a shadow 200 pixels away. A 160-pixel crop can contain the shadow alone."}
+
+On flat ground, a point at height $h$ casts a shadow a horizontal distance $h\tan(\theta)$ away from its vertical projection, where $\theta$ is the solar zenith angle measured from vertical. At 45° a cloud 2 km up can cast a shadow 200 pixels away on a 10 m grid. Even a correct shadow label might have no visible parent cloud in the crop. Terrain, cloud thickness and viewing geometry complicate this simple estimate.
+
+## What does Sentinel-2 measure?
+
+The lab uses **Level-1C** top-of-atmosphere reflectance. We want the signal from the atmosphere as well as the ground. Divide the archived digital numbers by 10,000 in the order expected by the released model. Check the scaling and offsets before applying this recipe to other Sentinel-2 products.
+
+| Indices | Bands | What to look for |
+|:--|:--|:--|
+| 0–3 | B01, B02, B03, B04 | Coastal aerosol, blue, green and red. Bright roofs and snow can look white like clouds. |
+| 4–8 | B05, B06, B07, B08, B8A | Red edge and near infrared. Healthy foliage often reflects strongly here, even where the visible image looks dark. |
+| 9–10 | B09, B10 | Water vapour and cirrus. Water vapour absorbs much of the signal from below high clouds in B10. |
+| 11–12 | B11, B12 | Shortwave infrared (SWIR). Snow can look much darker here than in visible light. |
+
+The archive puts all bands on the same 10 m grid. Resampling a 60 m band such as B10 leaves its effective detail coarser than the red band. A 12-band Level-2A surface reflectance stack omits B10 and cannot be passed directly to this model.
+
+![Read down the B04 column, then B08. Lines give the median of each human-labelled class in this scene. Shading spans the middle half of its values.](images/clouds/cloud-spectra.png){fig-alt="The shadow curve lies below the others in the near infrared. All four curves almost meet at zero in the cirrus band."}
+
+B10 is nearly black even over several obvious clouds. It helps find high cirrus, but lower clouds can sit below much of the absorbing water vapour. In B08, clear and thin-cloud reflectances overlap. A network can also use the shapes and neighbouring pixels that a single threshold ignores.
+
+## Give each detector the same test
+
+[CloudSEN12+](https://huggingface.co/datasets/tacofoundation/cloudsen12) extends CloudSEN12 with expert annotations and existing cloud products [@aybar2022; @aybar2024]. We use high-quality labels with four exclusive IDs. **0** means clear, **1** thick cloud, **2** thin cloud and **3** cloud shadow. Clear can include water or snow. The boundary between thin cloud and clear sky is a human judgement.
+
+Each region in this part of the collection has five dates. Randomly splitting images could put the same coastline in training and test. **Fetch one date per region** samples 256 training, 64 validation and 128 test regions from the official partitions, with one date each. The small sample gives us a practical exercise. Its class frequencies need not match your study area.
+
+Each array is 512 × 512. Inspect the last three rows and columns. All bands are zero but the target is labelled clear. We keep only the upper-left 509 × 509 for scoring. That gives $128 \times 509^2 = 33{,}162{,}368$ test pixels.
+
+| Method | Decision | Shadow output |
+|:--|:--|:--|
+| Sen2Cor | From the Level-2A scene classification layer (SCL), combine medium and high probability cloud and thin cirrus (8, 9, 10). | Code 3 |
+| s2cloudless | Flag archived cloud probabilities of at least 50 on a 0–100 scale. | None |
+| CloudSEN12+ V2 | Run the released 13-band MobileNetV2 U-Net and take the highest scoring class. | Class 3 |
+| Course U-Net | Train the same architecture on the course subset with an ImageNet encoder and a new decoder. | Class 3 |
+
+The first two products come with the archive. We run both neural networks ourselves. Sen2Cor’s confidence categories describe certainty, while the human labels distinguish cloud thickness. Merge thick and thin into **any cloud** for the shared test. Score shadows separately. A low s2cloudless probability gives no evidence that a pixel is free of shadow.
+
+## Train a small U-Net
+
+In **Train a small U-Net**, one CUDA batch has shape `[16, 13, 256, 256]`. A random crop and horizontal flip apply to the image and label together. The encoder reduces spatial resolution. The decoder combines that context with fine detail from earlier layers through skip connections [@ronneberger2015].
+
+The output shape is `[16, 4, 256, 256]`. Cross-entropy compares the four logits with one integer label per pixel. We double the weights for thin cloud and shadow to give those errors more influence. Soft Dice averages overlap across the four classes so extensive clear regions cannot dominate the loss by pixel count alone.
+
+Each epoch samples one crop per training scene. After 16 updates, evaluate the same centre crops from all 64 validation scenes. Keep the checkpoint with the best mean intersection over union (mIoU), giving each class equal weight. **Compare four methods** reloads the weights into plain PyTorch and predicts entire tiles. The released model has a different training history, so this comparison measures what a short training run buys us.
+
+## Which mistakes matter?
+
+![Compare the upper left of each mask. Sen2Cor and s2cloudless pick out bright cloud cores. V2 also traces much of the surrounding veil.](images/clouds/cloud-methods.png){fig-alt="Six views of a forest scene. The course model leaves a large teal gap in the thin cloud at upper centre. V2 marks most of this gap in gold."}
+
+Cream means **any cloud** in the two archived products and **thick cloud** in the four-class maps. Teal on the s2cloudless map simply means below threshold. The example was chosen to show all four classes. The scores below pool all 128 test scenes from the local CPU run.
+
+| Method | Cloud precision | Cloud recall | Cloud F1 | Cloud IoU | Shadow F1 |
+|:--|--:|--:|--:|--:|--:|
+| Sen2Cor | 0.773 | 0.713 | 0.742 | 0.590 | 0.303 |
+| s2cloudless | 0.884 | 0.769 | 0.822 | 0.698 | — |
+| CloudSEN12+ V2 | 0.919 | 0.926 | **0.923** | **0.856** | **0.806** |
+| Course U-Net | 0.849 | 0.827 | 0.838 | 0.721 | 0.544 |
+
+**Precision** divides correct detections by all detections. **Recall** divides correct detections by all reference positives. **F1** is their harmonic mean. **IoU** divides the intersection of the predicted and reference masks by their union.
+
+Consider Sen2Cor shadows. Of the pixels it flagged, 91.8% were labelled shadow. Yet it found only 18.1% of the reference shadows. A team that relies on this layer alone will keep many shadowed observations. The course model detects 57.5% and V2 detects 78.3%.
+
+![Read across each reference row. The bottom left cell counts shadows that would slip through a clear-pixel filter.](images/clouds/cloud-errors.png){fig-alt="V2 calls 11.9 percent of shadow pixels clear compared with 22.4 percent for the course model. Both confuse thin clouds with clear sky."}
+
+Four-class mIoU was **0.737 for V2** and **0.566 for the course model**. The course model calls 29.6% of thin-cloud pixels clear. In the image, find the gap between the two clouds at the top. The human label spans the gap in gold. The course prediction leaves much of it teal. For a vegetation map, this mistake matters more than confusing thick cloud with thin cloud. Both kinds of cloud will be filtered out.
+
+## What happens to NDVI?
+
+Use the strongest available model, V2, and change only the rule for keeping a measurement. **What happens to NDVI?** computes the normalised difference vegetation index for each pixel with a positive denominator.
+
+$$
+\mathrm{NDVI} = \frac{B08 - B04}{B08 + B04}
+$$
+
+Suppose near-infrared reflectance is 0.40 and red is 0.10. NDVI is 0.60. Halve both values and the ratio stays at 0.60. Real shadows can change the balance of direct and diffuse light differently across bands. A plausible NDVI value alone cannot tell you whether illumination changed.
+
+![Follow the yellow patches beside the clouds. Several survive cloud filtering and disappear when we also exclude shadows. Dark blue marks rejected pixels.](images/clouds/cloud-ndvi.png){fig-alt="Four NDVI maps show raw values, removal of clouds, removal of clouds and shadows, and expansion of excluded areas by three pixels. The remaining forest is mostly green."}
+
+**Area kept** counts retained pixels divided by all defined observations. **Contamination** counts human-labelled cloud or shadow pixels among those retained. **Clear recall** counts retained clear pixels divided by all human-labelled clear pixels. The last row shows what we would obtain with the reference mask.
+
+| Filter | Area kept | Contamination | Clear recall | Mean NDVI |
+|:--|--:|--:|--:|--:|
+| None | 100.0% | 47.94% | 100.0% | 0.209 |
+| Reject thick cloud | 68.7% | 25.22% | 98.7% | 0.242 |
+| Reject both cloud types | 61.5% | 18.84% | 95.9% | 0.244 |
+| Also reject shadow | 52.4% | 6.12% | 94.4% | 0.251 |
+| Also add a three-pixel buffer | 48.8% | 3.77% | 90.3% | 0.248 |
+| Human clear mask | 52.1% | 0% | 100% | 0.248 |
+
+Adding shadow rejection reduced contamination by **12.72 percentage points** at a cost of 1.5 points of clear recall. A 7 × 7 maximum filter then expands each rejected patch by three pixels along each axis, or 30 m on this grid. This operation, called **dilation**, removes uncertain edges along with some good observations.
+
+The buffered mean matches the reference mean to three decimals even though 3.77% of retained pixels are contaminated. Counts and locations tell us something the mean hides. These are top-of-atmosphere measurements pooled across land and water. For vegetation monitoring, align the mask to surface reflectance, restrict it to your fields and track valid counts by date. We cannot measure the true vegetation index beneath an opaque cloud from this image.
+
+## How much uncertainty can you accept?
+
+Instead of expanding every edge, use the network’s scores. In **Trade coverage for quality**, subtract the softmax score for clear from one. Keep the pixel if that sum of the three contamination scores is below the cutoff. A pixel with class scores 0.40, 0.30, 0.20 and 0.10 would win the clear vote but fail a 0.50 cutoff.
+
+Select a threshold. The left panel shows the same score map each time, from dark (low) to pale (high). The middle shows retained NDVI. In the right panel mint marks retained clear pixels and coral marks mistakes. The images report **one scene**. The figures below each image pool **all test scenes**.
+
+::: {.panel-tabset}
+
+### 0.05
+
+![](images/clouds/cloud-limit-5.png){fig-alt="At 0.05 the mask keeps a narrow strip of forest with small coral errors."}
+
+Keep 41.4% of the area. Contamination is 0.83% and clear recall is 79.0%.
+
+### 0.20
+
+![](images/clouds/cloud-limit-20.png){fig-alt="At 0.20 the forest expands and small coral patches appear near the lower left."}
+
+Keep 46.9% of the area. Contamination is 2.40% and clear recall is 87.8%.
+
+### 0.50
+
+![](images/clouds/cloud-limit-50.png){fig-alt="At 0.50 more pixels at the boundary survive, including some shadow."}
+
+Keep 51.8% of the area. Contamination is 5.58% and clear recall is 93.9%.
+
+### 0.80
+
+![](images/clouds/cloud-limit-80.png){fig-alt="At 0.80 nearly all clear forest remains with larger coral fringes."}
+
+Keep 56.9% of the area. Contamination is 10.41% and clear recall is 97.9%.
+
+:::
+
+The scores rank pixels. A score of 0.20 need not mean a one-in-five chance of contamination. Choose a threshold on validation scenes from the intended landscape and season, then assess it once on independent data. Use these test examples to understand the trade-off.
+
+## Exercise
+
+A field team requires at least 90% clear recall and less than 5% contamination. Which of the four cutoffs meets both conditions in this run? Can a spatial rule do better?
+
+::: {.callout-tip collapse="true"}
+## Check your answer
+
+None of the four cutoffs passes both checks. The two stricter ones lose too many clear pixels. The other two retain too much contamination. The three-pixel buffer meets both conditions with 90.3% clear recall and 3.77% contamination. Try a one-pixel buffer in the notebook. It must keep at least as much area, but the fraction contaminated depends on which pixels it adds back.
+:::
+
+## Further reading
+
+- [CloudSEN12+ collection](https://huggingface.co/datasets/tacofoundation/cloudsen12) documents the paired imagery, human annotations and masks. The [model repository](https://github.com/IPL-UV/cloudsen12_models) shows the input conventions for different checkpoints.
+- [Sen2Cor SCL codes](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED) distinguish cloud, shadow and snow. The QA60 cloud bits lack a dedicated cloud shadow class. See the [Level-1C band table](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED) for native resolutions.
+- [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector) provides a reference implementation. The [probability product](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_CLOUD_PROBABILITY) explains the integer scale and why bright surfaces can score highly.
+- [U-TILISE](https://github.com/prs-eth/U-TILISE) explores a different task. It uses other dates to estimate missing observations. A reconstructed value carries uncertainty and should remain distinguishable from a measurement.
+
+### CloudSEN12 with Cesar Aybar
 
 {{< video https://youtu.be/GhQwnVhJ1wo >}}
 
+### Satellite Cloud Generator with Mikolaj Czerkawski
+
 {{< video https://youtu.be/RgAF2Y4O9zA >}}
 
+## Run notes and credits
+
+The local Apple M1 Pro CPU run took 311 seconds with cached inputs, including 194 seconds for training. Python 3.12, PyTorch 2.16.0, Lightning 2.6.6 and segmentation-models-pytorch 0.6.0 ran eight epochs with 160-pixel crops. Epoch eight had the best validation mIoU (0.566). CUDA uses 15 epochs, 256-pixel crops and mixed precision. A few minutes on a Colab GPU is a target. Independent verification and GPU timing are pending.
+
+Save `cloud-course.pt` for the trained course network. The example `cloud-ndvi.tif` contains V2 class IDs, contamination score, raw NDVI and buffered NDVI in that order. The lab checks the grid and values after reopening the file.
+
+Contains modified Copernicus Sentinel data (2019). Scene ROI_01174, 16 January 2019. Imagery and labels from Aybar and colleagues [@aybar2024]. TACO Foundation lists the dataset and [V2 weights](https://huggingface.co/tacofoundation/CloudSEN12-models/tree/main/UNetMobV2_V2) as CC0. This subset comparison does not reproduce the published benchmark. We did not independently audit the released model’s training history. AI assisted with the text, code, figures and tests.
+
+## References
