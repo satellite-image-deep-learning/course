@@ -1,7 +1,6 @@
 ---
 title: "Which Sentinel-2 pixels can we trust?"
 subtitle: "Detect clouds and shadows before measuring vegetation"
-aliases: [image-preprocessing.html]
 toc: true
 ---
 

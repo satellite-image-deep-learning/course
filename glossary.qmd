@@ -13,6 +13,22 @@ Measurements from one range of wavelengths. An RGB image uses three colour chann
 
 The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.
 
+**Pixel grid**
+
+A raster’s rows and columns, placed on a map by its coordinate reference system (CRS) and transform. Two rasters with the same shape can start in different places.
+
+**Data type (dtype)**
+
+How an array stores each number. Unsigned integers cannot represent negative differences. Convert reflectance bands to floating point before subtracting them.
+
+**Normalisation**
+
+Adjusting the scale of inputs. One method, standardisation, subtracts the training mean and divides by the training standard deviation for each band.
+
+**No-data**
+
+A missing measurement. A mask or a reserved value identifies it. A valid measurement can be zero, so check the product metadata before treating zero as missing.
+
 **Scene and tile**
 
 A scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.

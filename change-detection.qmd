@@ -47,6 +47,8 @@ TorchGeo's [LEVIRCD loader](https://github.com/torchgeo/torchgeo/blob/v0.10.1/to
 | Validation | 64 | Select a baseline threshold and a model checkpoint |
 | Test | 128 | Compare the two fixed methods |
 
+The lab uses the supplied image pairs and deliberately shifts one view to test sensitivity. It does not estimate a correction. For georeferenced inputs, start by [checking the two grids](image-preprocessing.qmd#reference-grid).
+
 A correctly matched filename does not prove the two views are aligned. Inspect stable landmarks such as road junctions, bridge ends and large roofs. If many edges appear displaced in the same direction, check **co-registration** before interpreting any predictions.
 
 ![An unchanged rectangular roof can produce two strips of apparent change.](images/change-detection/shift.png){fig-alt="Two identical ten by eight pixel roofs offset by two pixels produce two strips of eight by two false positives."}

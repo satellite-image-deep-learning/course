@@ -142,6 +142,10 @@ split.csv
 # Local EuroSAT classifier
 eurosat-rgb.pt
 
+# Image preprocessing lab
+/notebooks/preprocessing-*.png
+/preprocessing-*.png
+
 # Building segmentation lab
 building-split.csv
 building-unet.pt

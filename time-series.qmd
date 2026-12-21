@@ -23,6 +23,8 @@ In section 1, TorchGeo returns an image tensor of shape `[43, 10, 128, 128]` and
 
 **A step is not a fixed amount of time.** The first two observations are five days apart. The gap between 23 November and 17 January is 55 days. We look up acquisition dates by patch ID and check that all 100 calendars agree. That convenient property holds for this subset from one Sentinel-2 tile. For mixed calendars you could pad the sequences, mask the padded dates and pass each patch's dates separately.
 
+A cloudy observation can still have a date. This lab keeps the selected images, including clouds. The [preprocessing lab](image-preprocessing.qmd#missing-dates) shows how to distinguish an obscured pixel from a missing acquisition when quality masks are available.
+
 The authors' first split configuration assigns whole patches to folds. Within this subset the split looks like this.
 
 | Split | Folds | Patches | Crop classes present |

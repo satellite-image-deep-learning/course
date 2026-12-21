@@ -1,0 +1,30 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Image registration",
+  "pattern": "Siamese_ShiftNet|arosics",
+  "items": [
+    {
+      "line": 3434,
+      "entry": "🟡 [Siamese_ShiftNet](https://github.com/simon-donike/Siamese_ShiftNet) -> NN predicting spatial coregistration shift of remote sensing imagery. Adapted from HighRes-net · *Displacement distribution and reference pairs unclear.*",
+      "links": [
+        "https://github.com/simon-donike/Siamese_ShiftNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "simon-donike/siamese_shiftnet",
+          "Rating": "Yellow",
+          "Experiment": "SiameseShiftNet — NN predicting spatial coregistration shift of remote sensing imagery. Adapted from HighRes-net",
+          "Reason": "Identify the displacement distribution and reference pairs used for error measurement.",
+          "Date": "2026-12-15",
+          "Revision": "f5fbfeaae7329670f81e601d096f0476713471e6",
+          "Source": "https://github.com/simon-donike/siamese_shiftnet/blob/f5fbfeaae7329670f81e601d096f0476713471e6/README.md",
+          "Related passage": "https://github.com/simon-donike/siamese_shiftnet/blob/f5fbfeaae7329670f81e601d096f0476713471e6/utils/dataloader.py#L14",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

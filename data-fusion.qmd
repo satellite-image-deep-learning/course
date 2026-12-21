@@ -8,7 +8,7 @@ A mapping team has an optical image of a swollen river and a radar image of the 
 
 ![Follow the green box. It marks the stage at which information from the two sensors meets. We'll train the top and bottom designs.](images/data-fusion/paths.svg){fig-alt="Early fusion stacks radar and optical channels before one U-Net. Intermediate fusion joins features from separate encoders. Late fusion averages scores from two complete U-Nets."}
 
-We'll revisit the river in Paraguay from the [SAR lesson](sar.qmd). This time the optical image is a model input. You'll learn to align two sensors, measure whether combining them improves on the stronger single sensor, and test what happens when one input disappears.
+We'll revisit the river in Paraguay from the [SAR lesson](sar.qmd). This time the optical image is a model input. You'll check that radar and optical images share a grid, measure whether combining them improves on the stronger single sensor, and test what happens when one input disappears.
 
 [Open the data fusion lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/data-fusion.ipynb){.btn .btn-primary}
 
@@ -40,7 +40,7 @@ Pair by event and chip ID. Sorting two directories independently is risky. A sin
 3. **Time.** Inspect the [event metadata](https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson). Both Paraguay acquisitions are dated 31 October 2018. In Sri Lanka the optical observation was on 28 May 2017 and radar on 30 May. A shoreline can move in two days, even with perfect registration.
 4. **Coverage.** Require a usable label, finite radar values, valid optical measurements and a positive denominator for the water index below. Score every method on this same set of pixels.
 
-Matching grids establish a common coordinate system. They cannot prove that the same riverbank occupies the same pixels. Inspect stable features as well as the water itself.
+These files already share a grid. If yours differ, [align them to a reference grid](image-preprocessing.qmd#reference-grid) before stacking. Even on matching grids, a riverbank can move between acquisitions. Inspect stable features as well as the water itself.
 
 ### What went into the reference map?
 
