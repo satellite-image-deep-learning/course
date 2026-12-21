@@ -1,6 +1,7 @@
 ---
 title: "What kind of land does this image show?"
 subtitle: "Classify EuroSAT tiles with PyTorch, then compare RGB and multispectral inputs"
+aliases: [dataset-preparation.html, hyperspectral.html]
 toc: true
 ---
 

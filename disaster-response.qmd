@@ -1,6 +1,0 @@
----
-title: "Disaster response"
-search: false
----
-
-This page is a draft. For a worked example, see [the radar flood mapping example](sar.qmd).

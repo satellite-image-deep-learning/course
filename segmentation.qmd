@@ -1,6 +1,7 @@
 ---
 title: "Where are the buildings?"
 subtitle: "Semantic segmentation of aerial imagery with U-Net, TorchGeo and Lightning"
+aliases: [urban-mapping.html]
 toc: true
 ---
 

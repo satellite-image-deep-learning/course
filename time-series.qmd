@@ -1,6 +1,7 @@
 ---
 title: "Which crop is growing here?"
 subtitle: "A year of Sentinel-2 imagery with PASTIS100, LSTM and U-TAE"
+aliases: [crop-monitoring.html]
 toc: true
 ---
 

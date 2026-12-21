@@ -1,6 +1,7 @@
 ---
 title: "Where is the water?"
 subtitle: "Sentinel-1 radar, VV and VH backscatter, and five ways to map water"
+aliases: [disaster-response.html, imaging-physics.html]
 toc: true
 ---
 
