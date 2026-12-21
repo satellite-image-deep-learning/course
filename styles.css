@@ -1,0 +1,9 @@
+/* Keep wide tables and equations scrollable without widening the phone layout. */
+@media (max-width: 767.98px) {
+  main.content table.table,
+  main.content .math.display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
