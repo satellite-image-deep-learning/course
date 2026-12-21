@@ -1,0 +1,76 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Change detection",
+  "pattern": "Tiny_model_4_CD|fully_convolutional_change_detection|ChangeFormer\\]",
+  "items": [
+    {
+      "line": 1791,
+      "entry": "🟢 [Tiny_model_4_CD](https://github.com/AndreaCodegoni/Tiny_model_4_CD) -> TINYCD: A (Not So) Deep Learning Model For Change Detection. Uses LEVIR-CD & WHU-CD datasets",
+      "links": [
+        "https://github.com/AndreaCodegoni/Tiny_model_4_CD"
+      ],
+      "assessments": [
+        {
+          "Repository": "andreacodegoni/tiny_model_4_cd",
+          "Rating": "Green",
+          "Experiment": "TinyCD processed-data evaluation",
+          "Reason": "The project links preprocessed inputs, defines the train, validation and test lists and gives matching training and saved-model test commands.",
+          "Date": "2026-12-15",
+          "Revision": "1696827ffb7473c448591aaaa4434d4d4934a1ba",
+          "Source": "https://github.com/andreacodegoni/tiny_model_4_cd/blob/1696827ffb7473c448591aaaa4434d4d4934a1ba/README.md",
+          "Related passage": "https://github.com/andreacodegoni/tiny_model_4_cd/blob/1696827ffb7473c448591aaaa4434d4d4934a1ba/README.md#L5",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "The authors specify noncommercial research use for code.",
+          "Terms source": "https://github.com/andreacodegoni/tiny_model_4_cd/blob/1696827ffb7473c448591aaaa4434d4d4934a1ba/README.md#L103"
+        }
+      ]
+    },
+    {
+      "line": 1825,
+      "entry": "🟡 [Fully Convolutional Siamese Networks for Change Detection](https://github.com/rcdaudt/fully_convolutional_change_detection) · *OSCD lacks versioned dependencies and per-model instructions.*",
+      "links": [
+        "https://github.com/rcdaudt/fully_convolutional_change_detection"
+      ],
+      "assessments": [
+        {
+          "Repository": "rcdaudt/fully_convolutional_change_detection",
+          "Rating": "Yellow",
+          "Experiment": "OSCD change maps",
+          "Reason": "The notebook contains an OSCD loader and training example. The release lacks a versioned environment and a run guide mapping each architecture to the paper’s results.",
+          "Date": "2026-12-15",
+          "Revision": "4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+          "Source": "https://github.com/rcdaudt/fully_convolutional_change_detection/tree/4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+          "Related passage": "https://github.com/rcdaudt/fully_convolutional_change_detection/blob/4dd83231f25319a7ebb16cbfa9912541ceabac9a/fully-convolutional-change-detection.ipynb",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1853,
+      "entry": "🟡 [ChangeFormer](https://github.com/wgcban/ChangeFormer) -> A Transformer-Based Siamese Network for Change Detection. Uses transformer architecture to address the limitations of CNN in handling multi-scale long-range details. Demonstrates that ChangeFormer captures much finer details compared to the other SOTA methods, achieving better performance on benchmark datasets · *LEVIR-CD instructions and scripts disagree on initial weights.*",
+      "links": [
+        "https://github.com/wgcban/ChangeFormer"
+      ],
+      "assessments": [
+        {
+          "Repository": "wgcban/changeformer",
+          "Rating": "Yellow",
+          "Experiment": "V6 on LEVIR-CD",
+          "Reason": "Processed data and scripts are linked. The script and README example name different initial weights, and the script selects the test split for validation. Confirm the published protocol.",
+          "Date": "2026-12-15",
+          "Revision": "afd1b7ed640aa265a2c730de958416ae7356a2f9",
+          "Source": "https://github.com/wgcban/ChangeFormer/tree/afd1b7ed640aa265a2c730de958416ae7356a2f9",
+          "Related passage": "https://github.com/wgcban/ChangeFormer/blob/afd1b7ed640aa265a2c730de958416ae7356a2f9/scripts/run_ChangeFormer_LEVIR.sh",
+          "Code licence indicator": "Conflict",
+          "Licence source": "https://github.com/wgcban/ChangeFormer/blob/afd1b7ed640aa265a2c730de958416ae7356a2f9/LICENSE",
+          "Reuse notes": "The MIT licence file and research-only README statement conflict. Clarify the applicable terms with the authors. Data and weight terms unconfirmed.",
+          "Terms source": "https://github.com/wgcban/ChangeFormer/blob/afd1b7ed640aa265a2c730de958416ae7356a2f9/README.md#L224"
+        }
+      ]
+    }
+  ]
+}

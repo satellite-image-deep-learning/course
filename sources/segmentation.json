@@ -1,0 +1,122 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Segmentation",
+  "pattern": "BuildingExtraction|building footprints|SpaceNet8\\]",
+  "items": [
+    {
+      "line": 391,
+      "entry": "🟡 [SpaceNet8](https://github.com/SpaceNetChallenge/SpaceNet8) -> baseline Unet solution to detect flooded roads and buildings · *External competition scoring required.*",
+      "links": [
+        "https://github.com/SpaceNetChallenge/SpaceNet8"
+      ],
+      "assessments": [
+        {
+          "Repository": "spacenetchallenge/spacenet8",
+          "Rating": "Yellow",
+          "Experiment": "SpaceNet8 — baseline Unet solution to detect flooded roads and buildings",
+          "Reason": "The official competition test score requires external evaluation.",
+          "Date": "2026-12-15",
+          "Revision": "30ca30c2530c6a234d040f60a99a7366ff62d756",
+          "Source": "https://github.com/spacenetchallenge/spacenet8/blob/30ca30c2530c6a234d040f60a99a7366ff62d756/README.md",
+          "Related passage": "https://github.com/spacenetchallenge/spacenet8/blob/30ca30c2530c6a234d040f60a99a7366ff62d756/baseline/README.md#L47",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/spacenetchallenge/spacenet8/blob/30ca30c2530c6a234d040f60a99a7366ff62d756/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 495,
+      "entry": "🟡 [HED-UNet](https://github.com/khdlr/HED-UNet) -> a model for simultaneous semantic segmentation and edge detection, examples provided are glacier fronts and building footprints using the Inria Aerial Image Labeling dataset · *Held-out tiles and boundary masks unclear.*",
+      "links": [
+        "https://github.com/khdlr/HED-UNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "khdlr/hed-unet",
+          "Rating": "Yellow",
+          "Experiment": "HED-UNet — a model for simultaneous semantic segmentation and edge detection, examples provided are glacier fronts and building footprints using the Inria Aerial Image Labeling dataset",
+          "Reason": "Confirm which tiles and boundary masks were held out during training.",
+          "Date": "2026-12-15",
+          "Revision": "014b12d27571e01f18bcfc634705fd99f8434c8c",
+          "Source": "https://github.com/khdlr/hed-unet/blob/014b12d27571e01f18bcfc634705fd99f8434c8c/README.md",
+          "Related passage": "https://github.com/khdlr/hed-unet/blob/014b12d27571e01f18bcfc634705fd99f8434c8c/train.py#L146",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/khdlr/hed-unet/blob/014b12d27571e01f18bcfc634705fd99f8434c8c/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 651,
+      "entry": "🟢 [BuildingExtraction](https://github.com/KyanChen/BuildingExtraction) -> Building Extraction from Remote Sensing Images with Sparse Token Transformers",
+      "links": [
+        "https://github.com/KyanChen/BuildingExtraction"
+      ],
+      "assessments": [
+        {
+          "Repository": "kyanchen/buildingextraction",
+          "Rating": "Green",
+          "Experiment": "STT WHU building extraction",
+          "Reason": "The guide identifies compatible CUDA and PyTorch versions, split generation, WHU weights and train/test commands for IoU and F1.",
+          "Date": "2026-12-15",
+          "Revision": "1a3f54ba8356ec466395d1c91c9e3a1dcec81689",
+          "Source": "https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/README.md",
+          "Related passage": "https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/README.md#L48",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 674,
+      "entry": "🟡 [SpaceNetExploration](https://github.com/yangsiyu007/SpaceNetExploration) -> A sample project demonstrating how to extract building footprints from satellite images using a semantic segmentation model. Data from the SpaceNet Challenge · *Scene split and proposal generation settings unclear.*",
+      "links": [
+        "https://github.com/yangsiyu007/SpaceNetExploration"
+      ],
+      "assessments": [
+        {
+          "Repository": "yangsiyu007/spacenetexploration",
+          "Rating": "Yellow",
+          "Experiment": "SpaceNet building extraction",
+          "Reason": "The scene evaluator accepts ground truth and proposals. Reconstruct the exact scene split and proposal generation settings for the comparison.",
+          "Date": "2026-12-15",
+          "Revision": "567ca0575b8b6122aa25ef929e514dc2da75dff1",
+          "Source": "https://github.com/yangsiyu007/spacenetexploration/blob/567ca0575b8b6122aa25ef929e514dc2da75dff1/README.md",
+          "Related passage": "https://github.com/yangsiyu007/spacenetexploration/blob/567ca0575b8b6122aa25ef929e514dc2da75dff1/README.md#L65",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/yangsiyu007/spacenetexploration/blob/567ca0575b8b6122aa25ef929e514dc2da75dff1/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 758,
+      "entry": "🟡 [building-footprints-update](https://github.com/wangzehui20/building-footprints-update) -> Learning Color Distributions from Bitemporal Remote Sensing Images to Update Existing Building Footprints · *Image pairs, initial polygons and reference updates unclear.*",
+      "links": [
+        "https://github.com/wangzehui20/building-footprints-update"
+      ],
+      "assessments": [
+        {
+          "Repository": "wangzehui20/building-footprints-update",
+          "Rating": "Yellow",
+          "Experiment": "Building footprint updates",
+          "Reason": "Match the bitemporal images and initial polygons to the reference updates used for IoU.",
+          "Date": "2026-12-15",
+          "Revision": "60ac58660d1a96dcb78ee32e87c7e311c859dbde",
+          "Source": "https://github.com/wangzehui20/building-footprints-update/blob/60ac58660d1a96dcb78ee32e87c7e311c859dbde/README.md",
+          "Related passage": "https://github.com/wangzehui20/building-footprints-update/blob/60ac58660d1a96dcb78ee32e87c7e311c859dbde/README.md",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

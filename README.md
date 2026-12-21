@@ -1,9 +1,64 @@
-# course
-- Course website using [quarto](https://quarto.org/docs/books/)
-- Goal: create MVP course ASAP by keeping contributing simple and enabling reuse of existing material as much as possible
-- Each chapter is a markdown file that can contain links to videos, presentations and notebooks. 
-- Note the `.qmd` file format is Quarto flavour of markdown.
-- Notebooks should be self contained by including a cell for installing requirements, and runnable on Google colab
+# Deep learning with satellite and aerial imagery
+
+[Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
+
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. Other chapters are works in progress.
+
+## Build and check
+
+Install Quarto and Python 3.12. Run from the repository root.
+
+```sh
+quarto render --fail-if-warnings
+python3 tools/validate_course.py
+quarto preview
+```
+
+The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
+
+## Run the classification labs
+
+Open either notebook in Google Colab with a CPU runtime and run all cells. For local verification use a fresh Python environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install nbconvert ipykernel
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 notebooks/classification.ipynb
+```
+
+Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It installs TorchGeo and downloads the 2.07 GB EuroSAT multispectral archive. Allow 3 GB for data. The notebook checks the original split digest, extracts only 1,500 TIFFs and caches their tensors in memory. CUDA runs three paired seeds, CPU runs one by default. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+
+## Run the building segmentation lab
+
+Open [segmentation.ipynb](notebooks/segmentation.ipynb) in a fresh Colab runtime, preferably with a GPU. For CPU verification use the same local setup as above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/segmentation.ipynb
+```
+
+The lab downloads the LandCover.ai archive (1.02 GB) and a pretrained ResNet-18 encoder. Allow 2 GB for data and model files. Keep building-split.csv, building-unet.pt and buildings.png outside Git. The data and [two derived figures](images/segmentation/ATTRIBUTION.md) have separate CC BY-NC-SA 4.0 terms.
+
+## Run the change detection lab
+
+Use [change-detection.ipynb](notebooks/change-detection.ipynb) in a fresh GPU runtime or the CPU environment above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/change-detection.ipynb
+```
+
+Allow 6 GB for the archives and extracted files. The three LEVIR-CD archives total 2.46 GB. The lab also downloads ResNet-18 weights and holds training features in memory. Keep the imagery, annotations, executed notebook, levir-change.pt and change-mask.png out of Git. [LEVIR-CD terms](https://justchenhao.github.io/LEVIR/) limit images and annotations to academic use and require compliance with Google Earth terms.
+
+## Prepare chapter sources
+
+With a local checkout of [techniques](https://github.com/satellite-image-deep-learning/techniques), generate a candidate list using standard Python. Replace the checkout path if needed.
+
+```sh
+python3 tools/extract_resources.py ../techniques Classification EuroSAT > /tmp/eurosat-candidates.json
+diff -u sources/classification.json /tmp/eurosat-candidates.json
+```
+
+Review the diff and copy selected updates into sources/. See [source notes](sources/README.md), [authoring instructions](AGENTS.md) and the [chapter template](STYLE_GUIDE.md).
 
 ## Contributing
 Contributions are welcome! Each chapter has an Issue on this repository, feel free to comment on these issues and if you decided to work on a chapter, assign the relevant issue to yourself. Then create a fork of this repository with your changes and make a pull request. Note that notebooks must be runnable in the Google Colab environment. Useful links below:

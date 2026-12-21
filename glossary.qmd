@@ -1,0 +1,53 @@
+# Glossary
+
+**Band**
+
+Measurements from one range of wavelengths. An RGB image uses three colour channels.
+
+**Ground sampling distance**
+
+The ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.
+
+**Scene and tile**
+
+A scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.
+
+**Label**
+
+The target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.
+
+**Split**
+
+Training data update model weights. Validation data guide design choices. A held-out test set measures the final choice.
+
+**Spatial leakage**
+
+Nearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.
+
+**Accuracy**
+
+Correct predictions divided by all predictions. Overall accuracy gives frequent classes more influence.
+
+**Confusion matrix**
+
+Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.
+
+**Mask**
+
+A grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).
+
+**Intersection over union (IoU)**
+
+For a target class, divide the number of pixels shared by the prediction and reference by the number in either one. Also called the Jaccard index.
+
+**Dice score**
+
+Twice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.
+
+**Co-registration**
+
+Aligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.
+
+**Siamese network**
+
+A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.

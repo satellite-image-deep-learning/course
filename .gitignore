@@ -130,3 +130,25 @@ dmypy.json
 
 /.quarto/
 _site/*
+
+# Local notebook runs
+/data/
+/notebooks/data/
+split.csv
+*.nbconvert.ipynb
+
+**/*.quarto_ipynb
+
+# Local EuroSAT classifier
+eurosat-rgb.pt
+
+# Building segmentation lab
+building-split.csv
+building-unet.pt
+/notebooks/buildings.png
+/buildings.png
+
+# LEVIR-CD lab outputs
+levir-change.pt
+/notebooks/change-mask.png
+/change-mask.png
