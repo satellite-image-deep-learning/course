@@ -27,8 +27,10 @@ Can you recognise a motorway from a single tile? Could you trace it pixel by pix
 
 [**Map water with radar**](sar.qmd) using Sentinel-1. Read VV and VH in decibels, then compare two thresholds and three U-Nets on Sen1Floods11.
 
+[**Combine radar and optical imagery**](data-fusion.qmd) to map water with Sentinel-1 and Sentinel-2. Compare early and late fusion, then hide progressively more optical pixels.
+
 Keep the [glossary](glossary.qmd) handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.
 
 ## Contribute
 
-Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation, time series, pixelwise regression, foundation model and SAR lessons used AI assistance for drafting and code. See each chapter for its testing status.
+Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation, time series, pixelwise regression, foundation model, SAR and data fusion lessons used AI assistance for drafting and code. See each chapter for its testing status.

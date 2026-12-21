@@ -36,6 +36,7 @@ website:
       - regression.qmd
       - foundation-models.qmd
       - sar.qmd
+      - data-fusion.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
@@ -44,7 +45,6 @@ website:
         contents:
           - hyperspectral.qmd
           - super-resolution.qmd
-          - data-fusion.qmd
           - clouds.qmd
       - section: "Planned applications"
         contents:

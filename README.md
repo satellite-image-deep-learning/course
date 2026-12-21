@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. The [data fusion lesson](data-fusion.qmd) combines Sentinel-1 and Sentinel-2 to test what happens when optical observations go missing. Other chapters are works in progress.
 
 ## Build and check
 
@@ -104,6 +104,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Reserve 2 GB plus the Python environment. The lab downloads about 734 MB from Cloud to Street and 47 MB of pretrained weights. It caches the files in data/sen1floods11, trains three models, and saves sar-VV.pt, sar-VH.pt, sar-Both.pt and sar-water.tif. Delete the cache to repeat the download. See [SAR evidence](sources/README.md#sar-evidence) for preprocessing, licences and runs.
+
+## Run the data fusion lab
+
+Use a fresh Colab GPU runtime for [data-fusion.ipynb](notebooks/data-fusion.ipynb) or use the local CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/data-fusion.ipynb
+```
+
+Reserve 3 GB on disk plus packages. The notebook reuses the Sen1Floods11 cache in data/sen1floods11. A cold start downloads 1.75 GB of data and about 47 MB of encoder weights. Keep fusion-S1.pt, fusion-S2.pt and fusion-Early.pt to make predictions. The late ensemble averages outputs of the first two. See [data and run notes](sources/README.md#data-fusion-evidence).
 
 ## Prepare chapter sources
 

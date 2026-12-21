@@ -1,4 +1,260 @@
-# Data fusion
+---
+title: "Are two satellites better than one?"
+subtitle: "Mapping water with Sentinel-1, Sentinel-2 and two ways to combine them"
+toc: true
+---
 
+A mapping team has an optical image of a swollen river and a radar image of the same valley. Should it wait for both images before publishing a water map? What if half of the optical image is missing?
 
+![Follow the green box. It marks the stage at which information from the two sensors meets. We'll train the top and bottom designs.](images/data-fusion/paths.svg){fig-alt="Early fusion stacks radar and optical channels before one U-Net. Intermediate fusion joins features from separate encoders. Late fusion averages scores from two complete U-Nets."}
 
+We'll revisit the river in Paraguay from the [SAR lesson](sar.qmd). This time the optical image is a model input. You'll learn to align two sensors, measure whether combining them improves on the stronger single sensor, and test what happens when one input disappears.
+
+[Open the data fusion lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/data-fusion.ipynb){.btn .btn-primary}
+
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Choose a fresh GPU runtime if available. The notebook also runs on CPU. Reserve 3 GB on disk plus the Python environment. A first run downloads 1.75 GB of Sen1Floods11 and about 47 MB of encoder weights. The notebook reuses the SAR lab's cache if present.
+
+## What does each sensor tell us?
+
+In **Read the inputs**, find the island in the river at the top of the Paraguay chip. The river looks nearly black in the infrared composite. Look for the narrow channel winding down towards the bottom edge. Can you follow it in both radar bands?
+
+Sentinel-1 measures microwave backscatter. Smooth water often reflects the signal away from the instrument. Sentinel-2 measures reflected sunlight. Water absorbs much of the light at near-infrared and shortwave infrared wavelengths. A river can look dark in both images for different physical reasons.
+
+We call radar and optical imagery two **modalities**. A channel is one measurement within a modality. Here are the eight channels in model order.
+
+| Tensor index | Sensor | Channel | Input units |
+|:--|:--|:--|:--|
+| 0, 1 | Sentinel-1 | VV, VH | Backscatter in dB |
+| 2, 3, 4 | Sentinel-2 | B02 blue, B03 green, B04 red | Reflectance |
+| 5 | Sentinel-2 | B08 near-infrared (NIR) | Reflectance |
+| 6, 7 | Sentinel-2 | B11 and B12 shortwave infrared (SWIR) | Reflectance |
+
+The optical files contain 13 bands. We read six by name, so we can tell B8 apart from B8A. In the [Sentinel-2 band guide](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED), the visible and B08 bands have 10 m sampling and the SWIR bands have 20 m sampling. Sen1Floods11 already places them on the same grid. Resampling a 20 m band creates more samples without recovering finer detail.
+
+## Check the pairing before stacking
+
+Pair by event and chip ID. Sorting two directories independently is risky. A single missing file can shift every subsequent pair. In **Verify the grids** we check four things.
+
+1. **Identity.** Confirm the radar, optical and hand-label filenames have the same event and chip ID.
+2. **Geometry.** Check the coordinate reference system, array shape and pixel transform. The transform tells us where the pixels fall on the ground. All 446 triples share matching grids within each triple.
+3. **Time.** Inspect the [event metadata](https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson). Both Paraguay acquisitions are dated 31 October 2018. In Sri Lanka the optical observation was on 28 May 2017 and radar on 30 May. A shoreline can move in two days, even with perfect registration.
+4. **Coverage.** Require a usable label, finite radar values, valid optical measurements and a positive denominator for the water index below. Score every method on this same set of pixels.
+
+Matching grids establish a common coordinate system. They cannot prove that the same riverbank occupies the same pixels. Inspect stable features as well as the water itself.
+
+### What went into the reference map?
+
+The [Sen1Floods11 authors](https://github.com/cloudtostreet/Sen1Floods11) started with an optical water classification. Analysts used Sentinel-2 composites and Sentinel-1 VH to correct it and excluded uncertain areas. Chips with majority cloud cover were removed during selection [@bonafilia2020].
+
+This matters when we interpret the scores. Optical predictions may agree particularly well with a reference that was itself informed by optical measurements. Restricting the comparison to paired observations also leaves out places where only radar was available. We'll test missing inputs separately.
+
+| Split | Chips | Scored pixels | Water pixels |
+|:--|--:|--:|--:|
+| Training pool | 252 | 57,201,139 | 5,445,213 |
+| Validation pool | 89 | 20,264,074 | 2,231,201 |
+| Standard test | 90 | 20,420,561 | 2,513,587 |
+| Bolivia | 15 | 2,806,447 | 449,069 |
+
+Counts cover full chips. Training uses random crops and validation uses fixed centres. The standard test draws different chips from ten events represented in training. Bolivia is an event held out in its entirety. We retrain the radar model because the common mask and architecture differ from the SAR experiment.
+
+## Keep the units straight
+
+![A training sample before standardisation. The two panels use different units. The plot limits omit some extreme values.](images/data-fusion/fusion-bands.png){fig-alt="Radar histograms peak at negative dB values. Optical channels have positive reflectances, with the near-infrared distribution extending farther right than the visible bands."}
+
+Keep radar in dB. Convert optical Level-1C values to top-of-atmosphere reflectance by dividing by 10,000. The six optical bands still have quite different distributions.
+
+For each channel separately, sample valid training pixels every eight rows and columns. Clip at the first and 99th percentiles, then subtract the clipped mean and divide by the clipped standard deviation. Reuse these eight sets of statistics for all splits.
+
+| Example channel | Lower limit | Upper limit | Mean after clipping | Standard deviation |
+|:--|--:|--:|--:|--:|
+| VV (dB) | −23.978 | −2.458 | −10.448 | 3.902 |
+| Green | 0.0738 | 0.2332 | 0.1224 | 0.0349 |
+| NIR | 0.0512 | 0.4330 | 0.2555 | 0.0836 |
+| SWIR1 | 0.0190 | 0.4017 | 0.1933 | 0.0792 |
+
+A standardised zero now means the training mean of that channel. We'll exploit this to hide an input. Zero in raw reflectance would instead suggest a very dark surface.
+
+## Can a water index beat a network?
+
+A simple optical rule is a useful first competitor. The normalised difference water index (NDWI) contrasts green and near-infrared reflectance. The modified index (MNDWI) substitutes shortwave infrared to help distinguish open water from built surfaces [@xu2006].
+
+$$
+\mathrm{NDWI}=\frac{B03-B08}{B03+B08}
+\qquad
+\mathrm{MNDWI}=\frac{B03-B11}{B03+B11}
+$$
+
+Calculate the index from the measurements **before** clipping and standardisation. Dividing both bands by the same scale factor cancels in the ratio. Subtracting different means would change it.
+
+```python
+green, swir = x[3], x[6]  # The first two slots belong to radar
+index = (green - swir) / (green + swir)
+```
+
+With green reflectance 0.12 and SWIR1 reflectance 0.04, the index is 0.5. On the central 256 × 256 pixels of the validation chips we searched cutoffs from −1 to 1 in steps of 0.01. **MNDWI above 0.14** gave the highest validation water intersection over union (IoU), 0.738. Our example would be called water. The learned cutoff belongs to this experiment.
+
+## Where should the two inputs meet?
+
+### Early fusion uses one encoder
+
+Stack two radar and six optical measurements at each pixel. A GPU training batch goes from `[16, 2, 256, 256]` and `[16, 6, 256, 256]` to `[16, 8, 256, 256]`. The first convolution can already respond to a dark radar return beside a sharp infrared edge.
+
+To compare like with like, build three eight-channel TorchGeo U-Nets [@ronneberger2015] with the same initial ResNet-18 weights. In **Build matched U-Nets** we change only which channels carry information.
+
+```python
+modes = {"S1": [1, 1] + [0]*6, "S2": [0, 0] + [1]*6, "Early": [1]*8}
+keep = torch.tensor(modes[mode])[:, None, None]
+model_input = standardise(x) * keep
+```
+
+For each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.
+
+### Intermediate fusion uses two encoders
+
+An alternative is to let each sensor learn its own features before combining them. For example, concatenate two aligned feature grids at each scale and give them to a common decoder. This can accommodate different pretrained encoders. It changes the model size and training cost, so we leave it as a reading example.
+
+### Late fusion uses two decisions
+
+Keep the two single-sensor networks and average their sigmoid scores at every pixel. The ensemble gets a fifth entry in the comparison without another training run.
+
+```python
+score["Late"] = (score["S1"] + score["S2"]) / 2
+water = score["Late"] >= 0.5
+```
+
+If radar scores a pixel 0.80 and optical scores it 0.10, the ensemble score is 0.45. The optical model can overrule a correct radar prediction. We give each model equal weight and make no assumption that the scores are calibrated probabilities. Late fusion costs two network passes at inference. Early fusion costs one.
+
+## Did the second sensor earn its place?
+
+For each split, pool the true positives, false positives and false negatives over valid pixels before computing the scores. **Water IoU** divides correctly mapped water by the union of predicted and reference water. Precision asks how much of the mapped water is correct. Recall asks how much of the reference water was found. F1 is their harmonic mean.
+
+### Standard test · 90 chips
+
+| Method | Water IoU | Precision | Recall | F1 |
+|:--|--:|--:|--:|--:|
+| MNDWI threshold | **0.791** | 0.866 | 0.901 | **0.883** |
+| S1 radar U-Net | 0.590 | 0.686 | 0.808 | 0.742 |
+| S2 optical U-Net | 0.766 | 0.830 | **0.908** | 0.867 |
+| Early fusion | 0.790 | **0.892** | 0.874 | **0.883** |
+| Late fusion | 0.739 | 0.854 | 0.847 | 0.850 |
+
+Early fusion improved IoU by about 0.025 over the stronger single-sensor network, using the unrounded scores. But **the simple optical index and early fusion were effectively tied** in this CPU run. Both reached 0.883 F1. If the team already has usable optical imagery, MNDWI is a strong first map to inspect before training a network.
+
+The choice depends on the cost of a mistake. Early fusion made fewer false alarms relative to its predictions. The optical U-Net found a larger share of the reference water. The fixed ensemble gave up some of that recall.
+
+### Held-out Bolivia event · 15 chips
+
+| Method | Water IoU | Precision | Recall | F1 |
+|:--|--:|--:|--:|--:|
+| MNDWI threshold | 0.713 | 0.756 | **0.926** | 0.833 |
+| S1 radar U-Net | 0.710 | 0.813 | 0.849 | 0.830 |
+| S2 optical U-Net | 0.757 | 0.844 | 0.879 | 0.862 |
+| Early fusion | **0.765** | 0.828 | 0.910 | **0.867** |
+| Late fusion | 0.758 | **0.869** | 0.856 | 0.863 |
+
+Here the index recovered most water but also produced many false positives. Early fusion led by only 0.008 IoU over the optical U-Net. One event and one training seed give little evidence for a general advantage of that size.
+### Compare like with like within each event
+
+If the radar U-Net scores 0.60, the optical U-Net scores 0.70 and early fusion scores 0.72, the gain over the stronger single network is $0.72 - 0.70 = 0.02$. Repeat that calculation in each row, because the stronger network can change. This is a diagnostic comparison. In a new location we would need validation data to know which network to use.
+
+![Water IoU by event on the left. The two columns on the right subtract the higher of the S1 and S2 network scores. The orange line separates the held-out Bolivia event.](images/data-fusion/fusion-events.png){fig-alt="Early fusion gains about 0.07 in Paraguay but loses 0.08 in Pakistan. Late fusion loses about 0.28 in Pakistan. The index outperforms both fusion models in several rows."}
+
+The index is deliberately outside that subtraction. In Spain, early fusion gains about 0.06 over the stronger network and still trails the water index. Small differences in the figure reflect rounding after we calculate each gain.
+
+In Pakistan, radar alone scores about 0.18 and optical about 0.70. Giving them equal weight drops IoU to about 0.43. Combining two sources without accounting for their reliability can hurt. Look at the scene and labels before attributing the gap to a particular surface or sensor condition.
+
+In **Where does fusion help?**, inspect the Paraguay example. Just south of the main river and beside the grey excluded area, the optical model and MNDWI mark a patch of water absent from the reference. The radar and fusion networks leave that patch dry. This is a concrete case where a second observation may help resolve an ambiguous optical signal.
+## What happens when the optical input disappears?
+
+Imagine that one edge of every optical chip is unavailable. Does the model fall back to radar? In **Remove optical information at inference**, start with the 90 standard test chips. Choose an edge for each chip with a fixed random seed. Grow a continuous strip inwards from that edge until it occupies 25%, 50%, 75% and finally 100% of the chip.
+
+```python
+# z has shape [batch, 8, 512, 512]. The same strip hides all six optical bands.
+z[:, 2:].masked_fill_(hidden[:, None], 0.)
+```
+
+Those zeros replace the optical input with its channel means. All radar values, reference pixels, model weights and decision thresholds stay fixed. **We still score the hidden area.** Otherwise we could make the task easier simply by removing difficult pixels from evaluation. The percentages describe the image area. The fraction of labelled water covered by the strip varies from chip to chip.
+
+The radar prediction is a control and must stay constant. We rerun the optical and early fusion models at each loss level and reuse the original radar scores for late fusion. The water index drops out because neither of its required measurements is available in the strip.
+
+This is a controlled loss of information. Clouds have brightness, texture and shadows. These chips lack a dedicated cloud quality band, and filling them with means does not reproduce those effects.
+
+![As optical coverage falls, the early fusion curve closely follows the optical-only curve. The radar network sees exactly the same inputs throughout.](images/data-fusion/fusion-loss.png){fig-alt="All four methods start above 0.58 water IoU. Late fusion leads at 25 percent loss. Radar alone leads at 50, 75 and 100 percent loss, while optical and early fusion both approach zero."}
+
+| Optical area hidden | S1 | S2 | Early | Late |
+|---:|---:|---:|---:|---:|
+| 0% | 0.590 | 0.766 | **0.790** | 0.739 |
+| 25% | 0.590 | 0.583 | 0.596 | **0.655** |
+| 50% | **0.590** | 0.381 | 0.383 | 0.565 |
+| 75% | **0.590** | 0.199 | 0.199 | 0.471 |
+| 100% | **0.590** | 0.000 | 0.002 | 0.369 |
+
+At 25% loss, the fixed ensemble led the four methods. At 50% loss, the radar network alone did better than either fusion method. Even with both radar channels unchanged, early fusion scored only 0.002 when we removed all optical information on the common evaluation footprint.
+
+The two curves suggest strong reliance on optical measurements. They do not tell us whether the network uses radar when the optical input looks normal. A strip filled with exact means is an unfamiliar pattern. Other shapes, fill values and training seeds could change the result.
+
+## Try it on a river bend
+
+Choose a tab to hide more of the optical image from the bottom up. Follow the tributaries below the bend. Blue means predicted water. The dashed orange line marks the edge of the missing strip. The scores above each map are for this one chip.
+
+::: {.panel-tabset}
+
+### 0% hidden
+
+![](images/data-fusion/fusion-strip-0.png){fig-alt="No optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.86, early fusion 0.93, late fusion 0.92." width=100%}
+
+### 25% hidden
+
+![](images/data-fusion/fusion-strip-25.png){fig-alt="Bottom quarter hidden. Water IoU for this river bend is radar 0.86, optical 0.61, early fusion 0.66, late fusion 0.84." width=100%}
+
+### 50% hidden
+
+![](images/data-fusion/fusion-strip-50.png){fig-alt="Lower half hidden. Water IoU for this river bend is radar 0.86, optical 0.52, early fusion 0.56, late fusion 0.81." width=100%}
+
+### 75% hidden
+
+![](images/data-fusion/fusion-strip-75.png){fig-alt="Bottom three quarters hidden. Water IoU for this river bend is radar 0.86, optical 0.16, early fusion 0.19, late fusion 0.76." width=100%}
+
+### 100% hidden
+
+![](images/data-fusion/fusion-strip-100.png){fig-alt="All optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.00, early fusion 0.00, late fusion 0.70." width=100%}
+
+:::
+
+This is Paraguay chip 1029191, chosen for its mix of land and water. With complete inputs, early fusion scores 0.93 here. At 50% loss the lower channels disappear from its map. At 100% loss both the optical and early fusion models call the entire chip dry, while radar alone still scores 0.86.
+
+Late fusion keeps the main river at 100% loss, but its map is thinner than the radar prediction. It still averages in a score from an optical network receiving constant inputs. The training mean is a convenient fill value. It gives the network no explicit instruction to ignore that sensor.
+## Exercise · Should we still average?
+
+At one hidden pixel the radar model returns 0.72. The optical model sees a constant input and returns 0.16. What does late fusion predict? Which optical score would leave the radar decision boundary unchanged?
+
+::: {.callout-note collapse="true"}
+## Check your answer
+
+The average is 0.44, so the ensemble calls the pixel dry. If the optical branch always returned 0.5, then $(p_{S1}+0.5)/2$ would reach 0.5 exactly when $p_{S1}$ reached 0.5. Filling the image with the training mean does not force a neural network to output 0.5.
+:::
+
+**Try an availability-aware rule.** If you have a reliable optical validity mask, use radar alone inside the strip and average outside it. For a batch of score maps the rule is
+
+```python
+late = (radar + optical) / 2
+combined = torch.where(hidden, radar, late)
+```
+
+Try the rule on validation first. A convolution near the strip edge can still see missing neighbours, so check the transition zone too. Another experiment is *modality dropout*, where you hide the entire optical input on a fraction of training examples. That changes training. Here we measured the behaviour of three models trained without deliberate sensor loss.
+
+## Further reading
+
+- [Sen1Floods11 paper](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html) details the sampling and annotation procedure. Consider which pixels are least likely to have confident labels.
+- [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) uses a different flood dataset and includes a dual-encoder implementation. Follow a feature map from each encoder to the decoder.
+- [AMM-FuseNet](https://github.com/oktaykarakus/ReSIF/tree/main/AMM-FuseNet) explores attention for land cover mapping. Compare learned weighting with the fixed average in our ensemble.
+- [AnytimeFormer](https://github.com/tangkai-RS/AnytimeFormer) addresses asynchronous radar and optical observations. It asks how to reconstruct reflectance at a chosen time.
+- Revisit [OlmoEarth](foundation-models.qmd) to see how a pretrained encoder can turn observations into reusable representations. That lab uses only Sentinel-2.
+
+## Run notes and credits
+
+The CPU notebook took 11 minutes 23 seconds with the imagery and encoder weights cached. Training took about five minutes of that time. The rest includes repeated inference across the full test split. CPU uses six epochs of 128 × 128 crops. CUDA uses 12 epochs of 256 × 256 crops with mixed precision. Independent review and Colab GPU timing are pending. Reviewers, please record the device, elapsed time and scores from a fresh Colab runtime.
+
+Contains modified Copernicus Sentinel data (2016–2019) from Cloud to Street's Sen1Floods11. The publisher lists proprietary terms for the source imagery and reference labels. The lab downloads them directly. Check permissions before sharing source files. See [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/data-fusion/ATTRIBUTION.md) and [reproduction notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#data-fusion-evidence). AI assisted with research, writing, code and illustrations.
+
+## References

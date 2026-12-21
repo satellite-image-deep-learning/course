@@ -1,0 +1,76 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Data fusion",
+  "pattern": "AMM-FuseNet|AnytimeFormer|CropTypeMapping",
+  "items": [
+    {
+      "line": 2763,
+      "entry": "🟢 [AMM-FuseNet](https://github.com/oktaykarakus/ReSIF/tree/main/AMM-FuseNet) -> Attention-Based Multi-Modal Image Fusion Network for Land Cover Mapping",
+      "links": [
+        "https://github.com/oktaykarakus/ReSIF/tree/main/AMM-FuseNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "oktaykarakus/resif",
+          "Rating": "Green",
+          "Experiment": "AMM-FuseNet Hunan",
+          "Reason": "The linked subdirectory includes the Hunan download, paired train/validation/test layout, conda requirements and local training and test scripts.",
+          "Date": "2026-12-15",
+          "Revision": "646da1a395def9315bb82fae76f2ffda7d9a8b52",
+          "Source": "https://github.com/oktaykarakus/resif/blob/646da1a395def9315bb82fae76f2ffda7d9a8b52/AMM-FuseNet/readMe.md",
+          "Related passage": "https://github.com/oktaykarakus/resif/blob/646da1a395def9315bb82fae76f2ffda7d9a8b52/AMM-FuseNet/readMe.md#L30",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 2765,
+      "entry": "🟢 [AnytimeFormer](https://github.com/tangkai-RS/AnytimeFormer) -> Fusing irregular and asynchronous SAR-optical time series to reconstruct reflectance at any given time",
+      "links": [
+        "https://github.com/tangkai-RS/AnytimeFormer"
+      ],
+      "assessments": [
+        {
+          "Repository": "tangkai-rs/anytimeformer",
+          "Rating": "Green",
+          "Experiment": "AnytimeFormer Germany site",
+          "Reason": "The Germany release, dated reference image example and paired site-specific training and inference scripts establish the intended inputs.",
+          "Date": "2026-12-15",
+          "Revision": "84b56f45bb728d6e616236d1998042e81261a94d",
+          "Source": "https://github.com/tangkai-rs/anytimeformer/blob/84b56f45bb728d6e616236d1998042e81261a94d/README.md",
+          "Related passage": "https://github.com/tangkai-rs/anytimeformer/blob/84b56f45bb728d6e616236d1998042e81261a94d/README.md#L92",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 2771,
+      "entry": "🟡 [CropTypeMapping](https://github.com/ellaampy/CropTypeMapping) -> Crop type mapping from optical and radar (Sentinel-1&2) time series using attention-based deep learning · *Regional time sampling and software versions unclear.*",
+      "links": [
+        "https://github.com/ellaampy/CropTypeMapping"
+      ],
+      "assessments": [
+        {
+          "Repository": "ellaampy/croptypemapping",
+          "Rating": "Yellow",
+          "Experiment": "Crop time-series classification",
+          "Reason": "Sampling length and folder preparation are configurable. Match the region-specific temporal sampling and software versions to the target accuracy.",
+          "Date": "2026-12-15",
+          "Revision": "a402d0ee73ae990873204b74f186c2ac93a42405",
+          "Source": "https://github.com/ellaampy/croptypemapping/blob/a402d0ee73ae990873204b74f186c2ac93a42405/README.md",
+          "Related passage": "https://github.com/ellaampy/croptypemapping/blob/a402d0ee73ae990873204b74f186c2ac93a42405/README.md#L14",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
