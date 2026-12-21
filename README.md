@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. Other chapters are works in progress.
 
 ## Build and check
 
@@ -84,6 +84,16 @@ Allow 6 GB on disk plus the environment. TorchGeo downloads a 2.04 GB PASTIS100 
 Open [the notebook](notebooks/regression.ipynb) in Colab with a GPU or run it locally with Jupyter. The lab installs TorchGeo 0.10.1. It transfers about 381 MB of Open-Canopy and 47 MB of weights. Allow 7 GB of disk space plus dependencies. Files under `data/open-canopy` are partial GeoTIFFs for the selected windows only. Delete that cache to start fresh.
 
 The CPU path trains for eight epochs on 128-pixel crops. CUDA uses 16 epochs on 192-pixel crops. Both paths evaluate all 128 full test tiles and save two checkpoints and two single-tile GeoTIFFs in the working directory. See [canopy height evidence](sources/README.md#canopy-height-evidence) for the sampling method.
+
+## Run the foundation models lab
+
+Open [foundation-models.ipynb](notebooks/foundation-models.ipynb) in a fresh Colab runtime or run the command below in a separate Python 3.12 environment with PyTorch, torchvision, ipykernel and nbconvert. The lab keeps the installed PyTorch pair and installs the OlmoEarth 0.1.3 inference wheel without dependency resolution. See [environment and results](sources/README.md#foundation-model-evidence).
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/foundation-models.ipynb
+```
+
+Allow 6 GB plus dependencies. The lab reuses the PASTIS100 cache and downloads Ai2's OlmoEarth v1.2 Tiny (107 MB). It writes olmo-fields.npz and five figures. The [OlmoEarth Artifact License](images/foundation-models/OlmoEarth-Artifact-License.txt) applies to the checkpoint. Follow its Section 2 restrictions for derivatives and require them in downstream distribution. See [figure credits](images/foundation-models/ATTRIBUTION.md).
 
 ## Prepare chapter sources
 

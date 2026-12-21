@@ -1,0 +1,174 @@
+---
+title: "How many labelled fields do we need?"
+subtitle: "Foundation models, similarity search and linear probing with OlmoEarth"
+toc: true
+---
+
+A survey team has field boundaries and a season of satellite images. It can afford to check ten examples of each crop. Should it spend more time collecting labels, or could a model that has already seen satellite imagery make those labels go further?
+
+![Follow the yellow outline in the lower left. Its neighbours change colour at different times. We want one crop prediction for the outlined area over the whole season.](images/foundation-models/olmo-season.png){fig-alt="Four Sentinel-2 images between February and July. The outlined parcel stays mostly dark green while several fields to its right become pale brown."}
+
+In the [time series lesson](time-series.qmd) we trained networks to predict a crop at each pixel. Here **the boundaries are given**. We'll turn each field into a vector of numbers, find similar fields and measure how classification improves as we add labels. You'll also see how to reuse the expensive part of the computation across experiments.
+
+[Open the OlmoEarth lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/foundation-models.ipynb){.btn .btn-primary}
+
+Start with basic PyTorch and familiarity with [classification](classification.qmd). Use a fresh GPU runtime if available. CPU also works. Allow 6 GB of disk space plus packages. The first run downloads PASTIS100 (2.04 GB) and model weights (107 MB). Review [Ai2's OlmoEarth Artifact License](https://huggingface.co/allenai/OlmoEarth-v1_2-Tiny/blob/main/LICENSE.txt) before running the lab.
+
+## What has the model already learned?
+
+A **foundation model** learns representations from broad data that can be reused for a range of tasks. Imagine hiding part of a satellite image. Neighbouring pixels, an earlier acquisition or a radar observation could all supply clues about what is missing. The original data supply a training signal. This is one form of **self-supervised learning**.
+
+Ai2 trained OlmoEarth using Sentinel-1, Sentinel-2 and Landsat observations, with additional targets from maps including elevation and land cover. During pretraining the model learns to predict representations of hidden patches. A second objective encourages two differently masked views of the same example to have similar representations [@olmoearth12].
+
+![The expensive training happened before the lab. We keep the encoder weights fixed and reuse the same field vectors for two tasks.](images/foundation-models/transfer.svg){fig-alt="Pretraining maps partially hidden observations through a trainable encoder to prediction and matching objectives. The frozen encoder then turns eight dates into features for retrieval and classification."}
+
+The **encoder** is the part that turns observations into features. We use [OlmoEarth v1.2 Tiny](https://huggingface.co/allenai/OlmoEarth-v1_2-Tiny), whose encoder has about 12.5 million parameters. We freeze all of them. The model can accept several sensors, but here we supply only Sentinel-2. That keeps the observations comparable with our spectral baseline.
+
+## Define one example before counting labels
+
+[TorchGeo's PASTIS100](https://huggingface.co/datasets/torchgeo/PASTIS-R-100) contains 100 patches from PASTIS-R in France [@garnot2022]. We use the same folds as the earlier lab. Each 128 × 128 patch covers 1.28 km on a side. We select eight observations between October 2018 and August 2019.
+
+In **Choose one prediction unit**, the instance raster tells us which pixels belong together. The crop raster tells us what grows there. We keep instances with at least 16 pixels and a single label from the six classes below. The patch ID and local instance ID together identify a row of our feature table.
+
+| Crop | Training pool | Validation | Test |
+|:--|--:|--:|--:|
+| Meadow | 632 | 404 | 325 |
+| Winter wheat | 284 | 141 | 148 |
+| Maize | 283 | 123 | 135 |
+| Winter barley | 84 | 56 | 47 |
+| Winter rapeseed | 70 | 38 | 33 |
+| Spring barley | 77 | 30 | 29 |
+| **Total** | **1,430** | **792** | **717** |
+
+Folds 1–3 supply training examples, fold 4 is for validation and fold 5 is for testing. Keeping whole patches together limits leakage from nearby pixels. A field cut by a patch edge can still appear as a fragment. Throughout this lab, “field” means an eligible parcel within one patch.
+
+Our label budget counts the crop labels used to fit each classifier. We assume access to boundaries and use existing annotations to draw balanced samples. Finding ten examples of a rare crop in the real world could require many more than ten visits.
+
+## Build two representations of the same field
+
+### Start with the measurements
+
+Average the ten bands inside the field on each date. Keep the dates in order. Eight dates times ten bands give **80 features**. This baseline preserves seasonal change, including differences in the timing of harvest. It discards the arrangement of pixels within the field.
+
+### Prepare the encoder input
+
+In **Freeze the encoder**, check the channel names before passing a tensor to the model. The first four expected bands are blue, green, red and near-infrared. The fourth band in the source array is a red-edge band. Both arrangements would have valid tensor shapes.
+
+PASTIS also lacks two of the twelve expected bands. Following [Ai2's PASTIS preprocessing](https://github.com/allenai/olmoearth_pretrain/blob/340df0abfc67a911fdc7894c6789797866a955bc/olmoearth_pretrain/evals/datasets/pastis_processor.py), we approximate B01 with B02 and B09 with B8A. These copies contain no new information. We apply the model's normalisation and provide the acquisition dates. July is month 6 in this interface.
+
+### Follow one window through the transformer
+
+A **token** represents a small region on one date. The transformer's attention layers let tokens draw on other locations and dates within their window. An **embedding** is a vector of learned features. By the time a token leaves the encoder its embedding can describe more than its original pixels.
+
+To keep attention affordable, divide a patch into sixteen 32 × 32 windows. The notebook's `encode` function processes them in small batches. For one window, omitting the batch dimension, the shapes are
+
+| Stage | Shape | Meaning |
+|:--|:--|:--|
+| Input | `32 × 32 × 8 × 12` | Two spatial axes, dates and bands |
+| Encoder output | `8 × 8 × 8 × 1 × 192` | Spatial cells, dates, one band group and features |
+| Mean across dates and band group | `8 × 8 × 192` | One seasonal embedding per cell |
+| All sixteen windows reassembled | `32 × 32 × 192` | Feature grid for the full patch |
+
+Version 1.2 groups all twelve Sentinel-2 bands into one token per location and date. A 4 × 4 pixel cell spans 40 m on each side. There are $8 × 8 × 8 = 512$ tokens in each window. The window boundary limits how far the encoder can see.
+
+![The same patch in July, a projection of its seasonal features and the fraction of each cell inside the outlined field. Dark blue cells carry the most weight.](images/foundation-models/olmo-pca.png){fig-alt="A yellow field outline encloses mostly dark green pixels in July and a purple region in the feature view. The weighting grid has a dark blue interior and lighter boundary cells."}
+
+The middle panel uses principal component analysis (PCA) to find three directions of high variation among the 192 features. We display those three components as colours. Purple has no fixed crop meaning. The classifiers use all 192 features.
+
+### Pool with the field boundary
+
+A cell may straddle two fields. Count how many of its 16 pixels belong to our field and use that count as its weight. The following lines from `pool` reduce the feature grid to one **192-dimensional field embedding**.
+
+```python
+counts = mask.reshape(32, 4, 32, 4).sum(axis=(1, 3))
+return (counts.ravel() @ grid.reshape(-1, 192)) / counts.sum()
+```
+
+An interior cell contributes four times as much as a cell containing just four field pixels. This weighting cannot remove neighbouring vegetation already seen by the encoder. A narrow field might have no interior cell at all.
+
+The notebook saves both representations in `olmo-fields.npz`. From here on, changing the label budget takes no further encoder passes.
+
+## Can we find similar fields without fitting a classifier?
+
+Take the first validation field. Compare its embedding with each training embedding using **cosine similarity**, the dot product of the vectors divided by the product of their lengths. Identical directions score 1. We rank the fields first and reveal their labels afterwards.
+
+![A spring barley query followed by the five closest training fields. The images show 16 July. The similarities above them use all eight dates.](images/foundation-models/olmo-neighbours.png){fig-alt="An outlined spring barley query and five matches. Three are spring barley and two are maize. The query is dark and a bright cloud obscures much of one maize field."}
+
+The top match is spring barley. The next is maize. Both score above 0.98. A score of 0.987 describes an angle between vectors. It does **not** mean a 98.7% probability of the same crop. In fact, four neighbours round to the same score and span two crops.
+
+This illustration searches the entire training pool. For the label-budget experiment, only the selected labelled examples can vote.
+
+## How far do ten labels per crop go?
+
+In **Spend a label budget** we shuffle the training pool within each class, then take the first 1, 5, 10, 25 or 50 fields. With ten per class, each method sees the same 60 examples. When we increase the budget we keep those 60 and add more. We repeat the shuffle with five seeds.
+
+- **Spectra + linear** fits multinomial logistic regression on the 80 spectral measurements.
+- **OlmoEarth + 3-NN** finds the three closest labelled embeddings. Each neighbour votes for its crop, with a larger vote for a smaller cosine distance.
+- **OlmoEarth + linear** fits the same logistic regression on the 192 frozen features. This is a **linear probe**. A good score means a simple decision rule can extract useful crop information from the representation.
+
+Both linear models standardise features using just the selected training rows. We check one draw on validation before running the fixed comparison on all 717 test fields.
+
+### Give each crop equal weight
+
+There are 325 meadows and only 29 spring barley fields in the test set. Accuracy counts every field equally, so it is dominated by the common classes. **Macro F1** gives each crop an equal say. For one class count true positives (TP), false positives (FP) and false negatives (FN), then compute
+
+$$
+F_1 = \frac{2\,TP}{2\,TP+FP+FN}.
+$$
+
+Take the mean of the six class scores. A perfect classifier gets 1.
+
+![Each point is the mean test macro F1 across five training draws. Shading extends one standard deviation either side of the mean.](images/foundation-models/olmo-curve.png){fig-alt="The OlmoEarth linear probe leads at all five budgets. The spectral classifier overtakes nearest neighbours between one and five labels per class."}
+
+| Labels per crop | Total | Spectra + linear | OlmoEarth + 3-NN | OlmoEarth + linear |
+|---:|---:|---:|---:|---:|
+| 1 | 6 | 0.465 | 0.557 | 0.590 |
+| 5 | 30 | 0.744 | 0.697 | 0.782 |
+| 10 | 60 | 0.798 | 0.738 | **0.861** |
+| 25 | 150 | 0.839 | 0.779 | 0.917 |
+| 50 | 300 | **0.858** | 0.800 | 0.931 |
+
+For our survey team, the most useful comparison runs diagonally across the table. **The probe with 60 labels reached about the same score as the spectral model with 300.** The difference of 0.003 is small compared with the variation across draws (standard deviations 0.022 and 0.015 respectively). At the same budget of 60 labels, the probe gained 0.063 over the spectral baseline.
+
+The nearest-neighbour classifier uses exactly the same embeddings as the probe. With 50 labels per crop it trails even the spectral baseline. A linear classifier can learn to give a useful feature more influence than one that happens to make two fields look similar.
+
+### Where does the probe fail?
+
+![One draw at 50 labels per crop. Read across a row to see where the classifier sent the fields of one true crop.](images/foundation-models/olmo-errors.png){fig-alt="Confusion matrix for seed 42. Of 148 winter wheat fields, 132 are classified correctly and 12 are labelled winter barley. Only two winter barley fields are called wheat."}
+
+The most frequent mistake is winter wheat predicted as winter barley. These are both winter cereals. Similar growth timing is a plausible explanation. To investigate, compare the seasonal curves for the confused fields with correctly classified examples. Also check how many 40 m cells fit inside each parcel.
+
+**Exercise.** Calculate the winter barley F1 from the matrix. Why can winter barley have high recall and a lower F1?
+
+::: {.callout-note collapse="true"}
+## Check your calculation
+
+The model found 45 of the 47 winter barley fields, so recall is $45/47 = 0.957$. But the prediction column contains 12 winter wheat fields and one spring barley field too. Precision is $45/58 = 0.776$. The class F1 is $90/(90+13+2) = 0.857$.
+
+If a surveyor visited every predicted winter barley field, 13 of the 58 visits would find a different crop.
+:::
+
+**Try it yourself.** Use the validation split to check whether fields with fewer than 64 pixels behave differently from larger fields. Count examples in each group before interpreting a difference.
+
+## When would you fine-tune?
+
+Start with a frozen encoder when labels are scarce or when you need to try several classifiers cheaply. If errors persist on a representative validation set, inspect the bands, dates and parcel boundaries first. Lost boundary detail might call for smaller tokens. If the representation really needs to change, try unfreezing the last encoder blocks with a low learning rate. You will need fresh encoder passes during training and a comparison against the frozen probe.
+
+There are limits to what this experiment establishes. The encoder sees spatial context, has more features and brings prior training. The spectral baseline sees field averages. We cannot attribute the whole difference to pretraining alone. A useful control would repeat the pipeline with a randomly initialised encoder.
+
+All five draws share one test set, one region and one season. We have not checked whether pretraining covered the same locations. Before budgeting a national survey, repeat the comparison in another region or year.
+
+## Further reading
+
+- [OlmoEarth v1.2 technical report](https://allenai.org/papers/olmoearth-v1-2) explains why the team changed how the encoder groups bands and how they evaluated transfer.
+- [Inference quickstart](https://github.com/allenai/olmoearth_pretrain/blob/340df0abfc67a911fdc7894c6789797866a955bc/docs/Inference-Quickstart.md) walks from Sentinel-2 files to embeddings. Its v1 example uses three band groups. Our v1.2 checkpoint uses one.
+- [Benchmarking GeoFMs for Agriculture Applications](https://github.com/Sanmay-Das/Benchmarking-GeoFMs-for-Agriculture-Applications) explores multiple encoders and agricultural tasks. Compare the geographic evaluation design with this small French subset.
+- [OlmoEarth in rslearn](https://github.com/allenai/rslearn/blob/master/docs/foundation_models/OlmoEarth.md) shows how to configure an encoder for downstream tasks and larger experiments.
+
+## Run notes and credits
+
+The local CPU notebook ran in 80 seconds with data and weights cached, including 53 seconds extracting features. The GPU path batches eight windows instead of two. Colab GPU timing and independent review remain pending. The lab installs the inference wheel separately to preserve the runtime's PyTorch installation. See [versions and reproduction notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#foundation-model-evidence).
+
+Contains modified Copernicus Sentinel data (2018–2019). PASTIS-R by Vivien Sainte Fare Garnot and Loic Landrieu is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ai2 supplied OlmoEarth v1.2 Tiny. The [OlmoEarth Artifact License](images/foundation-models/OlmoEarth-Artifact-License.txt) covers the model. Its Section 2 restrictions apply to derivatives and must accompany downstream distribution. They exclude military, defence and extractive uses. See [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/foundation-models/ATTRIBUTION.md). AI assisted with research, writing, code and figures. Please run the notebook in a fresh Colab runtime and report the GPU model, run time and scores when reviewing.
+
+## References

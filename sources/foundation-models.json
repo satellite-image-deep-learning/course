@@ -1,0 +1,30 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Crop classification",
+  "pattern": "Benchmarking GeoFMs",
+  "items": [
+    {
+      "line": 2191,
+      "entry": "🟢 [Benchmarking GeoFMs for Agriculture Applications](https://github.com/Sanmay-Das/Benchmarking-GeoFMs-for-Agriculture-Applications) -> reproducible crop segmentation and change-detection evaluation of SatMAE, SpectralGPT, and Prithvi across agricultural regions in Iowa, Minnesota, North Carolina, and California. Paper: Benchmarking Geospatial Foundation Models for Agriculture Applications",
+      "links": [
+        "https://github.com/Sanmay-Das/Benchmarking-GeoFMs-for-Agriculture-Applications"
+      ],
+      "assessments": [
+        {
+          "Repository": "sanmay-das/benchmarking-geofms-for-agriculture-applications",
+          "Rating": "Green",
+          "Experiment": "SatMAE North Carolina segmentation",
+          "Reason": "The reproduction launcher selects the state, model and task, downloads required assets and sets up the pinned interpreter and dependencies.",
+          "Date": "2026-12-15",
+          "Revision": "dc0470bac7786f44f8cdfe0c6a0a91597b7eb159",
+          "Source": "https://github.com/sanmay-das/benchmarking-geofms-for-agriculture-applications/blob/dc0470bac7786f44f8cdfe0c6a0a91597b7eb159/README.md",
+          "Related passage": "https://github.com/sanmay-das/benchmarking-geofms-for-agriculture-applications/blob/dc0470bac7786f44f8cdfe0c6a0a91597b7eb159/README.md#L30",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

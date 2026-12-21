@@ -63,6 +63,7 @@ for path, page in pages.items():
             errors.append(f"{path.name}: missing anchor {link}")
 
 lessons = {
+    "foundation-models": (["foundation-models"], ["olmoearth12", "garnot2022"]),
     "regression": (["regression"], ["fogel2024", "ronneberger2015"]),
     "time-series": (["time-series"], ["garnot2021", "garnot2022", "hochreiter1997"]),
     "instance-segmentation": (["instance-segmentation"], ["kerner2024", "ronneberger2015"]),

@@ -4,6 +4,7 @@ project:
     - "*.qmd"
   resources:
     - images/classification/EuroSAT-LICENSE.txt
+    - images/foundation-models/OlmoEarth-Artifact-License.txt
 
 bibliography: references.bib
 
@@ -33,6 +34,7 @@ website:
       - instance-segmentation.qmd
       - time-series.qmd
       - regression.qmd
+      - foundation-models.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
