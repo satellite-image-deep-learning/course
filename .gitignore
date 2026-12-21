@@ -176,3 +176,9 @@ pastis-*.pt
 /notebooks/phenology.png
 /notebooks/maps.png
 /notebooks/attention.png
+
+# Open-Canopy regression lab
+canopy-*.pt
+canopy-*.tif
+/canopy-*.png
+/notebooks/canopy-*.png
