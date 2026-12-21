@@ -43,6 +43,10 @@ B10 is nearly black even over several obvious clouds. It helps find high cirrus,
 
 [CloudSEN12+](https://huggingface.co/datasets/tacofoundation/cloudsen12) extends CloudSEN12 with expert annotations and existing cloud products [@aybar2022; @aybar2024]. We use high-quality labels with four exclusive IDs. **0** means clear, **1** thick cloud, **2** thin cloud and **3** cloud shadow. Clear can include water or snow. The boundary between thin cloud and clear sky is a human judgement.
 
+[Watch Robin Cole’s interview with Cesar Aybar about CloudSEN12](https://youtu.be/GhQwnVhJ1wo). As you watch, consider how you would decide where thin cloud ends and clear sky begins.
+
+{{< video https://youtu.be/GhQwnVhJ1wo title="CloudSEN12 with Cesar Aybar" >}}
+
 Each region in this part of the collection has five dates. Randomly splitting images could put the same coastline in training and test. **Fetch one date per region** samples 256 training, 64 validation and 128 test regions from the official partitions, with one date each. The small sample gives us a practical exercise. Its class frequencies need not match your study area.
 
 Each array is 512 × 512. Inspect the last three rows and columns. All bands are zero but the target is labelled clear. We keep only the upper-left 509 × 509 for scoring. That gives $128 \times 509^2 = 33{,}162{,}368$ test pixels.
@@ -164,10 +168,6 @@ None of the four cutoffs passes both checks. The two stricter ones lose too many
 - [Sen2Cor SCL codes](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED) distinguish cloud, shadow and snow. The QA60 cloud bits lack a dedicated cloud shadow class. See the [Level-1C band table](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED) for native resolutions.
 - [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector) provides a reference implementation. The [probability product](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_CLOUD_PROBABILITY) explains the integer scale and why bright surfaces can score highly.
 - [U-TILISE](https://github.com/prs-eth/U-TILISE) explores a different task. It uses other dates to estimate missing observations. A reconstructed value carries uncertainty and should remain distinguishable from a measurement.
-
-### CloudSEN12 with Cesar Aybar
-
-{{< video https://youtu.be/GhQwnVhJ1wo >}}
 
 ### Satellite Cloud Generator with Mikolaj Czerkawski
 
