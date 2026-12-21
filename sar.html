@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>sar – Deep learning with satellite &amp; aerial imagery</title>
+<title>Where is the water? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -79,10 +133,39 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -261,7 +344,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sar.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./sar.html">SAR</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sar.html">Where is the water?</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -363,6 +446,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./sar.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Where is the water?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -387,12 +476,6 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text" id="quarto-sidebar-section-2-label">Planned advanced techniques</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./sar.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">SAR</span></a>
-  </div>
-</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./hyperspectral.html" class="sidebar-item-text sidebar-link">
@@ -482,22 +565,503 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-makes-a-pixel-bright" id="toc-what-makes-a-pixel-bright" class="nav-link active" data-scroll-target="#what-makes-a-pixel-bright">What makes a pixel bright?</a></li>
+  <li><a href="#read-both-letters" id="toc-read-both-letters" class="nav-link" data-scroll-target="#read-both-letters">Read both letters</a></li>
+  <li><a href="#start-at-the-right-processing-stage" id="toc-start-at-the-right-processing-stage" class="nav-link" data-scroll-target="#start-at-the-right-processing-stage">Start at the right processing stage</a></li>
+  <li><a href="#do-the-arithmetic-in-the-right-units" id="toc-do-the-arithmetic-in-the-right-units" class="nav-link" data-scroll-target="#do-the-arithmetic-in-the-right-units">Do the arithmetic in the right units</a>
+  <ul class="collapse">
+  <li><a href="#ratios-become-differences" id="toc-ratios-become-differences" class="nav-link" data-scroll-target="#ratios-become-differences">Ratios become differences</a></li>
+  <li><a href="#what-does-an-average-mean" id="toc-what-does-an-average-mean" class="nav-link" data-scroll-target="#what-does-an-average-mean">What does an average mean?</a></li>
+  </ul></li>
+  <li><a href="#prepare-the-two-channels-for-training" id="toc-prepare-the-two-channels-for-training" class="nav-link" data-scroll-target="#prepare-the-two-channels-for-training">Prepare the two channels for training</a></li>
+  <li><a href="#can-one-threshold-do-the-job" id="toc-can-one-threshold-do-the-job" class="nav-link" data-scroll-target="#can-one-threshold-do-the-job">Can one threshold do the job?</a></li>
+  <li><a href="#does-the-network-need-both-channels" id="toc-does-the-network-need-both-channels" class="nav-link" data-scroll-target="#does-the-network-need-both-channels">Does the network need both channels?</a>
+  <ul class="collapse">
+  <li><a href="#hide-one-channel-at-a-time" id="toc-hide-one-channel-at-a-time" class="nav-link" data-scroll-target="#hide-one-channel-at-a-time">Hide one channel at a time</a></li>
+  </ul></li>
+  <li><a href="#what-would-you-miss-on-the-map" id="toc-what-would-you-miss-on-the-map" class="nav-link" data-scroll-target="#what-would-you-miss-on-the-map">What would you miss on the map?</a>
+  <ul class="collapse">
+  <li><a href="#standard-test-90-chips" id="toc-standard-test-90-chips" class="nav-link" data-scroll-target="#standard-test-90-chips">Standard test · 90 chips</a></li>
+  <li><a href="#held-out-bolivia-event-15-chips" id="toc-held-out-bolivia-event-15-chips" class="nav-link" data-scroll-target="#held-out-bolivia-event-15-chips">Held-out Bolivia event · 15 chips</a></li>
+  <li><a href="#take-the-result-into-a-gis" id="toc-take-the-result-into-a-gis" class="nav-link" data-scroll-target="#take-the-result-into-a-gis">Take the result into a GIS</a></li>
+  </ul></li>
+  <li><a href="#exercise" id="toc-exercise" class="nav-link" data-scroll-target="#exercise">Exercise</a></li>
+  <li><a href="#is-this-newly-flooded-land" id="toc-is-this-newly-flooded-land" class="nav-link" data-scroll-target="#is-this-newly-flooded-land">Is this newly flooded land?</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sar.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./sar.html">SAR</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Where is the water?</h1>
+<p class="subtitle lead">Sentinel-1 radar, VV and VH backscatter, and five ways to map water</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="sar" class="level1">
-<h1>SAR</h1>
+</header>
+
+
+<p>A river has risen and cloud covers the valley. A radar image arrives with a dark ribbon along the river, a dark patch behind a hill and bright returns beside flooded buildings. Which pixels would you mark as water?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sar/scattering.svg" class="img-fluid figure-img" alt="On smooth water an incoming pulse reflects away. A canopy scatters energy along multiple paths. The combination of water and a wall redirects energy back towards the sensor."></p>
+<figcaption>Follow the radar pulse from the sensor at the upper left of each panel. Water can produce a weak return in the open and a strong one beside a vertical surface.</figcaption>
+</figure>
+</div>
+<p>We’ll use <strong>synthetic aperture radar</strong> (SAR) to map water during flood events. You’ll learn to read Sentinel-1’s two polarisation channels, prepare decibel measurements for a network and test whether a second channel improves a water map.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/sar.ipynb" class="btn btn-primary">Open the Sentinel-1 lab in Colab</a></p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Use a fresh GPU runtime if available. The shorter training schedule runs on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.</p>
+<section id="what-makes-a-pixel-bright" class="level2">
+<h2 class="anchored" data-anchor-id="what-makes-a-pixel-bright">What makes a pixel bright?</h2>
+<p>An optical sensor such as Sentinel-2 measures reflected sunlight. Sentinel-1 sends its own C-band microwave pulses and listens for echoes. It works at night and through most cloud. The antenna looks sideways. Combining echoes acquired from successive positions along the orbit creates a much longer effective antenna, the <em>synthetic aperture</em>.</p>
+<p><strong>Backscatter</strong> is the part of the signal scattered towards the sensor. Brightness in a radar display depends on surface roughness relative to the wavelength, moisture, structure and viewing direction. Try reading the three paths in the diagram again.</p>
+<ul>
+<li><strong>Smooth water</strong> acts like a mirror tilted away from the sensor. Little energy comes back. Wind can roughen the surface and make the water brighter.</li>
+<li><strong>Vegetation</strong> scatters energy among leaves, branches and stems. The returning wave can have a different polarisation.</li>
+<li><strong>Double bounce</strong> occurs when a pulse reflects off two surfaces, such as water and a wall or upright trunk. Flooding can increase the return.</li>
+</ul>
+<p>A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (<em>foreshortening</em>). On a steep slope the top can appear closer than the foot (<em>layover</em>). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. See <a href="https://airsar.jpl.nasa.gov/documents/genairsar/radar.html">NASA’s radar interpretation guide</a>.</p>
+</section>
+<section id="read-both-letters" class="level2">
+<h2 class="anchored" data-anchor-id="read-both-letters">Read both letters</h2>
+<p>The first letter gives the orientation of the transmitted electric field. The second tells us which component the receiver measured.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Channel</th>
+<th style="text-align: left;">Transmit</th>
+<th style="text-align: left;">Receive</th>
+<th style="text-align: left;">What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">VV, co-polarised</td>
+<td style="text-align: left;">Vertical</td>
+<td style="text-align: left;">Vertical</td>
+<td style="text-align: left;">Surface roughness and strong returns from built structures</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH, cross-polarised</td>
+<td style="text-align: left;">Vertical</td>
+<td style="text-align: left;">Horizontal</td>
+<td style="text-align: left;">Changes in polarisation, often from vegetation</td>
+</tr>
+</tbody>
+</table>
+<p>Both channels respond to more than one process. In <strong>Compare the sensors</strong> in the notebook, find the island inside the broad river at the top of the Paraguay chip. Compare the channel on its southern side with the narrow streams below it. Where does the water stand out most clearly?</p>
+<p>The first panel is a Sentinel-2 reference. Only the radar measurements go into the models. In the false-colour panel red shows VV, green shows VH and blue shows their power ratio on a logarithmic scale. The colours depend on the display stretch. The trained networks get two numeric channels.</p>
+</section>
+<section id="start-at-the-right-processing-stage" class="level2">
+<h2 class="anchored" data-anchor-id="start-at-the-right-processing-stage">Start at the right processing stage</h2>
+<p>The name <em>Sentinel-1</em> alone doesn’t tell you what numbers are in a file. A single look complex (SLC) product retains amplitude and phase in slant-range geometry. A ground range detected (GRD) product has been detected, averaged over looks and projected onto ground range. The original phase is unavailable in GRD.</p>
+<p><a href="https://github.com/cloudtostreet/Sen1Floods11">Sen1Floods11</a> supplies processed Interferometric Wide swath (IW) GRD imagery. The dataset points to the <a href="https://developers.google.com/earth-engine/guides/sentinel1">Earth Engine Sentinel-1 processing guide</a>. Its processing chain uses orbit information for positioning, removes border and thermal noise where applicable, calibrates the signal to a backscatter coefficient and uses terrain information to geocode the image. The resulting sigma nought (<span class="math inline">\(\sigma^0\)</span>) values are stored here in decibels. Geometric terrain correction and radiometric correction for local slope are distinct operations.</p>
+<p>For this lab, <strong>do not calibrate the values again or take another logarithm</strong>. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides.</p>
+</section>
+<section id="do-the-arithmetic-in-the-right-units" class="level2">
+<h2 class="anchored" data-anchor-id="do-the-arithmetic-in-the-right-units">Do the arithmetic in the right units</h2>
+<p>A decibel (dB) expresses a ratio on a logarithmic scale. For a linear backscatter power coefficient <span class="math inline">\(P\)</span>,</p>
+<p><span class="math display">\[
+D = 10\log_{10}(P), \qquad P = 10^{D/10}.
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Linear power coefficient</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">0.1</th>
+<th style="text-align: right;">0.01</th>
+<th style="text-align: right;">0.001</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Decibels</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−10</td>
+<td style="text-align: right;">−20</td>
+<td style="text-align: right;">−30</td>
+</tr>
+</tbody>
+</table>
+<p>A 10 dB increase means ten times the power. Negative dB values are ordinary measurements. A return of −20 dB has one tenth the power of a return of −10 dB. Zero dB is a valid measurement too.</p>
+<section id="ratios-become-differences" class="level3">
+<h3 class="anchored" data-anchor-id="ratios-become-differences">Ratios become differences</h3>
+<p>For the blue channel of our composite, divide linear VV power by linear VH power. In dB this becomes subtraction.</p>
+<p><span class="math display">\[
+10\log_{10}(P_{VV}/P_{VH}) = D_{VV} - D_{VH}.
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ratio_db <span class="op">=</span> vv_db <span class="op">-</span> vh_db</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ratio_linear <span class="op">=</span> <span class="dv">10</span> <span class="op">**</span> (ratio_db <span class="op">/</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Dividing two dB numbers gives the wrong quantity. Calculate the difference <strong>before</strong> standardising each channel. After standardisation the channels have different origins and scales.</p>
+</section>
+<section id="what-does-an-average-mean" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-an-average-mean">What does an average mean?</h3>
+<p>Look at two measurements, −10 and −20 dB. Their arithmetic mean in dB is −15 dB. To estimate mean <strong>power</strong>, convert back first.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> torch.tensor([<span class="op">-</span><span class="fl">10.</span>, <span class="op">-</span><span class="fl">20.</span>])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>power <span class="op">=</span> <span class="dv">10</span> <span class="op">**</span> (db <span class="op">/</span> <span class="dv">10</span>)                  <span class="co"># 0.1 and 0.01</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>mean_power_db <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> torch.log10(power.mean())  <span class="co"># −12.60 dB</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Averaging dB instead gives the logarithm of the geometric mean power. This distinction matters when smoothing an image or building a time composite.</p>
+<p><strong>Speckle</strong> is the grainy texture produced when coherent echoes within a resolution cell reinforce or cancel each other. Local averaging in linear power can reduce that variation, but a window that spans both banks may erase a narrow stream. We leave the chips as supplied so all five experiments see the same detail.</p>
+</section>
+</section>
+<section id="prepare-the-two-channels-for-training" class="level2">
+<h2 class="anchored" data-anchor-id="prepare-the-two-channels-for-training">Prepare the two channels for training</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sar/sar-scales.png" class="img-fluid figure-img" alt="VH power clusters near zero. In dB the VH peak is left of the VV peak. After separate clipping and standardisation the two peaks lie close together."></p>
+<figcaption>The same sampled training pixels on three scales. The first panel shows only the lower part of the long power tail. The small spikes in the last panel are clipped observations.</figcaption>
+</figure>
+</div>
+<p>In <strong>Prepare the dB values</strong>, sample every eighth row and column of the training images, excluding invalid pixels. Estimate the first and 99th percentiles separately for each channel. Clip to those limits, then estimate the mean and standard deviation on the clipped sample.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Channel</th>
+<th style="text-align: right;">Lower limit (dB)</th>
+<th style="text-align: right;">Upper limit (dB)</th>
+<th style="text-align: right;">Mean (dB)</th>
+<th style="text-align: right;">Standard deviation (dB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">VV</td>
+<td style="text-align: right;">−23.98</td>
+<td style="text-align: right;">−2.46</td>
+<td style="text-align: right;">−10.45</td>
+<td style="text-align: right;">3.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH</td>
+<td style="text-align: right;">−34.36</td>
+<td style="text-align: right;">−9.62</td>
+<td style="text-align: right;">−17.28</td>
+<td style="text-align: right;">4.51</td>
+</tr>
+</tbody>
+</table>
+<p>A measurement of −18 dB becomes about −1.94 standard deviations in VV but only −0.16 in VH. A single shared stretch would hide that distinction. These limits describe this training sample. Save them with the model and reuse them at inference. Rescaling every chip to its own minimum and maximum would make a given dB value mean something different from scene to scene.</p>
+<p><strong>Keep the mask separate.</strong> The label raster uses −1 for ignore, 0 for other and 1 for water. The radar files use NaN for missing measurements. If either radar channel is missing, exclude the pixel from both loss and scoring for all five methods. Feed zero in standardised space at those locations so missing values cannot propagate through the network. The value −1 in a radar channel has no special mask meaning.</p>
+</section>
+<section id="can-one-threshold-do-the-job" class="level2">
+<h2 class="anchored" data-anchor-id="can-one-threshold-do-the-job">Can one threshold do the job?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sar/sar-scatter.png" class="img-fluid figure-img" alt="Water points tend towards lower VV and VH in the lower left. The orange non-water cloud overlaps the blue water observations around the middle of the graph."></p>
+<figcaption>A sample of valid training observations. The two colours overlap, so any single vertical or horizontal boundary will make mistakes.</figcaption>
+</figure>
+</div>
+<p>Imagine drawing a vertical line on the plot and calling everything to its left water. That’s our VV threshold. A horizontal line gives the VH threshold. In <strong>Set two water thresholds</strong> we try cutoffs from −45 to 0 dB in half-decibel steps. We choose the highest water intersection over union (IoU) on the centre 256 × 256 pixels of each validation chip.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: right;">Validation water IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">VV below −16.5 dB</td>
+<td style="text-align: right;">0.471</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH below −23.0 dB</td>
+<td style="text-align: right;">0.487</td>
+</tr>
+</tbody>
+</table>
+<p>The rules use the original dB values. They are fitted to this dataset. A different orbit, incidence angle or landscape may need a different cutoff.</p>
+</section>
+<section id="does-the-network-need-both-channels" class="level2">
+<h2 class="anchored" data-anchor-id="does-the-network-need-both-channels">Does the network need both channels?</h2>
+<p>The hand-labelled part of Sen1Floods11 <span class="citation" data-cites="bonafilia2020">(<a href="#ref-bonafilia2020" role="doc-biblioref">Bonafilia et al. 2020</a>)</span> contains 446 chips of 512 × 512 pixels. We keep the published splits and the original geographic grid. Pixel spacing is about 10 m north–south. East–west ground spacing varies with latitude.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split</th>
+<th style="text-align: right;">Chips</th>
+<th style="text-align: right;">Valid pixels</th>
+<th style="text-align: right;">Water pixels</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Training</td>
+<td style="text-align: right;">252</td>
+<td style="text-align: right;">57,279,257</td>
+<td style="text-align: right;">5,446,678</td>
+<td style="text-align: left;">Learn weights and input statistics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Validation</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">20,274,154</td>
+<td style="text-align: right;">2,231,206</td>
+<td style="text-align: left;">Choose cutoffs and checkpoints</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Test</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">20,443,959</td>
+<td style="text-align: right;">2,515,008</td>
+<td style="text-align: left;">Compare all five methods</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bolivia</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">2,824,434</td>
+<td style="text-align: right;">451,901</td>
+<td style="text-align: left;">Transfer to a separate event</td>
+</tr>
+</tbody>
+</table>
+<p>The counts cover complete chips. One training chip, three validation chips and two test chips have no usable pixels. We skip the empty training chip. Fully ignored chips add nothing to the scores. A valid chip with <strong>no water</strong> still matters because it can expose false alarms.</p>
+<p>Training, validation and standard test chips come from the same ten events. The test checks new chips within those events. We keep the Bolivia event separate to ask a harder question about a new location and acquisition.</p>
+<section id="hide-one-channel-at-a-time" class="level3">
+<h3 class="anchored" data-anchor-id="hide-one-channel-at-a-time">Hide one channel at a time</h3>
+<p>In <strong>Change just the available channels</strong>, TorchGeo builds three U-Nets <span class="citation" data-cites="ronneberger2015">(<a href="#ref-ronneberger2015" role="doc-biblioref">Ronneberger et al. 2015</a>)</span> with ImageNet-pretrained ResNet-18 encoders. Each takes two channels. Masking one channel after standardisation keeps the architecture and initial weights the same across experiments.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>modes <span class="op">=</span> {<span class="st">"VV"</span>: [<span class="dv">1</span>, <span class="dv">0</span>], <span class="st">"VH"</span>: [<span class="dv">0</span>, <span class="dv">1</span>], <span class="st">"Both"</span>: [<span class="dv">1</span>, <span class="dv">1</span>]}</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>keep <span class="op">=</span> torch.tensor(modes[mode])[:, <span class="va">None</span>, <span class="va">None</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>model_input <span class="op">=</span> standardise(x) <span class="op">*</span> keep</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The hidden channel is constant at its training mean. Zeroing the <em>raw</em> dB channel instead would insert a power coefficient of one, a very bright value for these chips.</p>
+<p>On GPU, a batch of 16 crops has shape <code>[16, 2, 256, 256]</code>. The network returns <code>[16, 1, 256, 256]</code>. Remove the singleton channel to compare logits with the label grid. The Lightning training loop uses two terms.</p>
+<ul>
+<li><strong>Binary cross-entropy</strong> penalises incorrect scores on valid pixels.</li>
+<li><strong>Soft Dice</strong> rewards overlap with the water mask. Water accounts for only 5,446,678 of 57,279,257 valid training pixels, so missing it can look deceptively good under pixel accuracy.</li>
+</ul>
+<p>Reset the seed for each run. Save the epoch with the highest pooled validation IoU at a sigmoid score of 0.5. Use that checkpoint on full test chips without changing the decision rule.</p>
+</section>
+</section>
+<section id="what-would-you-miss-on-the-map" class="level2">
+<h2 class="anchored" data-anchor-id="what-would-you-miss-on-the-map">What would you miss on the map?</h2>
+<p><strong>Precision</strong> is the fraction of predicted water pixels that really are water according to the reference. <strong>Recall</strong> is the fraction of reference water recovered. F1 is their harmonic mean. Water IoU divides the overlap by the union of predicted and reference water.</p>
+<p>We pool true positives, false positives and false negatives across all valid pixels of a split before calculating each metric. Events with extensive water can have a large influence on the result.</p>
+<section id="standard-test-90-chips" class="level3">
+<h3 class="anchored" data-anchor-id="standard-test-90-chips">Standard test · 90 chips</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Water IoU</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">VV threshold</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;"><strong>0.752</strong></td>
+<td style="text-align: right;">0.549</td>
+<td style="text-align: right;">0.635</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH threshold</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">0.714</td>
+<td style="text-align: right;">0.687</td>
+<td style="text-align: right;">0.700</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VV U-Net</td>
+<td style="text-align: right;">0.492</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.691</td>
+<td style="text-align: right;">0.659</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH U-Net</td>
+<td style="text-align: right;"><strong>0.596</strong></td>
+<td style="text-align: right;">0.701</td>
+<td style="text-align: right;">0.800</td>
+<td style="text-align: right;"><strong>0.747</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VV + VH U-Net</td>
+<td style="text-align: right;">0.471</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;"><strong>0.903</strong></td>
+<td style="text-align: right;">0.641</td>
+</tr>
+</tbody>
+</table>
+<p>In this CPU run, <strong>the VH U-Net had the highest water IoU</strong>. It recovered 80.0% of reference water pixels. The dual-channel model recovered 90.3%, but only 49.7% of its water predictions matched the reference. Sending a team to investigate every predicted patch could create a lot of extra work.</p>
+<p>Look at the Paraguay example in <strong>Look at mistakes</strong>. The VV threshold follows the broad river and leaves scattered blue dots on the land. The networks remove many isolated detections, but the two-channel prediction widens the river near the bend and fills some narrow gaps. Spatial context can help with speckle and hurt at edges.</p>
+</section>
+<section id="held-out-bolivia-event-15-chips" class="level3">
+<h3 class="anchored" data-anchor-id="held-out-bolivia-event-15-chips">Held-out Bolivia event · 15 chips</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Water IoU</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">VV threshold</td>
+<td style="text-align: right;">0.464</td>
+<td style="text-align: right;"><strong>0.875</strong></td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">0.634</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH threshold</td>
+<td style="text-align: right;">0.581</td>
+<td style="text-align: right;">0.856</td>
+<td style="text-align: right;">0.644</td>
+<td style="text-align: right;">0.735</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VV U-Net</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">0.791</td>
+<td style="text-align: right;">0.767</td>
+<td style="text-align: right;">0.779</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VH U-Net</td>
+<td style="text-align: right;"><strong>0.698</strong></td>
+<td style="text-align: right;">0.819</td>
+<td style="text-align: right;">0.825</td>
+<td style="text-align: right;"><strong>0.822</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VV + VH U-Net</td>
+<td style="text-align: right;">0.635</td>
+<td style="text-align: right;">0.667</td>
+<td style="text-align: right;"><strong>0.930</strong></td>
+<td style="text-align: right;">0.777</td>
+</tr>
+</tbody>
+</table>
+<p>The VH U-Net again has the highest IoU. In fact its score is higher here than on the standard test. A new event can be easier than some of the familiar ones.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sar/sar-events.png" class="img-fluid figure-img" alt="VH U-Net scores 0.83 on Mekong and 0.18 on Pakistan. The two-channel network leads in Ghana and Somalia while VV U-Net leads in Nigeria."></p>
+<figcaption>The orange line separates standard test events from Bolivia. Read across each row to compare methods on the same pixels.</figcaption>
+</figure>
+</div>
+<p>For Sri Lanka, switching the U-Net from VV to VH moved IoU from 0.23 to 0.82. In Nigeria VV did better. The two-channel network led in Ghana and Somalia. In Pakistan every method scored below 0.18. Before attributing any of this to the sensor, inspect the imagery, acquisition dates and labels. This experiment uses one training seed and a short schedule. It does not establish a universal ranking.</p>
+<p><strong>Try a different operating point.</strong> Keep the two-channel weights frozen and raise the score threshold on validation chips. How much precision can you gain before recall falls below 0.8? Decide what a missed channel and a false alarm cost before choosing a threshold for a new survey.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sar/sar-predictions.png" class="img-fluid figure-img" alt="A large diagonal grey wedge covers the left side. The thresholds show speckled water edges on the right. The U-Nets give more continuous water regions and the two-channel map has the most blue."></p>
+<figcaption>Five predictions for Bolivia chip 103757. Blue shows predicted water, cream shows other land cover and grey marks missing radar. This is the chip exported by the lab.</figcaption>
+</figure>
+</div>
+<p>Only 101,623 of the 262,144 pixels have both radar measurements in this chip. The VH U-Net calls 40,735 of those pixels water. The two-channel U-Net calls 56,785 water. Treating the grey wedge as dry land would distort both estimates.</p>
+</section>
+<section id="take-the-result-into-a-gis" class="level3">
+<h3 class="anchored" data-anchor-id="take-the-result-into-a-gis">Take the result into a GIS</h3>
+<p>The last cell loads the two-channel checkpoint and a radar file without reading a reference mask. It exports <code>sar-water.tif</code> on the original grid. Open the file in a GIS and stretch the values from 0 to 1. Set −9999 to no-data. To reproduce the model’s binary decisions, select scores of at least 0.5.</p>
+<p>The exported sigmoid score has not been calibrated as a probability. It covers all pixels with usable radar, including places a human annotator might have left unlabelled. The notebook’s comparison panels hide those excluded pixels so the five methods can be judged against the same reference.</p>
+</section>
+</section>
+<section id="exercise" class="level2">
+<h2 class="anchored" data-anchor-id="exercise">Exercise</h2>
+<p>A pixel has VV of −12 dB and VH of −18 dB. What is its linear VV/VH power ratio? Would either threshold predict water? What if both returns fell by 10 dB?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check the ratio and the decisions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The difference is <span class="math inline">\(-12 - (-18) = 6\)</span> dB. The linear ratio is <span class="math inline">\(10^{6/10} \approx 3.98\)</span>. Neither measurement is below its water cutoff.</p>
+<p>After the change, VV is −22 dB and VH is −28 dB. Both rules now predict water. The ratio is still 3.98. Relying on the ratio alone would discard the change in absolute brightness.</p>
+</div>
+</div>
+</div>
+<p><strong>Try it on validation.</strong> Find a chip where the two thresholds disagree. Mark pixels where only one rule predicts water and inspect them alongside the reference. How many lie along banks? A third input channel containing VV minus VH would make the contrast explicit, but it carries no additional measurement.</p>
+</section>
+<section id="is-this-newly-flooded-land" class="level2">
+<h2 class="anchored" data-anchor-id="is-this-newly-flooded-land">Is this newly flooded land?</h2>
+<p>Sen1Floods11’s hand labels describe <strong>water at the time of the event</strong>. A permanent river is a correct water prediction. To estimate newly inundated land, compare with a suitable pre-event water map. Match the viewing geometry where possible, account for seasonal water and check registration at river edges. The <a href="./change-detection.html">change detection lesson</a> explains why shifts between images can look like real changes.</p>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html">Sen1Floods11 paper</a> describes the hand and weak labels. We use only the hand-labelled splits.</li>
+<li><a href="https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf">JRC global flood monitoring report</a> examines how wind, vegetation and imaging geometry complicate radar water mapping.</li>
+<li><a href="https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection">ETCI flood segmentation</a> explores using model predictions to label extra training data. Consider which false positives could be reinforced.</li>
+<li><a href="https://github.com/taylor-millin-reade/Flood-Mapping">Flood-Mapping</a> compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.</li>
+</ul>
+<p>For a longer introduction to interpreting radar imagery, watch Iain Woodhouse on <em>Minds Behind Maps</em>.</p>
 <div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/WaY8e7YqaWI" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The local CPU run took 5 minutes 36 seconds with cached data and weights. Each network trained for six epochs with 128 × 128 crops. The GPU path uses 12 epochs, 256 × 256 crops and mixed precision. Colab GPU timing and independent review are pending. The figures and scores above come from the CPU run. See <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#sar-evidence">reproduction notes</a>.</p>
+<p>Contains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for the source and hand-label collections. The notebook retrieves the files directly. Check permissions before sharing source images or annotations. See <a href="https://github.com/satellite-image-deep-learning/course/blob/main/images/sar/ATTRIBUTION.md">figure credits and catalogue links</a>. AI assisted with writing, code and diagrams. Reviewers, please run the notebook in a fresh Colab GPU runtime and record the device, time and scores.</p>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bonafilia2020" class="csl-entry" role="listitem">
+Bonafilia, Derrick, Beth Tellman, Tyler Anderson, and Erica Issenberg. 2020. <span>“<span>Sen1Floods11</span>: A Georeferenced Dataset to Train and Test Deep Learning Flood Algorithms for <span>Sentinel-1</span>.”</span> <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops</em>. <a href="https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html">https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html</a>.
+</div>
+<div id="ref-ronneberger2015" class="csl-entry" role="listitem">
+Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net</span>: Convolutional Networks for Biomedical Image Segmentation.”</span> <em>Medical Image Computing and Computer-Assisted Intervention</em>. <a href="https://arxiv.org/abs/1505.04597">https://arxiv.org/abs/1505.04597</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

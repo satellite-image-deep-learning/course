@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" font-family="system-ui,sans-serif" font-size="17" fill="#153953">
+  <title>Three ways radar energy can return to a side-looking sensor</title>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#b3390d"/>
+    </marker>
+    <g id="sensor">
+      <rect x="0" y="0" width="283" height="288" rx="12" fill="#f0f5fa"/>
+      <g transform="translate(45 41) rotate(-38)">
+        <path d="M-36 -7H36V7H-36Z" fill="#376c8d"/>
+        <path d="M-26 -7V7M26 -7V7" stroke="white" stroke-width="2"/>
+        <rect x="-12" y="-12" width="24" height="25" rx="4" fill="#18384b"/>
+        <path d="M-16 18Q0 4 16 18" fill="none" stroke="#18384b" stroke-width="4"/>
+      </g>
+    </g>
+    <g id="water">
+      <rect x="10" y="191" width="263" height="22" fill="#91cde5"/>
+      <path d="M10 191H273" stroke="#266495" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#sensor" x="4"/><use href="#sensor" x="308"/><use href="#sensor" x="612"/>
+  <use href="#water" x="4"/><use href="#water" x="612"/>
+  <path d="M318 201H581" stroke="#a28757" stroke-width="18"/>
+  <path d="M407 200V133M521 200V142M469 200V124" stroke="#765333" stroke-width="11"/>
+  <g fill="#73aa78">
+    <ellipse cx="407" cy="132" rx="45" ry="47"/>
+    <ellipse cx="521" cy="143" rx="48" ry="41"/>
+    <ellipse cx="469" cy="105" rx="48" ry="60" fill="#95c992"/>
+  </g>
+  <path d="M826 191V95H880V191" fill="#8399a6"/>
+  <path d="M817 95L852 68L888 95Z" fill="#435f73"/>
+  <g stroke="#b3390d" fill="none" stroke-width="3.5" marker-end="url(#tip)">
+    <path d="M65 62L147 189"/><path d="M150 186L242 49"/>
+    <path d="M370 64L447 152"/><path d="M447 152L515 131"/><path d="M515 131L481 84"/>
+    <path d="M481 84L372 53" stroke-dasharray="7 4"/>
+    <path d="M674 64L782 189"/><path d="M782 189L824 139"/><path d="M824 139L720 18"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="145" y="244" font-weight="bold">Smooth water</text>
+    <text x="145" y="270">Little energy returns</text>
+    <text x="450" y="244" font-weight="bold">Vegetation</text>
+    <text x="450" y="270">Multiple scattering paths</text>
+    <text x="754" y="244" font-weight="bold">Water beside a wall</text>
+    <text x="754" y="270">Strong double bounce</text>
+  </g>
+</svg>
