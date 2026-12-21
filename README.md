@@ -1,8 +1,18 @@
 # Deep learning with satellite and aerial imagery
 
-[Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
+Learn by answering practical questions with satellite and aerial imagery. Across 12 chapters and 13 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. The [data fusion lesson](data-fusion.qmd) combines Sentinel-1 and Sentinel-2 to test what happens when optical observations go missing. The [clouds lesson](clouds.qmd) compares four approaches on CloudSEN12+ and measures the impact on NDVI. The [super-resolution lesson](super-resolution.qmd) evaluates Sentinel-2 reconstructions against NAIP aerial imagery with ESA OpenSR. Other chapters are works in progress.
+[Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
+
+| Chapters | What you’ll do | Concepts |
+|---|---|---|
+| 1–3 | Classify land cover, map buildings and find changes | PyTorch training loops, semantic segmentation and paired images |
+| 4–6 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
+| 7–8 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
+| 9–10 | Map water when optical observations are missing | Radar and data fusion |
+| 11–12 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
+
+Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
 ## Build and check
 
@@ -69,6 +79,12 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 
 Allow 3 GB for the Luxembourg FTW data, weights and results plus the Python environment. GPU training uses 643 complete tiles. CPU training uses 320 central crops. Both evaluate all 81 validation and 84 test tiles. The notebook writes fields.pt and fields.geojson in its working directory. See [data credits](images/instance-segmentation/ATTRIBUTION.md) and the [run record](sources/README.md#field-instance-segmentation-evidence).
 
+## Run pixelwise regression
+
+Open [the notebook](notebooks/regression.ipynb) in Colab with a GPU or run it locally with Jupyter. The lab installs TorchGeo 0.10.1. It transfers about 381 MB of Open-Canopy and 47 MB of weights. Allow 7 GB of disk space plus dependencies. Files under `data/open-canopy` are partial GeoTIFFs for the selected windows only. Delete that cache to start fresh.
+
+The CPU path trains for eight epochs on 128-pixel crops. CUDA uses 16 epochs on 192-pixel crops. Both paths evaluate all 128 full test tiles and save two checkpoints and two single-tile GeoTIFFs in the working directory. See [canopy height evidence](sources/README.md#canopy-height-evidence) for the sampling method.
+
 ## Run the crop mapping lab
 
 Open [time-series.ipynb](notebooks/time-series.ipynb) in a fresh Colab GPU runtime or use the CPU setup above.
@@ -78,12 +94,6 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 6 GB on disk plus the environment. TorchGeo downloads a 2.04 GB PASTIS100 archive into data/pastis100. Keep this separate from full PASTIS-R. The notebook also downloads the original U-TAE code at a pinned revision. Keep the three trained models and pastis-inputs.pt together. See [data credits](images/time-series/ATTRIBUTION.md) and [run notes](sources/README.md#time-series-evidence).
-
-## Run pixelwise regression
-
-Open [the notebook](notebooks/regression.ipynb) in Colab with a GPU or run it locally with Jupyter. The lab installs TorchGeo 0.10.1. It transfers about 381 MB of Open-Canopy and 47 MB of weights. Allow 7 GB of disk space plus dependencies. Files under `data/open-canopy` are partial GeoTIFFs for the selected windows only. Delete that cache to start fresh.
-
-The CPU path trains for eight epochs on 128-pixel crops. CUDA uses 16 epochs on 192-pixel crops. Both paths evaluate all 128 full test tiles and save two checkpoints and two single-tile GeoTIFFs in the working directory. See [canopy height evidence](sources/README.md#canopy-height-evidence) for the sampling method.
 
 ## Run the foundation models lab
 

@@ -1,4 +1,6 @@
-# Dataset preparation
+---
+title: "Dataset preparation"
+search: false
+---
 
-
-
+This page is a draft. For a worked example, see [the EuroSAT dataset split](classification.qmd).

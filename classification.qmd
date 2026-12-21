@@ -1,6 +1,6 @@
 ---
-title: "Classifying satellite images"
-subtitle: "One label per tile with EuroSAT and PyTorch"
+title: "What kind of land does this image show?"
+subtitle: "Classify EuroSAT tiles with PyTorch, then compare RGB and multispectral inputs"
 toc: true
 ---
 

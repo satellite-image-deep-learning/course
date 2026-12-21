@@ -1,10 +1,10 @@
 ---
-title: "Mapping buildings with semantic segmentation"
-subtitle: "Train a U-Net on aerial imagery with TorchGeo and Lightning"
+title: "Where are the buildings?"
+subtitle: "Semantic segmentation of aerial imagery with U-Net, TorchGeo and Lightning"
 toc: true
 ---
 
-A [classifier](classification.qmd) can tell you that a tile looks residential. Where exactly are the buildings? If you need to estimate how much land they cover, a single label for the entire image leaves most of the question unanswered.
+A [classifier](classification.qmd) can tell you that a tile looks residential. To estimate how much land the buildings cover, you need to trace their footprints.
 
 In this lesson you will make a prediction for every pixel. You will check an image against its labels, fine-tune a U-Net and decide whether the resulting map is useful. Pay special attention to the empty tiles. A model can get nearly every pixel right while missing every building.
 
