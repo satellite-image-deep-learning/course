@@ -1,11 +1,164 @@
-# Change detection
-Change detection is a vital component of remote sensing analysis, enabling the monitoring of landscape changes over time. This technique can be applied to identify a wide range of changes, including land use changes, urban development, coastal erosion, and deforestation. Change detection can be performed on a pair of images taken at different times, or by analyzing multiple images collected over a period of time. It is important to note that while change detection is primarily used to detect changes in the landscape, it can also be influenced by the presence of clouds and shadows. These dynamic elements can alter the appearance of the image, leading to false positives in change detection results. 
+---
+title: "Which buildings changed?"
+subtitle: "Compare two dates with TorchGeo, Lightning and LEVIR-CD"
+toc: true
+---
 
-## Siamese neural networks
-A Siamese neural network is a type of neural network architecture that is commonly used for change detection. A Siamese neural network consists of two identical sub-networks, each with its own set of weights and biases, and a comparator function that combines the outputs of the sub-networks to determine the similarity between the two inputs. For change detection, the Siamese network is trained on pairs of images captured at different times over a scene. The comparator function compares the outputs of the two sub-networks to determine the difference between the two input images. The comparison result is then used to identify the changes in the scene.
+A neighbourhood has three buildings in each photograph. Did anything change? Look at the bottom row in the example below. One building disappeared and a different one appeared across the road. A count would miss both events. A colour comparison would also flag the repainted roof at the top left.
 
-<p align="center">
-  <img src="images/change-detection/siamese.png" width="600">
-  <br>
-  <b>Siamese Network for change detection. [Source](https://www.mdpi.com/2072-4292/11/11/1292)</b>
-</p>
+![In this simplified example, teal marks the two places where a building appeared or disappeared.](images/change-detection/target.png){fig-alt="The earlier grid has three blue roofs. In the later grid one turns orange, one disappears and one appears. Only the two changes in building presence are labelled."}
+
+This chapter teaches you to make a **binary building change map**. You will compare a simple colour threshold with a model that uses the same image encoder twice, measure the difference on held-out pairs and test how a small alignment error affects the result.
+
+[Open the LEVIR-CD lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/change-detection.ipynb){.btn .btn-primary}
+
+Use a GPU runtime if available. The notebook also runs on CPU. Allow about 6 GB of disk for the archives and extracted data, plus the Python environment. The three downloads total 2.46 GB, with a further 45 MB for ResNet-18 weights. The lab is self-contained. Familiarity with tensors and [semantic segmentation](segmentation.qmd) helps.
+
+::: {.callout-important}
+## Academic use only
+
+The [LEVIR-CD authors](https://justchenhao.github.io/LEVIR/) restrict the images and annotations to academic use, prohibit commercial use and point to Google Earth terms for the imagery. Check those conditions before downloading or sharing results. The illustrations here are synthetic. The notebook loads real pairs from the dataset.
+:::
+
+## Define change before choosing a model
+
+A segmentation model asks whether a building occupies a pixel in one image. A change detector asks whether building presence differs between two images. In the simplest case, you can describe the target with four possibilities.
+
+| Earlier | Later | Change mask | Interpretation |
+|:--|:--|:--:|:--|
+| Background | Background | 0 | Still background |
+| Building | Building | 0 | Still a building |
+| Background | Building | 1 | Building appeared |
+| Building | Background | 1 | Building disappeared |
+
+An unchanged building is a negative example, even if it is the most prominent feature in the scene. The last two rows have the same target. To produce a separate demolition map you would need labels that distinguish the direction of change.
+
+You could run a building segmenter on each date and compare the two masks. This is useful if you need both building inventories. A boundary error on either date can create a false change, however. Here we learn the change mask directly from paired images.
+
+## Check the data and alignment
+
+LEVIR-CD contains 637 pairs of 1,024 × 1,024 RGB images from 20 areas in Texas. The images have a ground sampling distance of 0.5 metres, and the dates in a pair are five to fourteen years apart [@chen2020levir]. The time gap gives ample opportunity for changes in shadows, vegetation and surface appearance alongside construction.
+
+TorchGeo's [LEVIRCD loader](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/levircd.py) reads the two images and the reference mask. The notebook checks the filenames and retains all three supplied partitions.
+
+| Partition | Pairs | What we use them for |
+|:--|--:|:--|
+| Training | 445 | Fit the decoder |
+| Validation | 64 | Select a baseline threshold and a model checkpoint |
+| Test | 128 | Compare the two fixed methods |
+
+A correctly matched filename does not prove the two views are aligned. Inspect stable landmarks such as road junctions, bridge ends and large roofs. If many edges appear displaced in the same direction, check **co-registration** before interpreting any predictions.
+
+![An unchanged rectangular roof can produce two strips of apparent change.](images/change-detection/shift.png){fig-alt="Two identical ten by eight pixel roofs offset by two pixels produce two strips of eight by two false positives."}
+
+In this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put.
+
+### Choose a working resolution
+
+Each source pair spans roughly 512 metres on a side. To limit memory and training time we resize both dates to 384 × 384 pixels, or about 1.33 metres per working pixel. A four-metre-wide structure now spans only three pixels. We use bilinear interpolation with antialiasing for the images and nearest-neighbour sampling for the binary mask.
+
+All reported scores use that working grid. A paper evaluating the original 1,024 × 1,024 labels is answering a slightly different question. In particular, thin boundaries and small structures need careful comparison.
+
+## Start with an RGB difference
+
+For a pair of tensors scaled to the interval from 0 to 1, the following code gives one difference score per pixel.
+
+```python
+def difference(pair):
+    return (pair[1] - pair[0]).abs().mean(0)
+```
+
+Suppose a pixel gets darker by 0.3 in each colour channel. The difference is 0.3 whether a new dark roof appeared or a shadow passed over the road. Looking at the pixel in isolation gives us no way to distinguish those explanations.
+
+The notebook tries 15 thresholds from 0.05 through 0.75 on the validation pairs. It keeps the threshold with the highest change intersection over union (IoU). This gives the simple method a fair opportunity before we spend time training a network.
+
+## Compare features with a shared encoder
+
+A **Siamese network** applies one encoder with shared weights to both dates. Earlier work compared several ways of combining the resulting features, including concatenation and absolute differences [@daudt2018]. The lab uses a small variation designed to run quickly.
+
+### Follow one pair
+
+1. Stack the dates into a tensor with shape `[2, 3, 384, 384]`. Normalize both with the same ImageNet channel statistics.
+2. Run both through a pretrained ResNet-18. Save the outputs from three stages. Each stage sees the same pair at a different spatial scale.
+3. At each stage, subtract corresponding feature maps and take the absolute value. A large response means the encoder sees a difference at that location. The decoder learns which combinations predict building change.
+4. Project each set of differences to 16 channels and resize to 96 × 96. Stack the three scales to obtain 48 channels. A small convolutional network combines them and upsamples one score per working pixel.
+
+| Feature stage | Difference tensor per pair | Approximate spacing on the ground |
+|:--|--:|--:|
+| Fine | 64 × 96 × 96 | 5.3 m |
+| Middle | 128 × 48 × 48 | 10.7 m |
+| Coarse | 256 × 24 × 24 | 21.3 m |
+
+The spacing in the table is the distance between feature locations. It is different from the area of imagery that can influence one location. Upsampling the scores restores the grid size, but cannot recover every lost detail.
+
+### Why cache the features?
+
+The ResNet stays frozen and in evaluation mode. This keeps batch normalization statistics fixed. The notebook computes the differences once for training and validation, stores them in half precision in host memory, then trains only the decoder. That saves two encoder passes per pair on every subsequent epoch. If you decide to fine-tune the encoder, remove the cache and recompute the features as its weights change.
+
+The Lightning module uses binary cross entropy and a soft Dice loss. The first penalizes wrong pixel predictions and the second rewards overlap with changed areas. Lightning trains the decoder for 15 epochs and keeps the highest validation IoU at a fixed probability cutoff of 0.5.
+
+### What happens if we swap dates?
+
+The absolute difference between two numbers is unchanged when you reverse their order. This is also true for every element of our feature tensors. The notebook verifies that the original and reversed pairs give the same probability map within numerical tolerance.
+
+As an alternative, you could concatenate two RGB images along the channel dimension and pass six channels to a U-Net. That early-fusion design retains the order of the dates. If you need to distinguish construction from demolition, retaining order is a useful first step. You still need directional supervision.
+
+## Read the results
+
+Only **5.09% of the test pixels** are labelled as changed. A model predicting no change everywhere would therefore get 94.91% pixel accuracy while detecting no changes. We pool true positives, false positives and false negatives across the 128 pairs and report scores for the changed class.
+
+| Method | Precision | Recall | IoU | F1 |
+|:--|--:|--:|--:|--:|
+| RGB difference above 0.40 | 12.6% | 14.1% | 7.1% | 13.3% |
+| Shared encoder and trained decoder | 69.7% | 67.5% | 52.2% | 68.6% |
+
+The baseline flags many differences that are irrelevant to the task and misses changes when a new roof resembles the old ground colour. The trained model is more selective. Roughly seven of every ten pixels it flags are labelled as changes. It still misses about one in three changed pixels.
+
+For a mapping project, consider how the output will be used. This model could help prioritise pairs for visual inspection. If a reviewer ignored every unflagged area, some real changes would go unseen. Pixel recall also cannot tell us how many whole buildings were missed.
+
+### Stress-test the alignment
+
+The notebook picks the pair with the largest changed area, `test_45.png`. It shifts only the later view two working pixels to the right and excludes the two invalid columns from both scores. On this pair IoU fell from 57.5% to 56.6%. Is a small shift always harmless?
+
+A separate check with the saved weights shows why a single example can mislead. We repeated the shift on all 128 test pairs and excluded the same eight leftmost columns every time. That common crop explains the small difference between the first row and the full-image result above.
+
+| Later image shifted right | Approximate ground offset | Change IoU |
+|--:|--:|--:|
+| 0 pixels | 0 m | 52.3% |
+| 2 pixels | 2.7 m | 49.1% |
+| 4 pixels | 5.3 m | 41.4% |
+| 8 pixels | 10.7 m | 26.0% |
+
+At eight pixels the model produces more than twice as many false-positive pixels as it does on aligned images. Check the alignment of a few stable features before treating a cluster of predicted changes as a construction site.
+
+## Apply the model to another pair
+
+The lab saves `levir-change.pt` with both the frozen encoder and the trained decoder. The final cells recreate the model from those weights, load a pair of RGB files and save a binary PNG. Download the checkpoint before closing Colab.
+
+For another area, check the projection, orientation, ground scale and acquisition conditions. Two 1,024-pixel images can cover different places. Align them to the same grid before cutting matching windows. For a larger map, blend overlapping probability maps before applying the threshold. Preserve the geospatial transform and adjust it for the output resolution. The example PNG has no coordinates.
+
+### Try it yourself
+
+1. Find a validation pair with a large shadow change. Where does the RGB baseline produce false alarms? Does the learned detector suppress them?
+2. Repeat the alignment experiment with offsets of one and four working pixels. Exclude the same border from all comparisons. What happens to narrow buildings?
+3. A planner asks how many buildings were constructed last year. What information is missing?
+
+::: {.callout-tip collapse="true"}
+## Check your reasoning
+
+A shadow can change all three channels together. A shared encoder can use the surrounding texture and shape, but can still confuse shadows with structures. Thin objects lose a larger fraction of their overlap under a fixed displacement. A binary mask spanning several years cannot establish the year of construction, separate gains from losses or reliably count adjacent buildings. You would need closer dates, directional labels and a way to separate individual buildings.
+:::
+
+## Further reading and code
+
+- [LEVIR-CD and the original STANet project](https://justchenhao.github.io/LEVIR/) describe the acquisition regions and target definition. Compare their evaluation resolution with ours.
+- [Fully Convolutional Siamese Networks](https://github.com/rcdaudt/fully_convolutional_change_detection/tree/4dd83231f25319a7ebb16cbfa9912541ceabac9a) illustrates early fusion and Siamese alternatives. The [techniques collection](https://github.com/satellite-image-deep-learning/techniques#change-detection) flags missing environment and run details for its OSCD experiment.
+- [TinyCD](https://github.com/andreacodegoni/tiny_model_4_cd/blob/1696827ffb7473c448591aaaa4434d4d4934a1ba/README.md) is a useful reference for a lightweight change detector. Inspect its split lists and evaluation commands. The course lab does not install its environment or use its code.
+
+## Run notes and credits
+
+This AI-assisted lab ran locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1 and Lightning 2.6.6. Caching the training and validation features took 53 seconds and fitting the decoder took 47 seconds. The complete notebook took 3 minutes 30 seconds with some downloads already cached. Colab GPU timing and independent review are pending.
+
+The worked example uses LEVIR-CD by Hao Chen and Zhenwei Shi. The data originate from Google Earth. Follow the [authors’ conditions of use](https://justchenhao.github.io/LEVIR/) for all imagery and annotations.
+
+## References

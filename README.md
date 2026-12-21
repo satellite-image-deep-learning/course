@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. Other chapters are works in progress.
 
 ## Build and check
 
@@ -38,6 +38,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 The lab downloads the LandCover.ai archive (1.02 GB) and a pretrained ResNet-18 encoder. Allow 2 GB for data and model files. Keep building-split.csv, building-unet.pt and buildings.png outside Git. The data and [two derived figures](images/segmentation/ATTRIBUTION.md) have separate CC BY-NC-SA 4.0 terms.
+
+## Run the change detection lab
+
+Use [change-detection.ipynb](notebooks/change-detection.ipynb) in a fresh GPU runtime or the CPU environment above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/change-detection.ipynb
+```
+
+Allow 6 GB for the archives and extracted files. The three LEVIR-CD archives total 2.46 GB. The lab also downloads ResNet-18 weights and holds training features in memory. Keep the imagery, annotations, executed notebook, levir-change.pt and change-mask.png out of Git. [LEVIR-CD terms](https://justchenhao.github.io/LEVIR/) limit images and annotations to academic use and require compliance with Google Earth terms.
 
 ## Prepare chapter sources
 

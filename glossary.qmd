@@ -43,3 +43,11 @@ For a target class, divide the number of pixels shared by the prediction and ref
 **Dice score**
 
 Twice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.
+
+**Co-registration**
+
+Aligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.
+
+**Siamese network**
+
+A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.
