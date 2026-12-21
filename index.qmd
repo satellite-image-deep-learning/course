@@ -9,14 +9,6 @@ toc: false
 
 [Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
-## One image, three questions
-
-Imagine you’re updating a map of this village. First you need to find the images that show buildings. Then you need to trace their footprints. With an older photograph, you can ask which buildings have appeared or disappeared.
-
-![From left to right, an aerial photograph, the building labels and the two overlaid. Can you spot a roof you’d check before using these labels?](images/segmentation/alignment.png){fig-alt="An aerial photograph of a rural settlement, white building footprints on black, and the same footprints overlaid in yellow on the photograph."}
-
-The first three chapters build on each other. **Classification** gives you one label per image. **Segmentation** gives you one label per pixel. **Change detection** uses a pair of images to map what’s different.
-
 ## How to use the course
 
 **Working through the course in order?** You’ll need basic Python and some familiarity with tensors. The first notebook walks through a training loop in plain PyTorch. The second introduces TorchGeo and Lightning so you can reuse that workflow to compare colour and multispectral images. Later chapters build on these ideas to handle longer time series, combine sensors and evaluate pretrained models.
@@ -57,5 +49,3 @@ The first three chapters build on each other. **Classification** gives you one l
 ## About the course
 
 Robin Cole created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.
-
-The building example uses [LandCover.ai](https://landcover.ai.linuxpolska.com/) imagery and annotations by Boguszewski and colleagues, cropped and overlaid under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
