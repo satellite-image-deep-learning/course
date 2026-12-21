@@ -1,212 +1,470 @@
 [
   {
-    "objectID": "image-preprocessing.html",
-    "href": "image-preprocessing.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Image preprocessing"
-  },
-  {
-    "objectID": "object-detection.html",
-    "href": "object-detection.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Object detection"
-  },
-  {
     "objectID": "urban-mapping.html",
     "href": "urban-mapping.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "Urban mapping",
     "section": "",
-    "text": "Urban mapping\n\nBuildings\nRoads"
-  },
-  {
-    "objectID": "classification.html",
-    "href": "classification.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "You may already be familiar with image classification from seeing the numerous cats vs dogs image classification tutorials on the internet. Image classification is therefore the task of assigning one (or more) labels to an entire image. When applied to satellite imagery, classification has two common uses:\n\nlabel the subject of image, e.g. golf course, harbour\nperform detection of some subject, e.g. ship present or not\n\nThere are also more advanced classification techniques, for example using a time-series of images to classify crops where the unique seasonal changes are a strong indicator of crop type."
-  },
-  {
-    "objectID": "classification.html#image-classification-datasets",
-    "href": "classification.html#image-classification-datasets",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "Image classification datasets",
-    "text": "Image classification datasets\nTo get more familiar with satellite image classification start by exploring a couple of benchmark datasets. A benchmark dataset is a dataset that is used as a standard by the community to compare the performance of different techniques. Two good benchmark datasets are the UC Merced dataset (a sample of which is shown below) or the EuroSAT dataset. Both of these datasets are available in the standard RGB/single label format, but also in more interesting multi-class versions."
-  },
-  {
-    "objectID": "classification.html#fine-tuning-models",
-    "href": "classification.html#fine-tuning-models",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "Fine tuning models",
-    "text": "Fine tuning models\nIt is relatively rare to train a model from scratch on a custom dataset, and far more common to use a model that has been pre-trained on a benchmark dataset (usually ImageNet) and then fine-tune this model on the custom dataset. To learn more about fine-tuning read the fine-tuning lesson on d2l.ai. In fine-tuning the feature extraction layers are frozen, and only the fully connected classification layers are updated:"
-  },
-  {
-    "objectID": "classification.html#sota-models",
-    "href": "classification.html#sota-models",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "SOTA models",
-    "text": "SOTA models\nThe internet regularly reports new ‘state of the art’ (SOTA) models which improve performance on some benchmark dataset or other, and it would be reasonable to assume that the latest and greatest models are usually used in applications. In the article The best vision models for fine-tuning author Jeremy Howard compares 86 classification models on two benchmark datasets; the IIT Pet dataset and the Kaggle Planet dataset (a remote sensing dataset). Jeremy shows that the modern models are the top performers in terms of accuracy, shown in the table below:\n\n\n\nInterestingly the best performers vary between the Pets and Planet datasets, and Jeremy attributes this to the fact that the Planet dataset does not resemble the images in the ImageNet dataset (which most models are pre-trained on), so the models which learn new features the fastest are the best performers. He also notes that “there’s little correlation between model size and performance” on the Planet dataset, and therefore advises selecting smaller models (which will also be faster in use). An additional advantage of choosing a small model is that the pace of experimentation is faster. A surprising result on the Planet dataset is that the relatively old (2015) Resnet 18 model is in the top 10 performers. As Jeremy says, “Resnet 18 has very low memory use, is fast, and is still quite accurate”, and for these reasons I suggest it is a good default model to begin projects with."
-  },
-  {
-    "objectID": "classification.html#exercise-notebook",
-    "href": "classification.html#exercise-notebook",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "Exercise notebook",
-    "text": "Exercise notebook\nThe exercise notebook for this lesson is available to"
+    "text": "Urban mapping\n\nBuildings\nRoads",
+    "crumbs": [
+      "Planned applications",
+      "Urban mapping"
+    ]
   },
   {
     "objectID": "super-resolution.html",
     "href": "super-resolution.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "Super-resolution",
     "section": "",
-    "text": "Super-resolution"
-  },
-  {
-    "objectID": "crop-monitoring.html",
-    "href": "crop-monitoring.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Crop-monitoring"
-  },
-  {
-    "objectID": "notebooks/classification.html",
-    "href": "notebooks/classification.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Open In Colab\n\n\n\nimport ssl\nssl._create_default_https_context = ssl._create_unverified_context # Issue https://github.com/pytorch/vision/issues/5039\n\nimport numpy as np\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torch.optim import lr_scheduler\nfrom torchvision import datasets, utils, transforms, models\nimport torchvision.transforms.functional as F\n\nimport time\nimport os\nimport copy\n\ndataset = datasets.EuroSAT(\n    root=\"/tmp\",\n    transform=transforms.ToTensor(),\n    download=True\n)\n\n\ndataset\n\nDataset EuroSAT\n    Number of datapoints: 27000\n    Root location: /tmp\n    StandardTransform\nTransform: ToTensor()\n\n\nWe can access single images from the dataset, and see it is a 3 channel (RGB) image of shape 64 x 64 pixels. Labels are encoded as integers:\n\nimg, label = dataset[0]\nimg.size(), label\n\n(torch.Size([3, 64, 64]), 0)\n\n\nVisualise the single image\n\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nax.imshow(F.to_pil_image(img))\nax.set_title(label)\n\nText(0.5, 1.0, '0')\n\n\n\n\n\nTo create batches of images (as is typical when training models) we must first create a dataloader from the dataset:\n\ndata_loader = torch.utils.data.DataLoader(dataset, batch_size=4)\n\nReturn the first batch of images and visualise\n\nx, y = next(iter(data_loader))\n\n\ndef show(imgs):\n    if not isinstance(imgs, list):\n        imgs = [imgs]\n    fig, axs = plt.subplots(ncols=len(imgs), squeeze=False)\n    for i, img in enumerate(imgs):\n        img = img.detach()\n        img = F.to_pil_image(img)\n        axs[0, i].imshow(np.asarray(img))\n        axs[0, i].set(xticklabels=[], yticklabels=[], xticks=[], yticks=[])\n\nshow(utils.make_grid(x))"
-  },
-  {
-    "objectID": "notebooks/segmentation.html",
-    "href": "notebooks/segmentation.html",
-    "title": "Intro Segmentation",
-    "section": "",
-    "text": "Open In Colab"
-  },
-  {
-    "objectID": "notebooks/segmentation.html#intro-to-segmentation",
-    "href": "notebooks/segmentation.html#intro-to-segmentation",
-    "title": "Intro Segmentation",
-    "section": "Intro to segmentation",
-    "text": "Intro to segmentation\nBla\n\nimport numpy as np"
-  },
-  {
-    "objectID": "disaster-response.html",
-    "href": "disaster-response.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Disaster-response"
-  },
-  {
-    "objectID": "clouds.html",
-    "href": "clouds.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Clouds"
-  },
-  {
-    "objectID": "dataset-preparation.html",
-    "href": "dataset-preparation.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Dataset preparation"
-  },
-  {
-    "objectID": "introduction.html",
-    "href": "introduction.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Deep learning with satellite imagery is a rapidly growing field that combines the power of artificial intelligence with satellite imagery to tackle complex problems. Satellite imagery has become an important source of information for a variety of industries, including agriculture, climate monitoring, and urban planning. Deep learning algorithms can be applied to satellite imagery to perform tasks such as image classification, object detection, and segmentation. In this chapter, we will explore the fundamental concepts of deep learning and its applications in the context of satellite imagery. We will also discuss some of the challenges and limitations of using deep learning with satellite imagery and explore some of the recent advancements in this field."
-  },
-  {
-    "objectID": "introduction.html#what-is-satellite-aerial-imagery",
-    "href": "introduction.html#what-is-satellite-aerial-imagery",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "What is satellite & aerial imagery?",
-    "text": "What is satellite & aerial imagery?\nGive a motivation for applying machine learning to satellite & aerial imagery. This could include:\n\nThe large amount of imagery being generated\nThe need for rapid analysis of imagery, e.g. in disaster response scenario\nThe need for automated analysis of imagery, e.g. in the case of large scale crop monitoring"
-  },
-  {
-    "objectID": "introduction.html#what-is-machine-learning",
-    "href": "introduction.html#what-is-machine-learning",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "What is machine learning?",
-    "text": "What is machine learning?\nMachine learning is an approach in which models are trained to find patterns in data. Machine learning techniques have long been applied to satellite & aerial imagery. Examples include the use of clustering techniques to identify crop types. Etc"
-  },
-  {
-    "objectID": "introduction.html#what-is-deep-learning",
-    "href": "introduction.html#what-is-deep-learning",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "What is deep learning?",
-    "text": "What is deep learning?\nDeep learning techniques for vision came to prominence in 2012 when AlexNet won the ImageNet Large Scale Visual Recognition Challenge (ILSVRC). AlexNet is a convolutional neural network (CNN), and in the years since then CNN based neural network techniques have been applied to a wide range of vision tasks including object detection, semantic segmentation, image captioning.\nDiagram of a CNN"
-  },
-  {
-    "objectID": "introduction.html#the-unique-challenges-of-working-with-satellite-aerial-imagery",
-    "href": "introduction.html#the-unique-challenges-of-working-with-satellite-aerial-imagery",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "The unique challenges of working with satellite & aerial imagery",
-    "text": "The unique challenges of working with satellite & aerial imagery\nCompared to working with regular images found on the interet, working with satellite & aerial imagery presents a number of unique challenges. These include:\n\nLarge images\nMany channels\nUnusual orientation of objects\nLarge range of object sizes\nNon standard file formats\nWide range of imaging modalities including SAR, multispectral, hyperspectral, thermal, etc"
-  },
-  {
-    "objectID": "time-series.html",
-    "href": "time-series.html",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "",
-    "text": "Time-series"
+    "text": "Super-resolution",
+    "crumbs": [
+      "Planned advanced techniques",
+      "Super-resolution"
+    ]
   },
   {
     "objectID": "sar.html",
     "href": "sar.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "SAR",
     "section": "",
-    "text": "SAR"
+    "text": "SAR",
+    "crumbs": [
+      "Planned advanced techniques",
+      "SAR"
+    ]
   },
   {
-    "objectID": "welcome.html#contribute",
-    "href": "welcome.html#contribute",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "Contribute",
-    "text": "Contribute\nBy making this course open source the aim to attract contributions from the top experts in the field, and ensure the course is continually maintained and improved over time. If you would like to contribute please see the Github repository."
-  },
-  {
-    "objectID": "welcome.html#authors",
-    "href": "welcome.html#authors",
-    "title": "Deep learning with satellite & aerial imagery",
-    "section": "Authors",
-    "text": "Authors\nList significant contributors here.\n\nRobin Cole"
-  },
-  {
-    "objectID": "data-fusion.html",
-    "href": "data-fusion.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "objectID": "object-detection.html",
+    "href": "object-detection.html",
+    "title": "Object detection",
     "section": "",
-    "text": "Data fusion"
+    "text": "Object detection",
+    "crumbs": [
+      "Course drafts",
+      "Object detection"
+    ]
+  },
+  {
+    "objectID": "introduction.html",
+    "href": "introduction.html",
+    "title": "Introduction",
+    "section": "",
+    "text": "Deep learning with satellite imagery is a rapidly growing field that combines the power of artificial intelligence with satellite imagery to tackle complex problems. Satellite imagery has become an important source of information for a variety of industries, including agriculture, climate monitoring, and urban planning. Deep learning algorithms can be applied to satellite imagery to perform tasks such as image classification, object detection, and segmentation. In this chapter, we will explore the fundamental concepts of deep learning and its applications in the context of satellite imagery. We will also discuss some of the challenges and limitations of using deep learning with satellite imagery and explore some of the recent advancements in this field.",
+    "crumbs": [
+      "Course drafts",
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "introduction.html#what-is-satellite-aerial-imagery",
+    "href": "introduction.html#what-is-satellite-aerial-imagery",
+    "title": "Introduction",
+    "section": "What is satellite & aerial imagery?",
+    "text": "What is satellite & aerial imagery?\nGive a motivation for applying machine learning to satellite & aerial imagery. This could include:\n\nThe large amount of imagery being generated\nThe need for rapid analysis of imagery, e.g. in disaster response scenario\nThe need for automated analysis of imagery, e.g. in the case of large scale crop monitoring",
+    "crumbs": [
+      "Course drafts",
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "introduction.html#what-is-machine-learning",
+    "href": "introduction.html#what-is-machine-learning",
+    "title": "Introduction",
+    "section": "What is machine learning?",
+    "text": "What is machine learning?\nMachine learning is an approach in which models are trained to find patterns in data. Machine learning techniques have long been applied to satellite & aerial imagery. Examples include the use of clustering techniques to identify crop types. Etc",
+    "crumbs": [
+      "Course drafts",
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "introduction.html#what-is-deep-learning",
+    "href": "introduction.html#what-is-deep-learning",
+    "title": "Introduction",
+    "section": "What is deep learning?",
+    "text": "What is deep learning?\nDeep learning techniques for vision came to prominence in 2012 when AlexNet won the ImageNet Large Scale Visual Recognition Challenge (ILSVRC). AlexNet is a convolutional neural network (CNN), and in the years since then CNN based neural network techniques have been applied to a wide range of vision tasks including object detection, semantic segmentation, image captioning.\nDiagram of a CNN",
+    "crumbs": [
+      "Course drafts",
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "introduction.html#the-unique-challenges-of-working-with-satellite-aerial-imagery",
+    "href": "introduction.html#the-unique-challenges-of-working-with-satellite-aerial-imagery",
+    "title": "Introduction",
+    "section": "The unique challenges of working with satellite & aerial imagery",
+    "text": "The unique challenges of working with satellite & aerial imagery\nCompared to working with regular images found on the interet, working with satellite & aerial imagery presents a number of unique challenges. These include:\n\nLarge images\nMany channels\nUnusual orientation of objects\nLarge range of object sizes\nNon standard file formats\nWide range of imaging modalities including SAR, multispectral, hyperspectral, thermal, etc",
+    "crumbs": [
+      "Course drafts",
+      "Introduction"
+    ]
   },
   {
     "objectID": "hyperspectral.html",
     "href": "hyperspectral.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "Hyperspectral",
     "section": "",
-    "text": "Hyperspectral"
+    "text": "Hyperspectral",
+    "crumbs": [
+      "Planned advanced techniques",
+      "Hyperspectral"
+    ]
+  },
+  {
+    "objectID": "disaster-response.html",
+    "href": "disaster-response.html",
+    "title": "Disaster-response",
+    "section": "",
+    "text": "Disaster-response",
+    "crumbs": [
+      "Planned applications",
+      "Disaster-response"
+    ]
+  },
+  {
+    "objectID": "data-fusion.html",
+    "href": "data-fusion.html",
+    "title": "Data fusion",
+    "section": "",
+    "text": "Data fusion",
+    "crumbs": [
+      "Planned advanced techniques",
+      "Data fusion"
+    ]
+  },
+  {
+    "objectID": "clouds.html",
+    "href": "clouds.html",
+    "title": "Clouds",
+    "section": "",
+    "text": "Clouds",
+    "crumbs": [
+      "Planned advanced techniques",
+      "Clouds"
+    ]
   },
   {
     "objectID": "change-detection.html",
     "href": "change-detection.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "Which buildings changed?",
     "section": "",
-    "text": "Change detection is a vital component of remote sensing analysis, enabling the monitoring of landscape changes over time. This technique can be applied to identify a wide range of changes, including land use changes, urban development, coastal erosion, and deforestation. Change detection can be performed on a pair of images taken at different times, or by analyzing multiple images collected over a period of time. It is important to note that while change detection is primarily used to detect changes in the landscape, it can also be influenced by the presence of clouds and shadows. These dynamic elements can alter the appearance of the image, leading to false positives in change detection results.\n\n\nA Siamese neural network is a type of neural network architecture that is commonly used for change detection. A Siamese neural network consists of two identical sub-networks, each with its own set of weights and biases, and a comparator function that combines the outputs of the sub-networks to determine the similarity between the two inputs. For change detection, the Siamese network is trained on pairs of images captured at different times over a scene. The comparator function compares the outputs of the two sub-networks to determine the difference between the two input images. The comparison result is then used to identify the changes in the scene.\n\n  Siamese Network for change detection. Source"
+    "text": "A neighbourhood has three buildings in each photograph. Did anything change? Look at the bottom row in the example below. One building disappeared and a different one appeared across the road. A count would miss both events. A colour comparison would also flag the repainted roof at the top left.\nThis chapter teaches you to make a binary building change map. You will compare a simple colour threshold with a model that uses the same image encoder twice, measure the difference on held-out pairs and test how a small alignment error affects the result.\nOpen the LEVIR-CD lab in Colab\nUse a GPU runtime if available. The notebook also runs on CPU. Allow about 6 GB of disk for the archives and extracted data, plus the Python environment. The three downloads total 2.46 GB, with a further 45 MB for ResNet-18 weights. The lab is self-contained. Familiarity with tensors and semantic segmentation helps.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
   },
   {
-    "objectID": "segmentation.html",
-    "href": "segmentation.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "objectID": "change-detection.html#define-change-before-choosing-a-model",
+    "href": "change-detection.html#define-change-before-choosing-a-model",
+    "title": "Which buildings changed?",
+    "section": "Define change before choosing a model",
+    "text": "Define change before choosing a model\nA segmentation model asks whether a building occupies a pixel in one image. A change detector asks whether building presence differs between two images. In the simplest case, you can describe the target with four possibilities.\n\n\n\nEarlier\nLater\nChange mask\nInterpretation\n\n\n\n\nBackground\nBackground\n0\nStill background\n\n\nBuilding\nBuilding\n0\nStill a building\n\n\nBackground\nBuilding\n1\nBuilding appeared\n\n\nBuilding\nBackground\n1\nBuilding disappeared\n\n\n\nAn unchanged building is a negative example, even if it is the most prominent feature in the scene. The last two rows have the same target. To produce a separate demolition map you would need labels that distinguish the direction of change.\nYou could run a building segmenter on each date and compare the two masks. This is useful if you need both building inventories. A boundary error on either date can create a false change, however. Here we learn the change mask directly from paired images.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#check-the-data-and-alignment",
+    "href": "change-detection.html#check-the-data-and-alignment",
+    "title": "Which buildings changed?",
+    "section": "Check the data and alignment",
+    "text": "Check the data and alignment\nLEVIR-CD contains 637 pairs of 1,024 × 1,024 RGB images from 20 areas in Texas. The images have a ground sampling distance of 0.5 metres, and the dates in a pair are five to fourteen years apart (Chen and Shi 2020). The time gap gives ample opportunity for changes in shadows, vegetation and surface appearance alongside construction.\nTorchGeo’s LEVIRCD loader reads the two images and the reference mask. The notebook checks the filenames and retains all three supplied partitions.\n\n\n\nPartition\nPairs\nWhat we use them for\n\n\n\n\nTraining\n445\nFit the decoder\n\n\nValidation\n64\nSelect a baseline threshold and a model checkpoint\n\n\nTest\n128\nCompare the two fixed methods\n\n\n\nA correctly matched filename does not prove the two views are aligned. Inspect stable landmarks such as road junctions, bridge ends and large roofs. If many edges appear displaced in the same direction, check co-registration before interpreting any predictions.\n\n\n\nAn unchanged rectangular roof can produce two strips of apparent change.\n\n\nIn this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put.\n\nChoose a working resolution\nEach source pair spans roughly 512 metres on a side. To limit memory and training time we resize both dates to 384 × 384 pixels, or about 1.33 metres per working pixel. A four-metre-wide structure now spans only three pixels. We use bilinear interpolation with antialiasing for the images and nearest-neighbour sampling for the binary mask.\nAll reported scores use that working grid. A paper evaluating the original 1,024 × 1,024 labels is answering a slightly different question. In particular, thin boundaries and small structures need careful comparison.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#start-with-an-rgb-difference",
+    "href": "change-detection.html#start-with-an-rgb-difference",
+    "title": "Which buildings changed?",
+    "section": "Start with an RGB difference",
+    "text": "Start with an RGB difference\nFor a pair of tensors scaled to the interval from 0 to 1, the following code gives one difference score per pixel.\ndef difference(pair):\n    return (pair[1] - pair[0]).abs().mean(0)\nSuppose a pixel gets darker by 0.3 in each colour channel. The difference is 0.3 whether a new dark roof appeared or a shadow passed over the road. Looking at the pixel in isolation gives us no way to distinguish those explanations.\nThe notebook tries 15 thresholds from 0.05 through 0.75 on the validation pairs. It keeps the threshold with the highest change intersection over union (IoU). This gives the simple method a fair opportunity before we spend time training a network.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#compare-features-with-a-shared-encoder",
+    "href": "change-detection.html#compare-features-with-a-shared-encoder",
+    "title": "Which buildings changed?",
+    "section": "Compare features with a shared encoder",
+    "text": "Compare features with a shared encoder\nA Siamese network applies one encoder with shared weights to both dates. Earlier work compared several ways of combining the resulting features, including concatenation and absolute differences (Daudt et al. 2018). The lab uses a small variation designed to run quickly.\n\nFollow one pair\n\nStack the dates into a tensor with shape [2, 3, 384, 384]. Normalize both with the same ImageNet channel statistics.\nRun both through a pretrained ResNet-18. Save the outputs from three stages. Each stage sees the same pair at a different spatial scale.\nAt each stage, subtract corresponding feature maps and take the absolute value. A large response means the encoder sees a difference at that location. The decoder learns which combinations predict building change.\nProject each set of differences to 16 channels and resize to 96 × 96. Stack the three scales to obtain 48 channels. A small convolutional network combines them and upsamples one score per working pixel.\n\n\n\n\n\n\n\n\n\nFeature stage\nDifference tensor per pair\nApproximate spacing on the ground\n\n\n\n\nFine\n64 × 96 × 96\n5.3 m\n\n\nMiddle\n128 × 48 × 48\n10.7 m\n\n\nCoarse\n256 × 24 × 24\n21.3 m\n\n\n\nThe spacing in the table is the distance between feature locations. It is different from the area of imagery that can influence one location. Upsampling the scores restores the grid size, but cannot recover every lost detail.\n\n\nWhy cache the features?\nThe ResNet stays frozen and in evaluation mode. This keeps batch normalization statistics fixed. The notebook computes the differences once for training and validation, stores them in half precision in host memory, then trains only the decoder. That saves two encoder passes per pair on every subsequent epoch. If you decide to fine-tune the encoder, remove the cache and recompute the features as its weights change.\nThe Lightning module uses binary cross entropy and a soft Dice loss. The first penalizes wrong pixel predictions and the second rewards overlap with changed areas. Lightning trains the decoder for 15 epochs and keeps the highest validation IoU at a fixed probability cutoff of 0.5.\n\n\nWhat happens if we swap dates?\nThe absolute difference between two numbers is unchanged when you reverse their order. This is also true for every element of our feature tensors. The notebook verifies that the original and reversed pairs give the same probability map within numerical tolerance.\nAs an alternative, you could concatenate two RGB images along the channel dimension and pass six channels to a U-Net. That early-fusion design retains the order of the dates. If you need to distinguish construction from demolition, retaining order is a useful first step. You still need directional supervision.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#read-the-results",
+    "href": "change-detection.html#read-the-results",
+    "title": "Which buildings changed?",
+    "section": "Read the results",
+    "text": "Read the results\nOnly 5.09% of the test pixels are labelled as changed. A model predicting no change everywhere would therefore get 94.91% pixel accuracy while detecting no changes. We pool true positives, false positives and false negatives across the 128 pairs and report scores for the changed class.\n\n\n\nMethod\nPrecision\nRecall\nIoU\nF1\n\n\n\n\nRGB difference above 0.40\n12.6%\n14.1%\n7.1%\n13.3%\n\n\nShared encoder and trained decoder\n69.7%\n67.5%\n52.2%\n68.6%\n\n\n\nThe baseline flags many differences that are irrelevant to the task and misses changes when a new roof resembles the old ground colour. The trained model is more selective. Roughly seven of every ten pixels it flags are labelled as changes. It still misses about one in three changed pixels.\nFor a mapping project, consider how the output will be used. This model could help prioritise pairs for visual inspection. If a reviewer ignored every unflagged area, some real changes would go unseen. Pixel recall also cannot tell us how many whole buildings were missed.\n\nStress-test the alignment\nThe notebook picks the pair with the largest changed area, test_45.png. It shifts only the later view two working pixels to the right and excludes the two invalid columns from both scores. On this pair IoU fell from 57.5% to 56.6%. Is a small shift always harmless?\nA separate check with the saved weights shows why a single example can mislead. We repeated the shift on all 128 test pairs and excluded the same eight leftmost columns every time. That common crop explains the small difference between the first row and the full-image result above.\n\n\n\nLater image shifted right\nApproximate ground offset\nChange IoU\n\n\n\n\n0 pixels\n0 m\n52.3%\n\n\n2 pixels\n2.7 m\n49.1%\n\n\n4 pixels\n5.3 m\n41.4%\n\n\n8 pixels\n10.7 m\n26.0%\n\n\n\nAt eight pixels the model produces more than twice as many false-positive pixels as it does on aligned images. Check the alignment of a few stable features before treating a cluster of predicted changes as a construction site.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#apply-the-model-to-another-pair",
+    "href": "change-detection.html#apply-the-model-to-another-pair",
+    "title": "Which buildings changed?",
+    "section": "Apply the model to another pair",
+    "text": "Apply the model to another pair\nThe lab saves levir-change.pt with both the frozen encoder and the trained decoder. The final cells recreate the model from those weights, load a pair of RGB files and save a binary PNG. Download the checkpoint before closing Colab.\nFor another area, check the projection, orientation, ground scale and acquisition conditions. Two 1,024-pixel images can cover different places. Align them to the same grid before cutting matching windows. For a larger map, blend overlapping probability maps before applying the threshold. Preserve the geospatial transform and adjust it for the output resolution. The example PNG has no coordinates.\n\nTry it yourself\n\nFind a validation pair with a large shadow change. Where does the RGB baseline produce false alarms? Does the learned detector suppress them?\nRepeat the alignment experiment with offsets of one and four working pixels. Exclude the same border from all comparisons. What happens to narrow buildings?\nA planner asks how many buildings were constructed last year. What information is missing?\n\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nA shadow can change all three channels together. A shared encoder can use the surrounding texture and shape, but can still confuse shadows with structures. Thin objects lose a larger fraction of their overlap under a fixed displacement. A binary mask spanning several years cannot establish the year of construction, separate gains from losses or reliably count adjacent buildings. You would need closer dates, directional labels and a way to separate individual buildings.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#further-reading-and-code",
+    "href": "change-detection.html#further-reading-and-code",
+    "title": "Which buildings changed?",
+    "section": "Further reading and code",
+    "text": "Further reading and code\n\nLEVIR-CD and the original STANet project describe the acquisition regions and target definition. Compare their evaluation resolution with ours.\nFully Convolutional Siamese Networks illustrates early fusion and Siamese alternatives. The techniques collection flags missing environment and run details for its OSCD experiment.\nTinyCD is a useful reference for a lightweight change detector. Inspect its split lists and evaluation commands. The course lab does not install its environment or use its code.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "change-detection.html#run-notes-and-credits",
+    "href": "change-detection.html#run-notes-and-credits",
+    "title": "Which buildings changed?",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nThis AI-assisted lab ran locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1 and Lightning 2.6.6. Caching the training and validation features took 53 seconds and fitting the decoder took 47 seconds. The complete notebook took 3 minutes 30 seconds with some downloads already cached. Colab GPU timing and independent review are pending.\nThe worked example uses LEVIR-CD by Hao Chen and Zhenwei Shi. The data originate from Google Earth. Follow the authors’ conditions of use for all imagery and annotations.",
+    "crumbs": [
+      "Which buildings changed?"
+    ]
+  },
+  {
+    "objectID": "classification.html",
+    "href": "classification.html",
+    "title": "Classifying satellite images",
     "section": "",
-    "text": "Segmentation is a technique which assigns a single label to each pixel in an image, allowing the identification of regions of an image that contain the same target class, and the boundaries between regions. Specifically this technique is often referred to as semantic segmentation, in orer to distinguish it from instance segmentation and panoptic segmentation, which are specialist techniques I will discuss later in this post. However when people say ‘segmentation’ they are usually referring to semantic segmentation, so I will drop the use of ‘semantic’ and just refer to ‘segmentation’. Since an image is worth a thousand words, I refer to the image below which shows an image which has been manually annotated[^1] as training data for a (semantic) segmentation model. In this image each colour represents a single class, and all pixels in the image are assigned a class:\n\n\n\nAs shown in the example above, a common use case for image segmentation is to label the land use & land cover in an image, which is a multi-class labelling challenge. However segmentation can also be used to identify single classes against a background, e.g. to segment floodwater or fire. To give an idea of the many targets used with this technique I refer you to the segmentation section in my repository, and summarise the main ones here:\n\nRoads & buildings\nVegetation, typically crops or trees\nWater, coastlines & floods\nFire, smoke & burn areas\nLandslides\nGlaciers\nLarge manmade structures including solar panels & swimming pools\n\nThe segmentation of roads & buildings has a clear commercial use for mapping urban areas, and there are many publications on this use case. Vegetation is of interest to identify changes to land use (e.g. deforestation) or to identify vegetation that might impact some critical infrastructure such as power lines or railways. Identification of fire and floodwater is useful to first responders in an emergency situation, and these techniques may be integrated into live monitoring tools. For more on these use cases see the section Disaster response in my repository. In a later blog post I might dive into some of these use cases in more detail, but for now lets move onto a quick discussion of how data is annotated for image segmentation.\n\n\nImage annotation for segmentation can be very time consuming since every pixel must be reviewed by the annotator. Furthermore there are two common approaches to supplying annotations and this can lead to confusion. These are:\n\nPixel level masks (Masks)\nPolygon boundaries (Geometries)\n\nThe first approach is that annotation is provided as pixel level mask files. These mask files are images (jpeg, png or tif) that are the same size as the image they are annotating, and they are typically 8 bit images i.e. with integer pixel values in the range 0 to 255. If your task had two classes, say background and floodwater, this mask image would use pixel values of 0 to represent background, and another value (say 255) to represent floodwater. The mask images are accompanied with a text file that lists the mapping of pixel value to class value - this is typically a python dictionary dumped to a json file.\nIn the second approach, a text file is provided which lists the polygon boundaries (or Geometry) of all regions in an image. This is also a popular format since:\n\nAnnotating every pixel in an image is very time consuming, so often a polygon tool is use to trace the outline of a region instead\nJust storing the polygon data can be much more efficient than creating a mask image for every file, reducing storage and transfer costs\nPolygons are used to represent objects in GIS[^2] system using the GeoJSON format, so annotations can be created by exporting from these systems\n\nNote that it is relatively straightforward to generate mask files from polygons using gdal_rasterize, but going the other direction (masks to polygons) is challenging. Also you typically must use annotation software to visualise polygons, wheres a mask image can be viewed with the image viewer in any operating system. Nevertheless if you use dedicated image annotation software, then that software will handle all of the details of generating and exporting annotations in your preferred/required format. It is more common to see polygon annotations for datasets of manmade structures (e.g. buildings) and rarer to see this for natural classes, e.g. fire would be very awkward to represent with polygons. I will cover the practical aspects of annotating data later in this post. One final note that annotation is a requirement for supervised segmentation, but unsupervised segmentation is also possible where annotation is not required (e.g. K-means clustering). However unsupervised techniques bring their own set of challenges and are beyond the scope of this post. If you want to read more on unsupervised techniques see this section in my repository. Let us now move on to review annotated open source datasets.\n\n\n\nThere are a very large number of semantic segmentation datasets available online, varying in spatial resolution, sensor modality and target class (vegetation, building etc). A couple of places I recommend checking for datasets include my own repository here (search for ‘segmentation’), the Awesome_Satellite_Benchmark_Datasets repository (search for ‘SemSeg’) and the Earth Observation Database. For datasets that can easily be loaded into pytorch check the datasets in torchgeo. There are also a couple of research repositories that provide good integration of models with datasets, for example GeoSeg and mmsegmentation. If you simply want a small dataset for learning purposes I recommend the Dubai dataset. Further references for the Dubai dataset are here.\n\n\n\nA very successful model for semantic segmentation is the Unet. This model was published in 2015 and many modern models are essentially refinements of this model (e.g. Unet++ & RSUnet). There are many implementations of the Unet but the one I typically begin with is available in fastai via the unet_learner. Fastai makes it straightforward to perform transfer learning[^3] and experiment with different pretrained encoders, but is also very limited in the segmentation metrics available (Dice & Jaccard). When you want to progress to a more fully featured library for segmentation I suggest checking out segmentation_models.pytorch (also available in Keras here). This library features a set of modern models, and also benefits from a simple API which enables rapid experimentation. A limitation of the Unet is that the boundaries of regions tend to be quite noisy, so it is useful to be able to experiment with a wide range of models via a single API. This is also possible using the SemanticSegmentationTask in TorchGeo. If you want to experiment with a very modern model checkout SegNeXt, which was published in 2022. This paper provides a comparison of model performance on the iSAID remote sensing dataset (shown below), highlighting the significance of model choice.\n\n\n\n\n\n\nPanoptic segmentation combines semantic and instance segmentation, so that all pixels in the image are labelled i.e. as foreground objects or background. The image below is from the paper Panoptic Segmentation Meets Remote Sensing and compares (A) Original image, (B) semantic segmentation, (C) instance segmentation, and (D) panoptic segmentation. A significant challenge to using this technique is that annotation will be very labour intensive, and I suspect that this is why there are relatively few publications on this technique. Again to read further see the Panoptic segmentation section of my repository.\n\n\n\n\n\n\nFor your first project I will assume you are working on a custom dataset that you will create. You should first consider which of the segmentation techniques you require, but if in doubt try semantic segmentation first since this requires the least annotation time. A good first project should focus on the simplest case of binary segmentation (i.e. of a target class vs background) as this will minimise annotation time. Aim to create a dataset of images where there is a good balance of the target to background in the images, in order to avoid working with a highly imbalanced dataset. If your target class is easily distinguished from background then this is likely to be a relatively straightforward problem and you could begin experiments with a smaller training dataset of say 50-75 images. Note that annotation quality is very important, particularly with smaller datasets, so take the time to perform accurate annotations. Annotating every pixel in an image is very time consuming, and it is more common to perform annotation with polygons. There are however many annotation platforms that provide a ‘smart assist’ to speed up annotation. These often use a region growing algorithm to allow pixel level annotation using only a few points as input from the annotator. One annotation platform I am familiar with that offers this kind of functionality is Roboflow. You could also create your own polygon annotation tool using Streamlit, and I did this recently since I discovered a heuristic (thresholding in my case) that worked particularly well for outlining the target class I was annotating.\nOnce you have your dataset, create train, validation and a holdout test set, and begin training experiments using a Unet. As I mentioned earlier I will often used fastai for this initial training, and the goal is to establish a baseline performance you can achieve. It is important to evaluate not just your chosen metric (e.g. IOU[^4]) but also visualise predictions from the model. You may find that poor metrics are actually a result of poor & inaccurate annotation, and this can be used to refine your annotation approach. Once you have established a credible baseline performance, begin experiments with model type, data augmentation and hyperparameter tuning. However you should also be regularly evaluating where your model is performing poorly, and adding more training examples for these cases. Once you have achieved satisfactory peformance you could then consider post processing of the model outputs, for example to generate polygon outlines of buildings or roads that can then be displayed in a GIS system. For further inspiration see the Segmentation section of my repository.\n\n\n\nThe exercise notebook for this lesson is available to"
+    "text": "A motorway runs diagonally across a field. Most pixels show vegetation. If you had to file the entire image under one heading, would you choose Highway or HerbaceousVegetation?\nThat choice matters before you write any code. A transport planner searching for roads and an ecologist measuring grassland could want different answers from the same pixels. In this lesson the dataset supplies one label per tile, and we train a model to predict that label.\nStart with the manual PyTorch loop or jump to example 2, comparing RGB and multispectral imagery.",
+    "crumbs": [
+      "Classifying satellite images"
+    ]
+  },
+  {
+    "objectID": "classification.html#example-1.-train-a-cnn-in-plain-pytorch",
+    "href": "classification.html#example-1.-train-a-cnn-in-plain-pytorch",
+    "title": "Classifying satellite images",
+    "section": "Example 1. Train a CNN in plain PyTorch",
+    "text": "Example 1. Train a CNN in plain PyTorch\nOpen the PyTorch lab in Colab\nUse a CPU runtime and run the cells in order. The lab downloads about 95 MB. You need basic Python and familiarity with tensors. By the end you should be able to train a small convolutional neural network (CNN), read a confusion matrix and explain why a high score on familiar imagery might fail in a new area.\n\nWhat is the prediction?\nA single-label classifier chooses one class from a fixed list. It can tell you which tiles to inspect first. To trace the road itself, you would need labels for individual pixels, a task called semantic segmentation. To record both road and vegetation as present, you would need a multilabel dataset.\nThe EuroSAT dataset contains 27,000 Sentinel-2 image patches in ten land use and land cover classes (Helber et al. 2019). We use the RGB version. Each tile is 64 by 64 pixels. The full multispectral version offers additional bands, but the JPEGs here contain only red, green and blue.\n\n\n\nOne training tile from each class. Cover the labels and see which pairs you find hardest to separate.\n\n\nLook for the regular outlines of fields and the fine texture of rooftops. Forest describes a type of cover. Industrial describes how an area is used. The latter can require clues from several objects and their surroundings. A single roof may tell you very little.\n\n\nDecide how to test the model\nThe notebook shuffles sorted filenames within each class using a fixed seed, then writes the chosen filenames and labels to split.csv. Keep that file with your results. A seed alone is hard to interpret if someone changes the input ordering.\n\n\n\nSplit\nPer class\nTotal\nPurpose\n\n\n\n\nTraining\n100\n1,000\nLearn weights\n\n\nValidation\n20\n200\nInspect progress and compare choices\n\n\nTest\n30\n300\nEvaluate the fixed model\n\n\n\nStart with a constant classifier. Every training class occurs equally often, so we break the tie by choosing the first class alphabetically. That gives 30 correct answers out of 300, or 10% accuracy. On a dataset dominated by one class the same strategy could look impressive. Always report the class counts alongside the score.\n\n\n\n\n\n\nImportantWhat can this split establish?\n\n\n\nThe three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See the glossary for spatial leakage.\n\n\n\n\nFollow one batch\nThe notebook decodes the selected JPEGs and scales pixel values to the interval from 0 to 1. A full batch has shape [32, 3, 64, 64] in PyTorch. The first number counts images. The others give channels, height and width. The label tensor contains 32 integer class indices.\nA convolution slides a small learned filter over each image. Early filters can respond to edges and colour contrasts. Later layers combine these responses over larger areas. After two rounds of max pooling, the 64 by 64 grid has shrunk to 16 by 16. A third convolution produces 64 feature maps. Global average pooling reduces each map to one value, and a linear layer turns those 64 values into ten class scores.\nThe output has shape [32, 10]. Each row contains raw scores called logits. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalization twice.\n\nThe training loop\nThese are the updates inside each epoch in the notebook. Trace the five operations on one batch before running all 30 epochs.\nmodel.train()\nfor x, y in loader:\n    optimizer.zero_grad()\n    logits = model(x)\n    loss = loss_fn(logits, y)\n    loss.backward()\n    optimizer.step()\n\nClear accumulated gradients so this batch starts fresh.\nRun the images through the network.\nMeasure the loss against the labels.\nBackpropagate to compute a gradient for each trainable parameter.\nLet Adam update those parameters.\n\nFor validation, call model.eval() and use torch.no_grad(). They solve different problems. Evaluation mode tells batch normalization to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to model.train() before the next epoch.\nThe second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.\n\n\n\nChoose a checkpoint\nAn epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalization statistics.\nif accuracy.item() &gt; best_accuracy:\n    best_accuracy = accuracy.item()\n    best_epoch = epoch + 1\n    best_weights = deepcopy(model.state_dict())\nWithout the deep copy, later updates could change the values we meant to keep. At the end we restore this checkpoint before evaluating the test set. The lab saves it with the class names in eurosat-rgb.pt so you can classify more tiles without retraining.\n\n\n\nValidation accuracy after each pass through the training set. The orange point marks the selected checkpoint.\n\n\n\n\nRead a real result\nValidation accuracy reached 81% at epoch 18 and finished at 79.5%. The selected model correctly classified 215 of 300 test tiles (71.7%). The earlier six-epoch version scored 41% on those same tiles. We changed the learning rate schedule and the checkpoint rule as well as the training budget, so the difference reflects all three changes.\n\n\n\nEach row contains 30 test tiles. Correct predictions lie on the diagonal.\n\n\nRead across the Residential row. The model found 29 of the 30 residential tiles and labelled one Industrial. Now read down the Residential column. Of 32 predictions, two were highways and one was herbaceous vegetation.\n\n\n\n\n\n\n\n\nQuestion\nCalculation\nResult\n\n\n\n\nWhat fraction of residential tiles did we find? (recall)\n29 / 30\n96.7%\n\n\nHow often was a residential prediction right? (precision)\n29 / 32\n90.6%\n\n\n\nThe earlier model found every residential tile but raised 90 false alarms. With the new checkpoint a reviewer would inspect 32 tiles instead of 120, at the cost of missing one true residential tile. Would that trade-off be acceptable if you were screening imagery for a new housing survey?\nThe largest remaining confusion is between HerbaceousVegetation and PermanentCrop. Ten tiles went one way and nine the other. A second image from a different season might reveal differences in growing cycles.\n\n\nInspect mistakes\n\n\n\nFour errors from the same run. The first line gives the dataset label and the second gives the model prediction.\n\n\nLook at the highway on the right. The road occupies a narrow strip, and averaging features over the whole tile could dilute that signal. The forest tile is dark blue-green. Colour alone might make water plausible. These are hypotheses. To test the first, compare errors on tiles with different road widths. To test the second, examine whether the same confusion persists with near-infrared imagery.\n\nTry it yourself\n\nFind two errors in your own run. Record the filenames and one visible clue for each prediction. What extra observation would help you decide?\nA colleague wants to use this classifier to find every highway tile. Calculate Highway recall from the figure. Would you deploy it?\nWhy save weights as training progresses instead of keeping the last epoch?\n\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nThe Highway row has 11 correct predictions out of 30. At 36.7% recall this model misses 19 highways. It would be a poor choice for finding every road. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.",
+    "crumbs": [
+      "Classifying satellite images"
+    ]
+  },
+  {
+    "objectID": "classification.html#torchgeo",
+    "href": "classification.html#torchgeo",
+    "title": "Classifying satellite images",
+    "section": "Example 2. Does colour tell the whole story?",
+    "text": "Example 2. Does colour tell the whole story?\nOpen the TorchGeo and Lightning lab in Colab\nThe first CNN confused crops and other vegetation. Would information beyond visible light help? Before you run this experiment, pick two classes you expect to benefit and write down why.\nSelect a GPU runtime in Colab if available. TorchGeo downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.\nThe two examples now use exactly the same tile IDs and split assignments. The notebook reconstructs the first lab’s CSV from the TIFF filenames and checks its SHA-256 digest. This guards against accidentally placing a training tile into the test set. Each class contributes 100 training tiles, 20 validation tiles and 30 test tiles.\n\nWhat the frameworks do\nIn the first lab you wrote each update by hand. Here is the core of the all-band run. The notebook defines CourseData as a small subclass of EuroSATDataModule that uses our cached splits. It wraps the following steps in a function to repeat the experiment.\ndata = CourseData(batch_size=50)\ntask = Classification(\n    model=\"resnet18\", weights=None, in_channels=13, num_classes=10, lr=0.001\n)\nbest = ModelCheckpoint(monitor=\"val_loss\", mode=\"min\", save_weights_only=True)\ntrainer = Trainer(accelerator=accelerator, devices=1, max_epochs=12, logger=False,\n                  callbacks=[best])\ntrainer.fit(task, datamodule=data)\ntrainer.test(task, datamodule=data, ckpt_path=\"best\")\n\n\n\n\n\n\n\nIn the first lab\nIn the second lab\n\n\n\n\nSelect filenames, decode images and make batches\nTorchGeo’s data module loads fixed splits and normalizes each band\n\n\nDefine the network, loss and optimizer\nTorchGeo’s classification task configures them and calculates metrics\n\n\nWrite the epoch loop and switch modes\nLightning’s trainer runs the updates, validation and final test\n\n\n\n\n\nChange one thing at a time\nBoth runs start from the same multispectral TIFFs. For the RGB condition we keep B04, B03 and B02 and zero the ten other channels after normalization. For the multispectral condition we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.\n\n\n\nThe same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.\n\n\nVegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalized measurements.\n\n\nCompare the runs\nWe trained two ResNet-18 models from scratch for 12 epochs each. Each epoch uses 20 batches of 50 tiles. For each model we restored the checkpoint with the lowest loss on the 200 validation tiles. That loss takes account of how much probability the model assigns to the correct answer.\n\n\n\nInput\nCorrect predictions\nTest accuracy\n\n\n\n\nRGB only\n208 / 300\n69.3%\n\n\nAll 13 bands\n240 / 300\n80.0%\n\n\n\n\n\n\nThe same 300 tiles, evaluated with two different sets of bands.\n\n\nThe difference was 32 tiles (10.7 percentage points) in this CPU run with seed 42. The GPU notebook repeats the comparison at seeds 7, 42 and 123. Compare the two conditions within each seed. These repetitions measure training variability on the same images. They do not give us 900 independent test tiles.\nThe first notebook scored 71.7% on the same tile IDs. The JPEG processing, network and training schedule differ, so use the TIFF pair above to judge the effect of the extra bands.\nNext experiment. Keep only B08 in addition to RGB. What would you learn if that fourth band gave a similar result to all 13? For a stronger test, choose the protocol in advance and use a larger geographically separated split such as EuroSATSpatial.",
+    "crumbs": [
+      "Classifying satellite images"
+    ]
+  },
+  {
+    "objectID": "classification.html#where-to-go-next",
+    "href": "classification.html#where-to-go-next",
+    "title": "Classifying satellite images",
+    "section": "Where to go next",
+    "text": "Where to go next\n\nEuroSAT paper and dataset explain how the labels were defined. Inspect the multispectral version before designing an infrared experiment.\nPyTorch transfer learning tutorial shows how to adapt a pretrained model. Compare training a new head with a frozen backbone against fine-tuning the backbone as well. Keep the split fixed for both.\nEuroSAT implementation in PyTorch is a code reading exercise from the techniques collection. Its yellow assessment flags uncertainty about the exact split and saved model behind the reported accuracy. Find the partitioning code and decide what else you would need to reproduce that number.",
+    "crumbs": [
+      "Classifying satellite images"
+    ]
+  },
+  {
+    "objectID": "classification.html#run-notes-and-credits",
+    "href": "classification.html#run-notes-and-credits",
+    "title": "Classifying satellite images",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nAI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.\nImages are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the EuroSAT licence.",
+    "crumbs": [
+      "Classifying satellite images"
+    ]
+  },
+  {
+    "objectID": "crop-monitoring.html",
+    "href": "crop-monitoring.html",
+    "title": "Crop-monitoring",
+    "section": "",
+    "text": "Crop-monitoring",
+    "crumbs": [
+      "Planned applications",
+      "Crop-monitoring"
+    ]
+  },
+  {
+    "objectID": "dataset-preparation.html",
+    "href": "dataset-preparation.html",
+    "title": "Dataset preparation",
+    "section": "",
+    "text": "Dataset preparation",
+    "crumbs": [
+      "Planned appendix",
+      "Dataset preparation"
+    ]
+  },
+  {
+    "objectID": "glossary.html",
+    "href": "glossary.html",
+    "title": "Glossary",
+    "section": "",
+    "text": "Glossary\nBand\nMeasurements from one range of wavelengths. An RGB image uses three colour channels.\nGround sampling distance\nThe ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.\nScene and tile\nA scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.\nLabel\nThe target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.\nSplit\nTraining data update model weights. Validation data guide design choices. A held-out test set measures the final choice.\nSpatial leakage\nNearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.\nAccuracy\nCorrect predictions divided by all predictions. Overall accuracy gives frequent classes more influence.\nConfusion matrix\nCounts of true versus predicted classes. In this course rows are true labels and columns are predictions.\nMask\nA grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).\nIntersection over union (IoU)\nFor a target class, divide the number of pixels shared by the prediction and reference by the number in either one. Also called the Jaccard index.\nDice score\nTwice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.\nCo-registration\nAligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.\nSiamese network\nA model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.",
+    "crumbs": [
+      "Glossary"
+    ]
+  },
+  {
+    "objectID": "image-preprocessing.html",
+    "href": "image-preprocessing.html",
+    "title": "Image preprocessing",
+    "section": "",
+    "text": "Image preprocessing",
+    "crumbs": [
+      "Planned appendix",
+      "Image preprocessing"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Welcome",
+    "section": "",
+    "text": "Can you recognise a motorway from a single tile? Could you trace it pixel by pixel, or tell when it was built? Each question calls for a different kind of prediction.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "index.html#start-here",
+    "href": "index.html#start-here",
+    "title": "Welcome",
+    "section": "Start here",
+    "text": "Start here\nClassify a satellite image with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.\nMap buildings pixel by pixel with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.\nFind buildings that changed between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.\nKeep the glossary handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.",
+    "crumbs": [
+      "Welcome"
+    ]
+  },
+  {
+    "objectID": "index.html#contribute",
+    "href": "index.html#contribute",
+    "title": "Welcome",
+    "section": "Contribute",
+    "text": "Contribute\nRobin Cole started this open course. Visit the course repository to suggest a correction or help develop a chapter. The classification, segmentation and change detection lessons used AI assistance for drafting and code. See each chapter for its testing status.",
+    "crumbs": [
+      "Welcome"
+    ]
   },
   {
     "objectID": "regression.html",
     "href": "regression.html",
-    "title": "Deep learning with satellite & aerial imagery",
+    "title": "Regression",
     "section": "",
-    "text": "Regression"
+    "text": "Regression",
+    "crumbs": [
+      "Course drafts",
+      "Regression"
+    ]
+  },
+  {
+    "objectID": "segmentation.html",
+    "href": "segmentation.html",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "",
+    "text": "A classifier can tell you that a tile looks residential. Where exactly are the buildings? If you need to estimate how much land they cover, a single label for the entire image leaves most of the question unanswered.\nIn this lesson you will make a prediction for every pixel. You will check an image against its labels, fine-tune a U-Net and decide whether the resulting map is useful. Pay special attention to the empty tiles. A model can get nearly every pixel right while missing every building.\nOpen the building segmentation lab in Colab\nChoose a GPU runtime in Colab for speed. A CPU also works. You need basic Python and some familiarity with tensors. The lab downloads about 1 GB of imagery plus encoder weights and installs TorchGeo. Allow 2 GB of disk for data and model files in addition to your Python environment.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#read-the-labels-before-training",
+    "href": "segmentation.html#read-the-labels-before-training",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Read the labels before training",
+    "text": "Read the labels before training\n\n\n\nFrom left to right, an RGB chip, the binary reference mask and an overlay. Compare the corners of the roofs with the highlighted area.\n\n\nEach white pixel in the middle panel has the label building. The other pixels have the label background, including roads, trees and water. The overlay on the right is a useful first test. If all the masks sit several pixels away from their roofs, investigate the imagery and labels before changing the model.\nThis is semantic segmentation. Pixels belonging to two adjacent houses share the same class. If they touch in the mask, counting connected regions might turn two houses into one.\n\nFor instance segmentation, each house gets its own object mask. This is useful when the question is how many houses there are.\nPanoptic segmentation also labels the surrounding landscape, combining individual objects with continuous regions such as woodland. See this remote sensing example.\n\nThe same distinction applies to other targets. A flood extent map can be one binary mask. A crop inventory might need both the class of each pixel and a separate boundary for each field.\n\nAnnotating your own images\nYou can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, rasterize the polygons onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.\nDecide whether to trace a visible roof or the footprint at ground level. They can be displaced in an off-nadir view. Write down how to treat shadows, trees covering roofs and partially visible buildings. If an area has not been labelled, give it an ignore value and exclude it from the loss and metrics. Otherwise the model learns that missing annotations mean background.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#build-an-honest-split",
+    "href": "segmentation.html#build-an-honest-split",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Build an honest split",
+    "text": "Build an honest split\nLandCover.ai contains 41 RGB aerial orthophotos of Poland at 25 or 50 cm per pixel. The original labels distinguish buildings, woodland, water and roads (Boguszewski et al. 2021). We use TorchGeo’s pre-cut 512 × 512 chips and turn class 1 into our positive class.\nA random chip split could put one end of a street in training and the other in testing. The notebook groups chips by their parent photograph before sampling. For example, the final underscore separates the photograph ID from the chip number. We use a custom split, so these results should not be compared directly with published benchmark scores.\n\n\n\n\n\n\n\n\n\nSplit\nParent photographs\nChips\nHow we choose them\n\n\n\n\nTraining\n29\n256\n192 with at least 1% building cover and 64 empty\n\n\nValidation\n6\n160\nRandom chips, regardless of building cover\n\n\nTest\n6\n160\nRandom chips from the remaining photographs\n\n\n\nWhy deliberately seek out buildings during training? A field with no buildings can teach the model to suppress false alarms, but a succession of empty fields gives it few examples of what a roof looks like. We use the reference masks to choose training chips only. We keep empty chips in both evaluation splits and save all the IDs to building-split.csv.\nGrouping by photograph reduces one source of leakage. Nearby photographs can still share the same landscape. For deployment elsewhere, hold out entire towns or regions and test against imagery from the intended sensor.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#prepare-a-batch",
+    "href": "segmentation.html#prepare-a-batch",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Prepare a batch",
+    "text": "Prepare a batch\nWe resize both inputs to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.\nThe notebook uses different interpolation rules for the two grids.\nimage = F.resize(sample[\"image\"] / 255, [size, size], antialias=True)\nmask = F.resize(sample[\"mask\"][None], [size, size], InterpolationMode.NEAREST)[0]\ntarget = (mask == 1).long()\nAveraging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#how-the-u-net-makes-a-map",
+    "href": "segmentation.html#how-the-u-net-makes-a-map",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "How the U-Net makes a map",
+    "text": "How the U-Net makes a map\nU-Net was originally developed for biomedical images (Ronneberger et al. 2015). Its design also suits aerial imagery. To recognise a building, it helps to see the surrounding garden and street. To draw its boundary, it helps to retain the exact location of a roof edge.\n\nThe encoder repeatedly reduces spatial resolution while learning features over larger areas. We start with a ResNet-18 trained on ImageNet.\nThe decoder upsamples the features to recover spatial detail. Skip connections bring in fine-scale features from the encoder at matching resolutions.\nA final layer produces one raw score, or logit, per pixel. Applying a sigmoid gives a score between zero and one. The lab marks a pixel as building when its score exceeds 0.5.\n\nFollow a batch of 16 chips. The image tensor has shape [16, 3, 160, 160]. The U-Net returns [16, 1, 160, 160]. Removing the singleton channel aligns its scores with the [16, 160, 160] target masks.\n\nFine-tune with Lightning\ntask = BuildingTask(\n    model=\"unet\", backbone=\"resnet18\", weights=True,\n    task=\"binary\", loss=\"dice\", lr=0.001\n)\nbest = ModelCheckpoint(\n    monitor=\"val_OverallJaccardIndex\", mode=\"max\", save_weights_only=True\n)\nThe notebook defines BuildingTask as a short subclass of TorchGeo’s SemanticSegmentation. It keeps the training and validation steps and adds a cosine learning rate schedule. The first updates are larger and the last ones are smaller. Lightning runs 20 epochs with 16 batches of 16 training chips per epoch. Both the encoder and the new decoder learn. Dice loss encourages overlap with foreground pixels, which are scarce in this dataset. The notebook restores the checkpoint with the highest validation building IoU before looking at the test predictions.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#measure-the-building-pixels",
+    "href": "segmentation.html#measure-the-building-pixels",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Measure the building pixels",
+    "text": "Measure the building pixels\nImagine a reference roof covering 100 pixels. The model finds 80, misses 20 and wrongly includes 10 pixels of driveway. The intersection contains 80 pixels. The union contains the entire reference roof plus the 10 extra pixels, giving 80 / 110 = 72.7% IoU.\n\n\n\n\n\n\n\n\nMetric\nQuestion\nRoof example\n\n\n\n\nPrecision\nHow many predicted building pixels were correct?\n80 / 90 = 88.9%\n\n\nRecall\nHow many reference building pixels were found?\n80 / 100 = 80.0%\n\n\nIntersection over union\nHow much of the combined area overlaps?\n80 / 110 = 72.7%\n\n\nDice\nHow large is twice the overlap relative to the two areas added together?\n160 / 190 = 84.2%\n\n\n\nThe notebook adds up true positives, false positives and false negatives across the entire test split before dividing. Larger buildings therefore contribute more pixels. A correctly empty tile contributes nothing to the union. A false building on an empty tile increases the denominator. If the entire split has no reference or predicted buildings, IoU is undefined.\n\nTest results\nThe best validation building IoU was 54.3% at epoch 18. We restored those weights and evaluated all 160 test chips at the fixed 0.5 threshold. Only 47 of the original test chips contain any building pixels.\n\n\n\n\n\n\n\n\n\n\n\nPredictor\nPixel accuracy\nBuilding IoU\nPrecision\nRecall\nDice\n\n\n\n\nAlways background\n98.75%\n0%\nUndefined\n0%\n0%\n\n\nU-Net\n99.13%\n47.24%\n66.18%\n62.28%\n64.17%\n\n\n\nThe two accuracy values differ by less than half a percentage point. Yet the U-Net found 31,891 of the 51,209 building pixels. It missed 19,318 and marked 16,296 background pixels as building. If you were using this map to guide a survey, where would you send a human reviewer first?\n\n\n\nTwo test chips. Teal shows correctly detected buildings, orange shows false alarms and purple shows missed building pixels.\n\n\nThe top row has the most correctly detected building pixels. Look at the white roof just above the road. The model captures most of it, but rounds off the corners and merges some neighbouring surfaces. In the bottom row, the chip with the most pixel errors, the model picks up only parts of the long roofs. This would make estimates of their area unreliable.\nThese examples were selected to show the extremes. A separate check on 320 unused chips from the same six test photographs gave 47.30% IoU. This supports using the model as a starting point for reviewing similar imagery. It does not establish performance in a different region.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#use-the-model-on-another-chip",
+    "href": "segmentation.html#use-the-model-on-another-chip",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Use the model on another chip",
+    "text": "Use the model on another chip\nThe notebook exports building-unet.pt with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes buildings.png. To try your own image, change path to an RGB aerial chip covering a similar ground area.\nThe output PNG is a preview on the resized grid. For a map, keep the source georeferencing, process large images in overlapping windows and merge scores before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.\n\nTry it yourself\n\nFind a roof boundary with errors. What pattern would you expect if the whole mask were shifted slightly east?\nSuppose an analyst must review each predicted building. Would you try a higher or lower threshold first? Run the comparison on validation chips.\nWhat would change if you wanted separate building counts instead of total building area?\n\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nA shifted prediction would tend to miss the western edge and include extra pixels on the eastern edge. Raising the threshold can remove false positives but may also erode or break up roofs. Compare precision and recall, then inspect whole objects. Counting buildings requires separating adjacent structures. Start with an instance-labelled validation set and measure object-level errors.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#further-viewing-and-code",
+    "href": "segmentation.html#further-viewing-and-code",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Further viewing and code",
+    "text": "Further viewing and code\n\n\nThe segmentation collection groups examples by target. Compare a road network with a compact building. A small break can disconnect a road with little effect on IoU.\nBuildingExtraction documents a transformer approach on WHU. Inspect how it prepares a separate benchmark and reports IoU and F1. Its scores use different data.\nHED-UNet combines boundary detection and segmentation. Before comparing results, establish which tiles and boundary masks were held out.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "segmentation.html#run-notes-and-credits",
+    "href": "segmentation.html#run-notes-and-credits",
+    "title": "Mapping buildings with semantic segmentation",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nThis AI-assisted lesson was run on CPU with Python 3.12.11, PyTorch 2.16.0, TorchGeo 0.10.1, Lightning 2.6.6 and segmentation-models-pytorch 0.6.0. Training and checkpoint selection took about eight minutes locally. A clean GitHub Actions CPU job completed in 6 minutes 35 seconds. Colab GPU timing and independent review are pending.\nThe alignment and prediction figures use cropped, resized and annotated LandCover.ai imagery and labels by Adrian Boguszewski, Dominik Batorski, Natalia Ziemba-Jankowska, Tomasz Dziedzic and Anna Zambrzycka. The dataset and these adapted figures are licensed under CC BY-NC-SA 4.0. Keep the attribution and licence with the images and check permissions before commercial use.",
+    "crumbs": [
+      "Mapping buildings with semantic segmentation"
+    ]
+  },
+  {
+    "objectID": "time-series.html",
+    "href": "time-series.html",
+    "title": "Time-series",
+    "section": "",
+    "text": "Time-series",
+    "crumbs": [
+      "Planned advanced techniques",
+      "Time-series"
+    ]
   }
 ]
