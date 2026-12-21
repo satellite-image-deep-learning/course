@@ -1,4 +1,147 @@
-# Regression
+---
+title: "How tall is the canopy?"
+subtitle: "Pixelwise regression with Open-Canopy, airborne lidar and a TorchGeo U-Net"
+toc: true
+---
 
+A woodland survey team can visit only a few sites this week. Where would you send them to find trees over 20 metres tall? Look at the image on the left. Compare the narrow rows of trees with the crowns in the lower left. How much height information can you get from their colour alone?
 
+![The same 384 m square seen three ways. White in the middle panel marks pixels we can score. White on the right marks missing or excluded measurements.](images/regression/canopy-input.png){fig-alt="Green fields separated by rows of trees. Most pixels pass the mask. The lidar map shows elevated crowns along field edges and low ground between them."}
 
+In [semantic segmentation](segmentation.qmd) we assigned a category to each pixel. Here we predict a continuous number of metres. This is **pixelwise regression**. By the end you'll be able to build a height map, measure how much neighbouring pixels help and check whether a low average error holds up for tall trees.
+
+[Open the canopy height lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/regression.ipynb){.btn .btn-primary}
+
+You'll need basic PyTorch and familiarity with U-Net. Select a fresh GPU runtime and run the cells in order. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.
+
+## How do we measure height from above?
+
+Imagine two trees of equal height on opposite sides of a hill. Their tops can have very different elevations. To measure each tree we need a second measurement under its crown.
+
+Airborne **lidar** (light detection and ranging) sends laser pulses towards the ground. Multiply the round-trip travel time by the speed of light and divide by two to get range. Some light reflects from leaves. Some passes through gaps and returns from branches or the ground. Combined with the aircraft's position and orientation, these returns form a cloud of points with coordinates and elevations.
+
+![Subtract the ground elevation directly below the crown. Both elevations use the same vertical reference.](images/regression/lidar.svg){fig-alt="Cross-section of three trees on rising terrain. At the middle tree the top return is 152 metres and ground is 132 metres, giving 20 metres of canopy."}
+
+A digital surface model (DSM) describes the upper surface, including treetops and roofs. A digital terrain model (DTM) estimates bare ground from points classified as ground. Over vegetation the familiar calculation for a **canopy height model** (CHM) is
+
+$$
+h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
+$$
+
+[Open-Canopy](https://huggingface.co/datasets/AI4Forest/Open-Canopy) performs the subtraction on points. Its [preprocessing code](https://github.com/fajwel/Open-Canopy/tree/c511ce99f775530961c19995ec613d9284f410f6/src/preprocessing) estimates ground elevation from nearby ground returns, takes the maximum height above ground in each pixel and fills gaps where possible. A pixel can contain part of a crown. A single tree can span many pixels.
+
+Treat this “ground truth” as a **reference with uncertainty**. A pulse can miss the very top of a tree. Dense foliage can leave few ground returns, and interpolation can smooth over gaps. A roof can be high too. These are good reasons to inspect the measurement and its land-cover class together.
+
+## Put the two sensors on the same grid
+
+We use one French scene from 2022 [@fogel2024]. The SPOT image from 15 June has red, green, blue and near-infrared bands sharpened to a 1.5 m grid. The IGN airborne lidar survey took place in May and June. Only the four optical bands go into the model.
+
+Follow **Align imagery and lidar** in the notebook. Three details can change the result before any training begins.
+
+1. **Location.** Both grids use Lambert-93 and 1.5 m pixels, but the lidar grid starts one metre farther north. Rasterio finds the lidar pixel containing each optical pixel centre. Here we read one row farther down the lidar file, leaving a half-metre difference between centres. Equal array shapes alone would have missed this.
+2. **Units.** A stored height of 173 means 17.3 m. Divide by ten before computing the loss.
+3. **Validity.** Keep ground and vegetation classes 2–5 where at least one optical band is nonzero. Ignore other classes, including buildings and unclassified points. The class is the most frequent point class in a cell. Its tallest return may belong to a different class.
+
+A height of zero on open ground is useful evidence. Replacing an ignored pixel with zero and scoring it would teach the network to predict short vegetation wherever measurements are missing.
+
+## What can we learn without spatial context?
+
+Each patch contains 256 × 256 pixels. We take 512 training, 128 validation and 128 test patches wholly within their assigned Open-Canopy split. We skip buffer areas and keep training patches away from validation neighbours. Randomly assigning individual pixels could put opposite sides of the very same crown in training and test.
+
+![Valid training heights in one-metre bins. Each major step up the vertical axis multiplies the count by ten.](images/regression/canopy-hist.png){fig-alt="A large peak near zero dominates a log-scale histogram. The number of pixels drops off towards the tallest heights."}
+
+Compare three predictions for the same pixel.
+
+- **Training median.** Give every pixel the same height. The median minimises mean absolute error among constant predictions. With so much low vegetation, this can do surprisingly well.
+- **Spectral baseline.** A multilayer perceptron (MLP) sees four numbers per pixel. Two hidden layers of 32 units each are implemented with 1 × 1 convolutions. Rearrange the pixels and the estimates follow them exactly.
+- **U-Net.** A patch of green may be grass or a crown. A U-Net [@ronneberger2015] can also see the texture, neighbouring shadows and gaps. We use TorchGeo's [PixelwiseRegression](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/regression.py) with a ResNet-18 encoder initialised from ImageNet weights. Pretraining and model size also change, so the comparison cannot isolate the effect of context.
+
+## Trace a batch through the network
+
+In **Train and select weights**, a GPU batch has shape `[16, 4, 192, 192]`. We standardise each band with statistics estimated on the training split. The network returns `[16, 1, 192, 192]`. Remove just the output channel to match the height and Boolean mask tensors.
+
+```python
+pred = 10 * self.net(x).squeeze(1)
+error = (pred - y).abs()
+loss = (error * mask).sum() / mask.sum().clamp_min(1)
+```
+
+A raw prediction of 1.8 represents 18 m. This choice keeps network outputs near unit scale. It is independent of how the lidar file stores heights. We keep the output linear during training and clip negative estimates to zero when making maps.
+
+The denominator counts valid pixels. Dividing by the whole image would make a batch full of excluded pixels look unusually accurate. A small Lightning module wraps both networks so they use the same loss.
+
+Each epoch samples one random crop per training patch. We save the weights with the lowest average validation batch loss on fixed centre crops. For the final comparison we restore those weights and predict every pixel of the full test patches.
+
+## Would you trust the map for tall trees?
+
+![One test patch chosen for its mix of open land and tall canopy. The dashed line locates the profile below. The height panels share a scale. Blue on the error map means too low and red means too high.](images/regression/canopy-maps.png){fig-alt="A wooded patch between fields. The median gives a blank map. The MLP and U-Net pick out woodland, but the tall band in the south-west appears blue on the U-Net error map."}
+
+Start at the left edge of the dashed line and walk east. At about 95 m both lidar and U-Net jump from near zero to roughly 15 m. The woodland edge is easy to locate. Keep going to 230 m.
+
+![Height along row 128. The network misses both a tall peak and the sharp dip immediately after it.](images/regression/canopy-profile.png){fig-alt="Lidar peaks at about 29 metres around 230 metres east, where the U-Net reaches only about 18 metres. Both curves drop to zero near 310 metres."}
+
+A survey team filtering the map at 20 m could walk straight past that peak. Is it an isolated mistake?
+
+### Score all 128 test patches
+
+Define the **residual** as prediction minus lidar height. Mean absolute error (MAE) averages its magnitude. Root mean squared error (RMSE) squares the residuals before averaging and taking the square root, giving large misses more influence. Bias is the signed mean, so overestimates can cancel underestimates.
+
+| Model | MAE (m) | RMSE (m) | Bias (m) | $R^2$ |
+|:------|--------:|---------:|---------:|------:|
+| Training median (0 m) | 6.024 | 9.805 | −6.024 | −0.606 |
+| Spectral MLP | 2.627 | 4.550 | −1.162 | 0.654 |
+| TorchGeo U-Net | 2.021 | 3.612 | −0.637 | 0.782 |
+
+The CPU run scored 8,215,982 of 8,388,608 pixels. Each valid pixel has equal weight. $R^2$ measures the fraction of squared error removed compared with always predicting the test mean. The training median scores below zero because it does worse under squared error than that reference.
+
+The U-Net cuts MAE by 0.606 m compared with the spectral MLP. But 4,431,120 of the scored pixels have less than 2 m of vegetation height. Let's group the errors by **measured** height to see what the overall figure hides.
+
+| Lidar height | Pixels | U-Net MAE (m) | Bias (m) |
+|:-------------|-------:|--------------:|---------:|
+| Below 2 m | 4,431,120 | 0.42 | +0.30 |
+| 2 to under 5 m | 447,341 | 3.29 | +0.54 |
+| 5 to under 15 m | 1,908,685 | 2.83 | +0.32 |
+| 15 to under 25 m | 1,291,361 | 4.88 | −4.53 |
+| 25 m and above | 137,475 | 11.38 | −11.38 |
+
+![Counts of measured and estimated height pairs. The dashed diagonal marks perfect agreement. The axes stop at 40 m for display only.](images/regression/canopy-density.png){fig-alt="A dense cluster near the origin and a broad cloud of predictions below the diagonal for tall canopy. At 35 metres of measured height, many estimates are below 25 metres."}
+
+The missed peak is part of a pattern. Tall crowns are rare in training, and similar-looking crowns may differ in height. Either could contribute. To test the first explanation, try sampling more training crops containing tall trees. Compare validation bias above 25 m **and** MAE below 2 m. Improving one group might hurt another.
+
+For the original survey, use the map to identify woodland and include some sites below the proposed threshold in the field sample. Before ruling out any sites, check how many genuinely tall locations the threshold misses on independent local measurements.
+
+### Take a patch into a GIS
+
+Open `canopy-height.tif` and `canopy-residual.tif` together. Both preserve the SPOT grid and store metres. Give the residual layer a diverging colour scale centred on zero. The notebook writes −9999 as no-data in both files so their footprints match. You can predict from optical imagery alone once trained. Producing a residual map still requires reference heights.
+
+## Exercise
+
+Four pixels have reference heights of 0, 20, 25 and missing. Predictions are 2, 17, 18 and 30 m. Calculate MAE, RMSE and bias. Which prediction contributes most to squared error?
+
+::: {.callout-note collapse="true"}
+## Check your calculation
+
+Keep the genuine zero and drop the missing measurement. The residuals are $+2$, $-3$ and $-7$ m.
+
+- MAE is $(2+3+7)/3 = 4$ m.
+- RMSE is $\sqrt{(4+9+49)/3} \approx 4.55$ m.
+- Bias is $(2-3-7)/3 \approx -2.67$ m.
+
+The 25 m crown contributes 49 of the 62 square metres of squared error. Including the missing measurement as zero would invent a 30 m error.
+:::
+
+**Try a registration error.** Shift the validation heights and masks two pixels east, a distance of 3 m. Drop the uncovered strip and compare the original and shifted errors on the same valid pixels. Look at forest edges first. Which changes more, a pixel inside a uniform field or one beside a tall crown?
+
+## Further reading
+
+- [Open-Canopy reference implementation](https://github.com/fajwel/Open-Canopy) includes the lidar processing and full benchmark. Compare its evaluation masks and geographic coverage with this single-scene exercise.
+- [HighResCanopyHeight](https://github.com/facebookresearch/HighResCanopyHeight) provides evaluation code for fine-resolution canopy mapping from RGB imagery. Explore how the authors compare predictions with airborne lidar at new sites.
+- [NASA's GEDI instrument](https://gedi.umd.edu/mission/technology/) records the distribution of reflected laser energy within footprints from the International Space Station. A relative height percentile from a waveform describes a different area and statistic from our 1.5 m maximum. [GEDI-BDL](https://github.com/langnico/GEDI-BDL) explores estimating height and uncertainty from waveforms. The [global canopy height model](https://github.com/langnico/global-canopy-height-model) shows how sparse observations can supervise a continuous optical map.
+
+## Run notes and credits
+
+The CPU run took 190 seconds with cached data and weights, including 8 seconds fitting the MLP and 142 seconds fitting the U-Net. It used eight epochs on 128 × 128 crops and selected epochs five and seven respectively. The Colab GPU path uses 16 epochs, 192 × 192 crops and mixed precision. GPU timing and scores remain unverified. This is a course subset of one scene. Performance in other regions remains an open question.
+
+Images and targets adapted from Open-Canopy by Fogel et al., SPOT 6/7 via DINAMIS and IGN LiDAR HD, France, 2022, under the [Open Licence 2.0](https://github.com/etalab/licence-ouverte). See the [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/regression/ATTRIBUTION.md) and [sampling and run notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#canopy-height-evidence). AI assisted with drafting, code and figures. Independent review is pending.
+
+## References

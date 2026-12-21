@@ -21,8 +21,10 @@ Can you recognise a motorway from a single tile? Could you trace it pixel by pix
 
 [**Map crops through the seasons**](time-series.qmd) with PASTIS100. Compare a July snapshot, a pixel’s seasonal history and a model that also sees neighbouring pixels.
 
+[**Estimate canopy height**](regression.qmd) in metres from four optical bands. Compare two baselines with a U-Net and use airborne lidar to find where the model misses tall trees.
+
 Keep the [glossary](glossary.qmd) handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.
 
 ## Contribute
 
-Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation and time series lessons used AI assistance for drafting and code. See each chapter for its testing status.
+Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation, time series and pixelwise regression lessons used AI assistance for drafting and code. See each chapter for its testing status.
