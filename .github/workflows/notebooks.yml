@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lab: [classification, classification-torchgeo, segmentation, change-detection, object-detection, instance-segmentation]
+        lab: [classification, classification-torchgeo, segmentation, change-detection, object-detection, instance-segmentation, time-series]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

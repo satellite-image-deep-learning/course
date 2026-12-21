@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. Other chapters are works in progress.
 
 ## Build and check
 
@@ -68,6 +68,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 3 GB for the Luxembourg FTW data, weights and results plus the Python environment. GPU training uses 643 complete tiles. CPU training uses 320 central crops. Both evaluate all 81 validation and 84 test tiles. The notebook writes fields.pt and fields.geojson in its working directory. See [data credits](images/instance-segmentation/ATTRIBUTION.md) and the [run record](sources/README.md#field-instance-segmentation-evidence).
+
+## Run the crop mapping lab
+
+Open [time-series.ipynb](notebooks/time-series.ipynb) in a fresh Colab GPU runtime or use the CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/time-series.ipynb
+```
+
+Allow 6 GB on disk plus the environment. TorchGeo downloads a 2.04 GB PASTIS100 archive into data/pastis100. Keep this separate from full PASTIS-R. The notebook also downloads the original U-TAE code at a pinned revision. Keep the three trained models and pastis-inputs.pt together. See [data credits](images/time-series/ATTRIBUTION.md) and [run notes](sources/README.md#time-series-evidence).
 
 ## Prepare chapter sources
 
