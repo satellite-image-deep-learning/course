@@ -59,3 +59,15 @@ A rectangle around an object. The aircraft lab records the left, top, right and 
 **Non-maximum suppression (NMS)**
 
 A rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.
+
+**Instance segmentation**
+
+Giving each individual object its own mask. Two neighbouring fields can share the same class while having different IDs.
+
+**Connected component**
+
+A group of pixels reachable from one another within a mask. The field lab connects pixels through shared edges, excluding diagonal contact.
+
+**Marker-controlled watershed**
+
+A way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.

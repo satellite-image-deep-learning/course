@@ -30,6 +30,7 @@ website:
       - segmentation.qmd
       - change-detection.qmd
       - object-detection.qmd
+      - instance-segmentation.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:

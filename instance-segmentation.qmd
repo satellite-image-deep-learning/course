@@ -1,0 +1,130 @@
+---
+title: "Where does one field end and another begin?"
+subtitle: "Instance segmentation with Fields of The World, U-Net and watershed"
+toc: true
+---
+
+Suppose you want to measure greenness separately for each field. Look at the broad strip of farmland on the right of the photograph. If you average all those pixels together, a change in one field could disappear in the average. Where would you draw the dividing lines?
+
+![One Luxembourg training tile, three views. Teal marks field interiors and gold marks boundaries in the middle panel. The right panel assigns a colour to each field ID.](images/instance-segmentation/labels.png){fig-alt="Several neighbouring plots on the right look like a continuous green strip. Thin gold lines cross the strip in the class map. The ID map gives the upper and lower plots separate colours."}
+
+In [semantic segmentation](segmentation.qmd), every field pixel can share a class. In [object detection](object-detection.qmd), each object gets a box. Here the curved fields would put parts of several neighbours inside one box. **Instance segmentation** gives each field its own mask. You will train a network to recognise field interiors and boundaries, separate individual fields and export their outlines to a map.
+
+[Open the field lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/instance-segmentation.ipynb){.btn .btn-primary}
+
+Use a fresh GPU runtime if available. You should be comfortable with Python and image tensors. Allow 3 GB of disk plus Python packages. The Luxembourg archive is 669 MB and the pretrained encoder adds about 47 MB. There is a smaller CPU training path.
+
+## Two seasons, eight channels
+
+[Fields of The World](https://fieldsofthe.world/) pairs satellite imagery with labelled agricultural parcels [@kerner2024]. We use the Luxembourg benchmark subset. Its 2022 configuration defines **window B** from June to August and **window A** from September to November. TorchGeo 0.10.1 stacks B first. Check that order before applying the model to new imagery.
+
+![The pale patch near the top of the summer image turns dark green in the autumn view. The third panel displays near-infrared, red and green as red, green and blue.](images/instance-segmentation/seasons.png){fig-alt="Two views of the same fields and settlement. A light strip near the top changes colour between windows. Vegetation appears red in the false-colour composite."}
+
+Each window supplies red, green, blue and near-infrared bands from Sentinel-2. These bands have 10 m native resolution. The benchmark supplies resampled 256 × 256 grids. Use the GeoTIFF transform for coordinates. Assuming each output pixel covers 100 square metres would give misleading areas.
+
+The two windows can reveal differences between neighbours that look alike on a single date. They cannot reveal every administrative boundary. Even a perfectly aligned image might contain no visible division between two fields planted with the same crop.
+
+## What should the network learn?
+
+Section 2 of the notebook opens two label files for the same training tile.
+
+- The **class raster** uses 0 for background, 1 for field interior and 2 for boundary.
+- The **instance raster** uses 0 for background and a positive ID for each labelled parcel. These numbers identify fields. Their magnitude has no meaning.
+
+On this subset, positive instance pixels coincide with class 1. Adding the gold boundary pixels to the reference would enlarge the fields. We train with all three classes and evaluate against the original IDs.
+
+| Official split | Tiles | Use |
+|:--|--:|:--|
+| Train | 643 | Learn the U-Net weights |
+| Validation | 81 | Select the epoch and marker threshold |
+| Test | 84 | Compare two ways of separating fields |
+
+::: {.callout-note}
+## A tile boundary can cut through a field
+
+Across the full training and test splits, 472 positive IDs occur in both. The model can encounter different parts of the same parcel. These are held-out tiles within Luxembourg. To measure generalisation to new farms, hold out entire parcel groups or geographic regions.
+:::
+
+## Train a U-Net
+
+Section 4 uses TorchGeo and Lightning to fine-tune a U-Net with a ResNet-18 encoder [@ronneberger2015]. ImageNet weights initialise the encoder, with its first convolution adapted to eight channels. The decoder combines broad spatial context with finer detail from earlier layers.
+
+On GPU, a batch of shape `[16, 8, 256, 256]` becomes `[16, 3, 256, 256]`. At every pixel, softmax converts three scores into probabilities for background, interior and boundary. Thin boundaries occupy few pixels, so the cross-entropy loss gives a boundary pixel four times the weight of an interior or background pixel.
+
+GPU training uses all training tiles for 12 epochs with mixed precision. CPU training uses the central 160 × 160 crop of 320 tiles for eight epochs. Both keep the epoch with the lowest validation loss and evaluate complete tiles. The notebook saves the network weights so you can make predictions without a Lightning trainer.
+
+## Turn probabilities into fields
+
+Start with a simple rule. Keep pixels whose predicted interior probability is at least 0.35. Assign one ID to each **connected component**. Two pixels connect through a shared edge. A single thin bridge can join two large fields.
+
+**Marker-controlled watershed** lets two fields share a connected footprint. Section 5 of the notebook uses three steps.
+
+1. Find confident cores inside the footprint by raising the interior threshold. Remove cores smaller than eight pixels. Give each remaining core a unique number.
+2. Treat the predicted boundary probability as elevation. Grow the numbered regions through low values first, staying inside the footprint. A high ridge delays growth across a likely field edge.
+3. Where two regions meet, keep their IDs separate. A connected patch without a marker stays unlabelled. A patch with just one marker stays whole, even if there is a ridge inside it.
+
+```python
+_, interior, boundary = probs
+footprint = interior >= 0.35
+markers = markers_for(interior, level)
+fields = watershed(boundary, markers, mask=footprint)
+```
+
+The [watershed example from scikit-image](https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_watershed.html) uses distance from the edge to find markers. Here the network supplies interior confidence. We compare marker thresholds of 0.50, 0.65 and 0.80 on validation tiles and keep the one with the highest instance F1.
+
+## Did we separate the right fields?
+
+A predicted field can have ID 7 while its reference has ID 139016. Comparing the numbers directly tells us nothing. Instead, section 6 counts pixels shared by each pair of regions and divides by their union.
+
+For this lab a match requires intersection over union (IoU) **strictly greater than 0.50**. Each prediction and each reference can participate in at most one match. Two disjoint predictions cannot both cover more than half the same reference field.
+
+::: {.callout-tip collapse="true"}
+## Two equal fields merge into one perfect outline. What are the scores?
+
+Suppose each reference field covers four pixels. The prediction covers all eight pixels in one region.
+
+**Field IoU** is 8 / 8 = 1 when we ignore IDs. The merged prediction overlaps each field by 4 / 8 = 0.50. Neither passes our strict threshold, so **instance F1** is zero. **Absolute count error** is |1 − 2| = 1. Try the matching checks in section 6.
+:::
+
+## What changed on the test tiles?
+
+On the CPU run, validation instance F1 was 0.331 at a marker threshold of 0.50, **0.437 at 0.65** and 0.384 at 0.80. We fixed the threshold at 0.65 and applied both methods to the same U-Net probabilities on all 84 test tiles.
+
+| Method | Predicted fields | Matches | Instance F1 | Field IoU | Count error per tile |
+|:--|--:|--:|--:|--:|--:|
+| Connected components | 1,445 | 194 | 0.077 | 0.812 | 29.48 |
+| Watershed | 3,075 | 1,368 | 0.409 | 0.813 | 9.33 |
+
+The two methods cover almost the same land. Watershed changes how that land is divided. It can also drop isolated patches without seeds, which explains why field IoU can change slightly.
+
+- **Instance F1** pools matches across tiles. For watershed, twice the matches divided by the total predicted and reference counts gives 2 × 1,368 / (3,075 + 3,621) = 0.409.
+- **Field IoU** divides the total number of pixels marked as fields in both maps by the total marked in either map, ignoring IDs.
+- **Count error** averages the absolute difference in field counts per tile. A field crossing a tile edge can contribute to both tiles. The 3,621 references represent 2,994 distinct positive IDs.
+
+![The first test tile. Follow the outlines across panels. Colours are assigned separately in each panel.](images/instance-segmentation/instances.png){fig-alt="A large continuous region near the upper left becomes several watershed regions. Below it a narrow curved reference field is split into multiple predicted pieces. Most of the lower half is background."}
+
+In section 7, the first test tile has **26 predictions and 27 reference IDs**. Just 16 predictions match. Look below the large orange patch in the watershed panel. The long curved purple field in the reference breaks into several colours in the prediction. Counting alone hides this error. Of the 27 reference fields, 11 have no qualifying match.
+
+## From a numbered grid to GeoJSON
+
+Section 8 turns the first test prediction into polygons with [Rasterio](https://rasterio.readthedocs.io/en/stable/topics/features.html). The source transform places the corners of the pixels on the map. This matters because the example tile's row numbers increase northwards. A plotting library normally draws row zero at the top. Flipping the array for display and exporting it with the original transform would put fields on the wrong side of the tile.
+
+Open `fields.geojson` in QGIS. Coordinates are longitude and latitude. Each feature carries the tile name and a local field ID. The notebook rasterises the exported geometries onto the original grid and checks that every pixel recovers its predicted ID. This checks the export, while the reference comparison checks the model.
+
+To compute field areas, reproject into a suitable projected coordinate system first. To map a whole farm, you would also need to reconcile fields cut by neighbouring tile edges. These model outlines are unsuitable for establishing legal parcel boundaries.
+
+## Try another experiment
+
+What happens if we drop the autumn image? Train a four-channel model on window B using the same split and training budget. Select the marker threshold again on validation data. Compare how often the two models merge fields that look similar in summer.
+
+- [FTW baselines](https://github.com/fieldsoftheworld/ftw-baselines) show how to run larger experiments across countries and generate field outlines.
+- [PRUE](https://github.com/fieldsoftheworld/ftw-prue) explores model and training choices for field delineation at scale.
+- [Fields of the Planet](https://github.com/taylor-geospatial/fields-of-the-planet) explores the effect of finer spatial resolution. Look for narrow fields that a Sentinel-2 pixel may span.
+
+## Run notes and credits
+
+Contains modified Copernicus Sentinel data (2022). The [Luxembourg field labels](https://source.coop/kerner-lab/fields-of-the-world-luxembourg) come from ASTA's FLIK repository under CC0 1.0. The figures use Fields of The World data with course colour stretches, label colours and model predictions. See the [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/instance-segmentation/ATTRIBUTION.md) and [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#field-instance-segmentation-evidence).
+
+This chapter and its code used AI assistance. Independent Colab review and GPU timing are pending.
+
+## References
