@@ -198,3 +198,9 @@ sar-water.tif
 fusion-*.pt
 /fusion-*.png
 /notebooks/fusion-*.png
+
+# CloudSEN12+ lab
+cloud-course.pt
+cloud-ndvi.tif
+/cloud-*.png
+/notebooks/cloud-*.png

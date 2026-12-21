@@ -78,7 +78,15 @@ The timing of seasonal events such as emergence, flowering and leaf loss. A sate
 
 **Normalised difference vegetation index (NDVI)**
 
-Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation.
+Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.
+
+**Scene classification layer (SCL)**
+
+A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.
+
+**Top-of-atmosphere reflectance**
+
+Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.
 
 **Temporal attention**
 
