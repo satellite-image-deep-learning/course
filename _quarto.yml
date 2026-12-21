@@ -32,11 +32,11 @@ website:
       - object-detection.qmd
       - instance-segmentation.qmd
       - time-series.qmd
+      - regression.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
           - introduction.qmd
-          - regression.qmd
       - section: "Planned advanced techniques"
         contents:
           - sar.qmd

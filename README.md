@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. Other chapters are works in progress.
 
 ## Build and check
 
@@ -78,6 +78,12 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 6 GB on disk plus the environment. TorchGeo downloads a 2.04 GB PASTIS100 archive into data/pastis100. Keep this separate from full PASTIS-R. The notebook also downloads the original U-TAE code at a pinned revision. Keep the three trained models and pastis-inputs.pt together. See [data credits](images/time-series/ATTRIBUTION.md) and [run notes](sources/README.md#time-series-evidence).
+
+## Run pixelwise regression
+
+Open [the notebook](notebooks/regression.ipynb) in Colab with a GPU or run it locally with Jupyter. The lab installs TorchGeo 0.10.1. It transfers about 381 MB of Open-Canopy and 47 MB of weights. Allow 7 GB of disk space plus dependencies. Files under `data/open-canopy` are partial GeoTIFFs for the selected windows only. Delete that cache to start fresh.
+
+The CPU path trains for eight epochs on 128-pixel crops. CUDA uses 16 epochs on 192-pixel crops. Both paths evaluate all 128 full test tiles and save two checkpoints and two single-tile GeoTIFFs in the working directory. See [canopy height evidence](sources/README.md#canopy-height-evidence) for the sampling method.
 
 ## Prepare chapter sources
 

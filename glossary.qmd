@@ -83,3 +83,19 @@ Near-infrared minus red reflectance, divided by their sum. The time-series lab u
 **Temporal attention**
 
 Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.
+
+**Pixelwise regression**
+
+Estimating a continuous quantity at each pixel, such as canopy height in metres.
+
+**Lidar (light detection and ranging)**
+
+A sensor measures the travel time of reflected laser pulses to estimate distance. Airborne lidar can record several returns from one pulse as it passes through a canopy.
+
+**Canopy height model (CHM)**
+
+A grid of canopy heights above local ground level. The ground elevation can vary across the grid.
+
+**Residual**
+
+A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.

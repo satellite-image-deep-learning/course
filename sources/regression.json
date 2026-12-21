@@ -1,0 +1,77 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Regression",
+  "pattern": "HighResCanopyHeight|GEDI-BDL|TREASURE-NET",
+  "items": [
+    {
+      "line": 1591,
+      "entry": "🟢 [HighResCanopyHeight](https://github.com/facebookresearch/HighResCanopyHeight) -> NEON evaluation of the released SSLhuge satellite model for the paper Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar ([Meta article](https://research.facebook.com/blog/2023/4/every-tree-counts-large-scale-mapping-of-canopy-height-at-the-resolution-of-individual-trees/))",
+      "links": [
+        "https://github.com/facebookresearch/HighResCanopyHeight",
+        "https://research.facebook.com/blog/2023/4/every-tree-counts-large-scale-mapping-of-canopy-height-at-the-resolution-of-individual-trees/"
+      ],
+      "assessments": [
+        {
+          "Repository": "facebookresearch/highrescanopyheight",
+          "Rating": "Green",
+          "Experiment": "HighResCanopyHeight — released SSLhuge_satellite.pth on the NEON test set, MAE 3.15",
+          "Reason": "The public S3 listing includes the checkpoint, normalization model and data.zip. The archive index contains neon_test_data.csv and canopy height tiles. NeonDataset pairs each image with its reference height raster and inference.py calculates MAE. The README pins the environment and gives the command and expected score. This covers released-model evaluation only. Pretraining and global map production were not assessed.",
+          "Date": "2026-12-15",
+          "Revision": "84971392fb3a017e53d19e28ee0409d0de5d5d61",
+          "Source": "https://github.com/facebookresearch/HighResCanopyHeight/blob/84971392fb3a017e53d19e28ee0409d0de5d5d61/README.md",
+          "Related passage": "https://github.com/facebookresearch/HighResCanopyHeight/blob/84971392fb3a017e53d19e28ee0409d0de5d5d61/inference.py#L81-L117",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/facebookresearch/HighResCanopyHeight/blob/84971392fb3a017e53d19e28ee0409d0de5d5d61/LICENSE",
+          "Reuse notes": "The README explicitly covers code and weights under Apache 2.0. NEON and other imagery terms need separate review.",
+          "Terms source": "https://github.com/facebookresearch/HighResCanopyHeight/blob/84971392fb3a017e53d19e28ee0409d0de5d5d61/README.md#license"
+        }
+      ]
+    },
+    {
+      "line": 1593,
+      "entry": "🟡 [GEDI-BDL](https://github.com/langnico/GEDI-BDL) -> Global canopy height regression and uncertainty estimation from GEDI LIDAR waveforms with deep ensembles · *Full GEDI training and uncertainty settings unclear.*",
+      "links": [
+        "https://github.com/langnico/GEDI-BDL"
+      ],
+      "assessments": [
+        {
+          "Repository": "langnico/gedi-bdl",
+          "Rating": "Yellow",
+          "Experiment": "GEDI-BDL — Global canopy height regression and uncertainty estimation from GEDI LIDAR waveforms with deep ensembles",
+          "Reason": "The GEDI orbit demo does not establish the full training and uncertainty evaluation settings.",
+          "Date": "2026-12-15",
+          "Revision": "d9f91db73dabfa8ff930194279839cec01a31132",
+          "Source": "https://github.com/langnico/gedi-bdl/blob/d9f91db73dabfa8ff930194279839cec01a31132/README.md",
+          "Related passage": "https://github.com/langnico/gedi-bdl/blob/d9f91db73dabfa8ff930194279839cec01a31132/README.md#L70",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1613,
+      "entry": "🟡 [TREASURE-NET](https://github.com/Global-Earth-Observation/threasure-net) -> Super-Resolved Canopy Height Mapping from Sentinel-2 Time Series Using LiDAR HD Reference Data across Metropolitan France · *Low-resolution and reference test pairs unclear.*",
+      "links": [
+        "https://github.com/Global-Earth-Observation/threasure-net"
+      ],
+      "assessments": [
+        {
+          "Repository": "global-earth-observation/threasure-net",
+          "Rating": "Yellow",
+          "Experiment": "TREASURE-NET — Super-Resolved Canopy Height Mapping from Sentinel-2 Time Series Using LiDAR HD Reference Data across Metropolitan France",
+          "Reason": "Confirm the held-out low-resolution and reference image pairs for reconstruction scoring.",
+          "Date": "2026-12-15",
+          "Revision": "92239149ce15d20daf73d9671c07fd8d57fb4afa",
+          "Source": "https://github.com/global-earth-observation/threasure-net/tree/92239149ce15d20daf73d9671c07fd8d57fb4afa",
+          "Related passage": "https://github.com/global-earth-observation/threasure-net/blob/92239149ce15d20daf73d9671c07fd8d57fb4afa/hydra/main.yaml#L20",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
