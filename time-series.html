@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>time-series – Deep learning with satellite &amp; aerial imagery</title>
+<title>Which crop is growing here? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -48,9 +102,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-89e0f715be9a5e9779847328c149e9b7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8008bdd17be4273e3894980ae290712a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -79,10 +133,39 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -261,7 +344,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sar.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./time-series.html">Time-series</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./time-series.html">Which crop is growing here?</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -345,6 +428,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Which crop is growing here?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -397,12 +486,6 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Data fusion</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./time-series.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Time-series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -476,21 +559,327 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#read-the-calendar-before-the-images" id="toc-read-the-calendar-before-the-images" class="nav-link active" data-scroll-target="#read-the-calendar-before-the-images">Read the calendar before the images</a></li>
+  <li><a href="#what-changes-through-the-season" id="toc-what-changes-through-the-season" class="nav-link" data-scroll-target="#what-changes-through-the-season">What changes through the season?</a>
+  <ul class="collapse">
+  <li><a href="#choose-a-fair-snapshot" id="toc-choose-a-fair-snapshot" class="nav-link" data-scroll-target="#choose-a-fair-snapshot">Choose a fair snapshot</a></li>
+  </ul></li>
+  <li><a href="#three-routes-to-a-crop-map" id="toc-three-routes-to-a-crop-map" class="nav-link" data-scroll-target="#three-routes-to-a-crop-map">Three routes to a crop map</a>
+  <ul class="collapse">
+  <li><a href="#one-date-with-an-mlp" id="toc-one-date-with-an-mlp" class="nav-link" data-scroll-target="#one-date-with-an-mlp">One date with an MLP</a></li>
+  <li><a href="#one-pixel-through-time-with-an-lstm" id="toc-one-pixel-through-time-with-an-lstm" class="nav-link" data-scroll-target="#one-pixel-through-time-with-an-lstm">One pixel through time with an LSTM</a></li>
+  <li><a href="#neighbouring-pixels-through-time-with-u-tae" id="toc-neighbouring-pixels-through-time-with-u-tae" class="nav-link" data-scroll-target="#neighbouring-pixels-through-time-with-u-tae">Neighbouring pixels through time with U-TAE</a></li>
+  </ul></li>
+  <li><a href="#train-and-compare" id="toc-train-and-compare" class="nav-link" data-scroll-target="#train-and-compare">Train and compare</a></li>
+  <li><a href="#how-much-did-the-extra-dates-help" id="toc-how-much-did-the-extra-dates-help" class="nav-link" data-scroll-target="#how-much-did-the-extra-dates-help">How much did the extra dates help?</a>
+  <ul class="collapse">
+  <li><a href="#look-for-errors-inside-fields" id="toc-look-for-errors-inside-fields" class="nav-link" data-scroll-target="#look-for-errors-inside-fields">Look for errors inside fields</a></li>
+  </ul></li>
+  <li><a href="#which-dates-receive-attention" id="toc-which-dates-receive-attention" class="nav-link" data-scroll-target="#which-dates-receive-attention">Which dates receive attention?</a></li>
+  <li><a href="#further-experiments" id="toc-further-experiments" class="nav-link" data-scroll-target="#further-experiments">Further experiments</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sar.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./time-series.html">Time-series</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Which crop is growing here?</h1>
+<p class="subtitle lead">A year of Sentinel-2 imagery with PASTIS100, LSTM and U-TAE</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="time-series" class="level1">
-<h1>Time-series</h1>
+</header>
+
+
+<p>A crop survey team wants to map wheat and maize. Follow the fields near the centre of this patch from February to July. Some green up while others turn brown. If two fields look alike in July, could their earlier growth tell them apart?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/time-series/season.png" class="img-fluid figure-img" alt="Six natural-colour Sentinel-2 images of the same fields. Several brown plots in April become green by July. Bright cloud obscures most of the last view."></p>
+<figcaption>One training patch across six dates. Look at how much of the ground disappears behind cloud on 15 August.</figcaption>
+</figure>
+</div>
+<p>The <a href="./instance-segmentation.html">field delineation lesson</a> asks where one field ends. Here we predict <strong>one crop or background class per pixel for the season</strong>. You will plot seasonal vegetation patterns, compare three ways of making a crop map and examine which dates a temporal attention model emphasises.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/time-series.ipynb" class="btn btn-primary">Open the time-series lab in Colab</a></p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Choose a fresh GPU runtime if available. The notebook also runs on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.</p>
+<section id="read-the-calendar-before-the-images" class="level2">
+<h2 class="anchored" data-anchor-id="read-the-calendar-before-the-images">Read the calendar before the images</h2>
+<p>PASTIS pairs satellite image sequences from France with agricultural parcel labels <span class="citation" data-cites="garnot2021">(<a href="#ref-garnot2021" role="doc-biblioref">Sainte Fare Garnot and Landrieu 2021</a>)</span>. Its extension PASTIS-R adds Sentinel-1 radar <span class="citation" data-cites="garnot2022">(<a href="#ref-garnot2022" role="doc-biblioref">Sainte Fare Garnot et al. 2022</a>)</span>. The lab uses the optical Sentinel-2 observations from <a href="https://huggingface.co/datasets/torchgeo/PASTIS-R-100">TorchGeo’s 100-patch subset</a>. The archive includes radar data, which you can leave aside.</p>
+<p>In section 1, TorchGeo returns an image tensor of shape <code>[43, 10, 128, 128]</code> and a label grid of shape <code>[128, 128]</code>. The 43 observations run from 24 September 2018 to 19 October 2019. Ten bands, including red edge, near-infrared and shortwave infrared, share a 10 m grid.</p>
+<p><strong>A step is not a fixed amount of time.</strong> The first two observations are five days apart. The gap between 23 November and 17 January is 55 days. We look up acquisition dates by patch ID and check that all 100 calendars agree. That convenient property holds for this subset from one Sentinel-2 tile. For mixed calendars you could pad the sequences, mask the padded dates and pass each patch’s dates separately.</p>
+<p>The authors’ first split configuration assigns whole patches to folds. Within this subset the split looks like this.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split</th>
+<th style="text-align: left;">Folds</th>
+<th style="text-align: right;">Patches</th>
+<th style="text-align: right;">Crop classes present</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Training</td>
+<td style="text-align: left;">1, 2, 3</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Validation</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Test</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">13</td>
+</tr>
+</tbody>
+</table>
+<p>Class 0 is background. Classes 1–18 describe agricultural cover, including meadow. Class 19 marks void pixels, which we exclude from losses and metrics. A random pixel split could place adjacent pixels from one field in training and testing. Holding out patches reduces this problem, but one tile and one season cannot establish performance in another region or year.</p>
+</section>
+<section id="what-changes-through-the-season" class="level2">
+<h2 class="anchored" data-anchor-id="what-changes-through-the-season">What changes through the season?</h2>
+<p>The timing of growth, flowering and senescence is called <strong>phenology</strong>. To explore it, section 3 calculates the normalised difference vegetation index (NDVI) from the original near-infrared and red values.</p>
+<p><span class="math display">\[
+\mathrm{NDVI} = \frac{B08 - B04}{B08 + B04}
+\]</span></p>
+<p>For example, near-infrared of 4,500 and red of 500 give 4,000 / 5,000 = 0.8. We skip negative reflectances and zero denominators in this plot. Calculating the ratio after subtracting a separate mean from each band would change its meaning.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/time-series/phenology.png" class="img-fluid figure-img" alt="The winter wheat line rises above 0.8 in spring when corn is below 0.3. In late summer corn reaches about 0.9 while wheat falls near 0.2. Meadow remains comparatively green."></p>
+<figcaption>Seasonal NDVI on sampled training pixels. Lines connect medians. Shading shows the middle half of values at each date.</figcaption>
+</figure>
+</div>
+<p>In early June, the median winter wheat pixel has much higher NDVI than the median maize pixel, labelled <em>corn</em> here. By late August the order reverses. Follow the lines back to the previous autumn with care. The label describes the target season. Earlier vegetation at that location could be a previous crop.</p>
+<section id="choose-a-fair-snapshot" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-fair-snapshot">Choose a fair snapshot</h3>
+<p>A cloudy snapshot would give the single-date model a poor start. Section 2 samples the blue band on a grid in the <strong>training</strong> patches. About 55% of sampled values exceed 1,800 on 1 July, compared with 5% on 16 July and 82% on 15 August. Bright surfaces can also exceed this threshold. Use it to flag dates for inspection, not to identify clouds pixel by pixel.</p>
+<p>We choose 16 July as the snapshot and include it in a set of 16 relatively clear observations spanning the season. Both time-series models receive the same dates. All three learn from the ten bands. NDVI is just for exploring the data.</p>
+</section>
+</section>
+<section id="three-routes-to-a-crop-map" class="level2">
+<h2 class="anchored" data-anchor-id="three-routes-to-a-crop-map">Three routes to a crop map</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/time-series/models.svg" class="img-fluid figure-img" alt="The MLP mixes ten values from one date. The LSTM reads sixteen dates for one pixel. U-TAE uses sixteen dates across a whole patch to predict a grid of labels."></p>
+<figcaption>The two pixel models repeat the same operation at every location. U-TAE makes a whole map in one pass.</figcaption>
+</figure>
+</div>
+<section id="one-date-with-an-mlp" class="level3">
+<h3 class="anchored" data-anchor-id="one-date-with-an-mlp">One date with an MLP</h3>
+<p>A multilayer perceptron (MLP) maps ten band values to 64 hidden units and then to 19 class scores. It can use the spectral differences between green vegetation and exposed soil. It has no way to tell whether a field was greener last month.</p>
+</section>
+<section id="one-pixel-through-time-with-an-lstm" class="level3">
+<h3 class="anchored" data-anchor-id="one-pixel-through-time-with-an-lstm">One pixel through time with an LSTM</h3>
+<p>A long short-term memory network (LSTM) updates a memory as it reads a sequence <span class="citation" data-cites="hochreiter1997">(<a href="#ref-hochreiter1997" role="doc-biblioref">Hochreiter and Schmidhuber 1997</a>)</span>. At each step, gates control how much information to keep, how much to write and what to expose as the hidden state.</p>
+<p>Section 5 appends elapsed days since 1 September 2018 divided by 365 to each ten-band observation. One pixel becomes a sequence of shape <code>[16, 11]</code>. In the following lines, the LSTM returns 64 features per date. We average those states over time and classify the resulting vector.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sequence, _ <span class="op">=</span> <span class="va">self</span>.lstm(x)          <span class="co"># [pixels, 16, 64]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="va">self</span>.head(sequence.mean(<span class="dv">1</span>))  <span class="co"># [pixels, 19]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Averaging the hidden states still preserves information about the order. Each state has already processed the observations that precede it. The network never sees the pixels next door.</p>
+</section>
+<section id="neighbouring-pixels-through-time-with-u-tae" class="level3">
+<h3 class="anchored" data-anchor-id="neighbouring-pixels-through-time-with-u-tae">Neighbouring pixels through time with U-TAE</h3>
+<p>The <a href="https://github.com/VSainteuf/utae-paps/tree/987874e27a98bb399277f2d55eb010744d26f881">authors’ U-Net with Temporal Attention Encoder</a> combines a spatial encoder with temporal attention <span class="citation" data-cites="garnot2021">(<a href="#ref-garnot2021" role="doc-biblioref">Sainte Fare Garnot and Landrieu 2021</a>)</span>.</p>
+<ol type="1">
+<li>A shared convolutional encoder extracts features from each date at four spatial scales.</li>
+<li>At the coarsest scale, eight attention heads combine observations using their features and acquisition dates. Each location gets its own weights over time.</li>
+<li>The decoder upsamples the features. At each resolution, it combines groups of skip-connection channels over time using the attention weights, then merges the result with the decoder features.</li>
+</ol>
+<p>A full patch goes in as <code>[1, 16, 10, 128, 128]</code>. Three downsampling steps give a 16 × 16 attention grid. The output is <code>[1, 19, 128, 128]</code>, one score per class at each original pixel.</p>
+</section>
+</section>
+<section id="train-and-compare" class="level2">
+<h2 class="anchored" data-anchor-id="train-and-compare">Train and compare</h2>
+<p>Sections 6–8 standardise inputs using training statistics, give extra weight to rare classes and save each model at its lowest validation loss. Lightning runs the training loops. The notebook reloads the weights in regular PyTorch for prediction.</p>
+<p>The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Crops are 64 × 64 on GPU and 48 × 48 on CPU. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.</p>
+</section>
+<section id="how-much-did-the-extra-dates-help" class="level2">
+<h2 class="anchored" data-anchor-id="how-much-did-the-extra-dates-help">How much did the extra dates help?</h2>
+<p>The local CPU run produced these scores on the 25 test patches. Fit time includes validation during training. It excludes data preparation and final prediction.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Parameters</th>
+<th style="text-align: right;">Fit time</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Mean IoU</th>
+<th style="text-align: right;">Crop mean IoU</th>
+<th style="text-align: right;">Crop macro F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">July MLP</td>
+<td style="text-align: right;">1,939</td>
+<td style="text-align: right;">5 s</td>
+<td style="text-align: right;">0.644</td>
+<td style="text-align: right;">0.357</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.463</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pixel LSTM</td>
+<td style="text-align: right;">20,947</td>
+<td style="text-align: right;">32 s</td>
+<td style="text-align: right;">0.748</td>
+<td style="text-align: right;">0.494</td>
+<td style="text-align: right;">0.490</td>
+<td style="text-align: right;">0.602</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">U-TAE</td>
+<td style="text-align: right;">813,817</td>
+<td style="text-align: right;">167 s</td>
+<td style="text-align: right;">0.752</td>
+<td style="text-align: right;">0.510</td>
+<td style="text-align: right;">0.511</td>
+<td style="text-align: right;">0.622</td>
+</tr>
+</tbody>
+</table>
+<p>Section 8 pools pixel counts across all test patches, excluding void. <strong>Accuracy</strong> divides correct predictions by all scored pixels. For each class, <strong>intersection over union</strong> (IoU) divides correct pixels by the number labelled or predicted as that class. <strong>F1</strong> divides twice the correct count by the sum of the labelled and predicted counts.</p>
+<p>Mean IoU gives equal weight to the 14 classes present in the reference, including background. The two crop averages give equal weight to the 13 observed crops. Background pixels incorrectly called maize still count as false positives for maize.</p>
+<p>The LSTM gained 0.136 in crop mean IoU over the snapshot. U-TAE gained a further 0.021 over the LSTM and took about five times as long to fit. If the goal is a first map on a tight training budget, the LSTM is a good starting point here. For a survey of a particular crop, check the corresponding row of the notebook’s class table.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Class IoU</th>
+<th style="text-align: right;">July MLP</th>
+<th style="text-align: right;">Pixel LSTM</th>
+<th style="text-align: right;">U-TAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Soft winter wheat</td>
+<td style="text-align: right;">0.694</td>
+<td style="text-align: right;">0.821</td>
+<td style="text-align: right;">0.854</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Maize</td>
+<td style="text-align: right;">0.634</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.822</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Winter rapeseed</td>
+<td style="text-align: right;">0.313</td>
+<td style="text-align: right;">0.843</td>
+<td style="text-align: right;">0.730</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Orchard</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.052</td>
+</tr>
+</tbody>
+</table>
+<p>U-TAE did best on maize. The LSTM did best on winter rapeseed. All three struggled with orchard. Only 2,148 test pixels are labelled orchard, so a good overall accuracy can hide that failure.</p>
+<section id="look-for-errors-inside-fields" class="level3">
+<h3 class="anchored" data-anchor-id="look-for-errors-inside-fields">Look for errors inside fields</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/time-series/maps.png" class="img-fluid figure-img" alt="A July photograph, reference map and three predictions. The MLP leaves darker pink streaks inside a pale pink field in the upper right. The sequence models produce more uniform predictions there. Some thin black gaps disappear."></p>
+<figcaption>The first test patch. Orange is soft winter wheat, pale pink is potatoes, black is background and white is void. Predictions are hidden wherever the reference is void.</figcaption>
+</figure>
+</div>
+<p>Look at the large pale pink field in the upper right. The snapshot prediction contains streaks of another class. On this patch U-TAE correctly identifies 1,421 of the 1,558 potato pixels. The LSTM finds 1,262 and the MLP finds 1,223. These fractions measure potato recall. To measure IoU, we also need to count how many pixels outside the potato label each model calls potatoes.</p>
+<p>Smoother predictions can hide mistakes too. Compare the thin black strip below the pale pink field with the U-TAE map. Predicted crop pixels fill much of that gap.</p>
+</section>
+</section>
+<section id="which-dates-receive-attention" class="level2">
+<h2 class="anchored" data-anchor-id="which-dates-receive-attention">Which dates receive attention?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/time-series/attention.png" class="img-fluid figure-img" alt="A strip of observations above a bar chart. The highest mean weights occur on 1 June, 19 September and 16 July. Most autumn 2018 observations receive little weight."></p>
+<figcaption>U-TAE attention for the same patch, averaged over heads and coarse grid locations. The dashed line marks equal weight for all 16 dates.</figcaption>
+</figure>
+</div>
+<p>Section 10 requests attention alongside the prediction. On this patch, 1 June has mean weight 0.158, compared with 1 / 16 = 0.0625 for uniform weighting. Some parts of the patch may use that date much more than others. The average hides those differences.</p>
+<p>A high attention weight does not establish how much accuracy depends on a date. To investigate that question, remove the observation, retrain with the same split and compare validation scores over several seeds.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Could we issue this map on 1 June?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The model uses observations through September. Hiding the late images in the figure would still leave future information in the predictions.</p>
+<p>For an early-season experiment, keep only dates available by 1 June, choose an available snapshot and recompute band statistics on those training observations. Retrain all three models and select checkpoints on validation patches. Compare winter wheat and maize separately. Which crop suffers more when the model can no longer observe the late rise in maize greenness?</p>
+</div>
+</div>
+</div>
+</section>
+<section id="further-experiments" class="level2">
+<h2 class="anchored" data-anchor-id="further-experiments">Further experiments</h2>
+<ul>
+<li><a href="https://github.com/nasaharvest/togo-crop-mask">NASA Harvest’s Togo crop mask</a> uses a pixel-level time series for a different decision, whether a location is cropland.</li>
+<li><a href="https://arxiv.org/abs/2112.07558">PASTIS-R</a> adds radar observations. Could radar help when clouds obscure the optical sequence? Start by comparing the acquisition calendars.</li>
+<li><a href="https://zenodo.org/records/5172293">Published U-TAE weights</a> accompany the <a href="https://github.com/VSainteuf/utae-paps#inference-with-pre-trained-models">authors’ evaluation code</a>. The full model has a different training set, architecture and output head. Our PyTorch version rejected the legacy checkpoint in weights-only mode. The lab uses the authors’ architecture code and trains its own weights.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The notebook took 3 minutes 54 seconds on an Apple silicon CPU with data and source code already downloaded. This is one run on a small teaching subset. Independent Colab review and GPU timing are pending. The <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#time-series-evidence">run record</a> includes versions and split details. Drafting and implementation used AI assistance.</p>
+<p>Contains modified Copernicus Sentinel data (2018–2019). <a href="https://doi.org/10.5281/zenodo.5735646">PASTIS-R</a> by Vivien Sainte Fare Garnot and Loic Landrieu, via TorchGeo’s PASTIS-R-100 subset, is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. See <a href="https://github.com/satellite-image-deep-learning/course/blob/main/images/time-series/ATTRIBUTION.md">figure credits</a> for transformations and code attribution.</p>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-hochreiter1997" class="csl-entry" role="listitem">
+Hochreiter, Sepp, and Jürgen Schmidhuber. 1997. <span>“Long Short-Term Memory.”</span> <em>Neural Computation</em>, ahead of print. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">https://doi.org/10.1162/neco.1997.9.8.1735</a>.
+</div>
+<div id="ref-garnot2021" class="csl-entry" role="listitem">
+Sainte Fare Garnot, Vivien, and Loic Landrieu. 2021. <span>“Panoptic Segmentation of Satellite Image Time Series with Convolutional Temporal Attention Networks.”</span> <em>IEEE/CVF International Conference on Computer Vision</em>. <a href="https://doi.org/10.1109/ICCV48922.2021.00483">https://doi.org/10.1109/ICCV48922.2021.00483</a>.
+</div>
+<div id="ref-garnot2022" class="csl-entry" role="listitem">
+Sainte Fare Garnot, Vivien, Loic Landrieu, and Nesrine Chehata. 2022. <span>“Multi-Modal Temporal Attention Models for Crop Mapping from Satellite Time Series.”</span> <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, ahead of print. <a href="https://doi.org/10.1016/j.isprsjprs.2022.03.012">https://doi.org/10.1016/j.isprsjprs.2022.03.012</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

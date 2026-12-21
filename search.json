@@ -192,7 +192,7 @@
     "href": "index.html#start-here",
     "title": "Welcome",
     "section": "Start here",
-    "text": "Start here\nClassify a satellite image with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.\nMap buildings pixel by pixel with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.\nFind buildings that changed between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.\nCount aircraft with bounding boxes using Faster R-CNN. See why one aircraft can attract several boxes and when suppressing duplicates can hide a neighbour.\nSeparate neighbouring fields using two seasons of Sentinel-2 imagery. Train a U-Net, grow individual regions with watershed and open the resulting polygons in a GIS.\nKeep the glossary handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.",
+    "text": "Start here\nClassify a satellite image with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.\nMap buildings pixel by pixel with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.\nFind buildings that changed between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.\nCount aircraft with bounding boxes using Faster R-CNN. See why one aircraft can attract several boxes and when suppressing duplicates can hide a neighbour.\nSeparate neighbouring fields using two seasons of Sentinel-2 imagery. Train a U-Net, grow individual regions with watershed and open the resulting polygons in a GIS.\nMap crops through the seasons with PASTIS100. Compare a July snapshot, a pixel’s seasonal history and a model that also sees neighbouring pixels.\nKeep the glossary handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.",
     "crumbs": [
       "Welcome"
     ]
@@ -202,7 +202,7 @@
     "href": "index.html#contribute",
     "title": "Welcome",
     "section": "Contribute",
-    "text": "Contribute\nRobin Cole started this open course. Visit the course repository to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection and instance segmentation lessons used AI assistance for drafting and code. See each chapter for its testing status.",
+    "text": "Contribute\nRobin Cole started this open course. Visit the course repository to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation and time series lessons used AI assistance for drafting and code. See each chapter for its testing status.",
     "crumbs": [
       "Welcome"
     ]
@@ -223,7 +223,7 @@
     "href": "glossary.html",
     "title": "Glossary",
     "section": "",
-    "text": "Glossary\nBand\nMeasurements from one range of wavelengths. An RGB image uses three colour channels.\nGround sampling distance\nThe ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.\nScene and tile\nA scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.\nLabel\nThe target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.\nSplit\nTraining data update model weights. Validation data guide design choices. A held-out test set measures the final choice.\nSpatial leakage\nNearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.\nAccuracy\nCorrect predictions divided by all predictions. Overall accuracy gives frequent classes more influence.\nConfusion matrix\nCounts of true versus predicted classes. In this course rows are true labels and columns are predictions.\nMask\nA grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).\nIntersection over union (IoU)\nFor a target class, divide the number of pixels shared by the prediction and reference by the number in either one. For boxes, divide the area of overlap by the area of the union. Also called the Jaccard index.\nDice score\nTwice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.\nCo-registration\nAligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.\nSiamese network\nA model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.\nBounding box\nA rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.\nNon-maximum suppression (NMS)\nA rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.\nInstance segmentation\nGiving each individual object its own mask. Two neighbouring fields can share the same class while having different IDs.\nConnected component\nA group of pixels reachable from one another within a mask. The field lab connects pixels through shared edges, excluding diagonal contact.\nMarker-controlled watershed\nA way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.",
+    "text": "Glossary\nBand\nMeasurements from one range of wavelengths. An RGB image uses three colour channels.\nGround sampling distance\nThe ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.\nScene and tile\nA scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.\nLabel\nThe target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.\nSplit\nTraining data update model weights. Validation data guide design choices. A held-out test set measures the final choice.\nSpatial leakage\nNearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.\nAccuracy\nCorrect predictions divided by all predictions. Overall accuracy gives frequent classes more influence.\nConfusion matrix\nCounts of true versus predicted classes. In this course rows are true labels and columns are predictions.\nMask\nA grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).\nIntersection over union (IoU)\nFor a target class, divide the number of pixels shared by the prediction and reference by the number in either one. For boxes, divide the area of overlap by the area of the union. Also called the Jaccard index.\nDice score\nTwice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.\nCo-registration\nAligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.\nSiamese network\nA model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.\nBounding box\nA rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.\nNon-maximum suppression (NMS)\nA rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.\nInstance segmentation\nGiving each individual object its own mask. Two neighbouring fields can share the same class while having different IDs.\nConnected component\nA group of pixels reachable from one another within a mask. The field lab connects pixels through shared edges, excluding diagonal contact.\nMarker-controlled watershed\nA way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.\nPhenology\nThe timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.\nNormalised difference vegetation index (NDVI)\nNear-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation.\nTemporal attention\nLearned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.",
     "crumbs": [
       "Glossary"
     ]
@@ -638,12 +638,91 @@
   {
     "objectID": "time-series.html",
     "href": "time-series.html",
-    "title": "Time-series",
+    "title": "Which crop is growing here?",
     "section": "",
-    "text": "Time-series",
+    "text": "A crop survey team wants to map wheat and maize. Follow the fields near the centre of this patch from February to July. Some green up while others turn brown. If two fields look alike in July, could their earlier growth tell them apart?\nThe field delineation lesson asks where one field ends. Here we predict one crop or background class per pixel for the season. You will plot seasonal vegetation patterns, compare three ways of making a crop map and examine which dates a temporal attention model emphasises.\nOpen the time-series lab in Colab\nStart with basic PyTorch and semantic segmentation. Choose a fresh GPU runtime if available. The notebook also runs on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.",
     "crumbs": [
-      "Planned advanced techniques",
-      "Time-series"
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#read-the-calendar-before-the-images",
+    "href": "time-series.html#read-the-calendar-before-the-images",
+    "title": "Which crop is growing here?",
+    "section": "Read the calendar before the images",
+    "text": "Read the calendar before the images\nPASTIS pairs satellite image sequences from France with agricultural parcel labels (Sainte Fare Garnot and Landrieu 2021). Its extension PASTIS-R adds Sentinel-1 radar (Sainte Fare Garnot et al. 2022). The lab uses the optical Sentinel-2 observations from TorchGeo’s 100-patch subset. The archive includes radar data, which you can leave aside.\nIn section 1, TorchGeo returns an image tensor of shape [43, 10, 128, 128] and a label grid of shape [128, 128]. The 43 observations run from 24 September 2018 to 19 October 2019. Ten bands, including red edge, near-infrared and shortwave infrared, share a 10 m grid.\nA step is not a fixed amount of time. The first two observations are five days apart. The gap between 23 November and 17 January is 55 days. We look up acquisition dates by patch ID and check that all 100 calendars agree. That convenient property holds for this subset from one Sentinel-2 tile. For mixed calendars you could pad the sequences, mask the padded dates and pass each patch’s dates separately.\nThe authors’ first split configuration assigns whole patches to folds. Within this subset the split looks like this.\n\n\n\nSplit\nFolds\nPatches\nCrop classes present\n\n\n\n\nTraining\n1, 2, 3\n48\n15\n\n\nValidation\n4\n27\n15\n\n\nTest\n5\n25\n13\n\n\n\nClass 0 is background. Classes 1–18 describe agricultural cover, including meadow. Class 19 marks void pixels, which we exclude from losses and metrics. A random pixel split could place adjacent pixels from one field in training and testing. Holding out patches reduces this problem, but one tile and one season cannot establish performance in another region or year.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#what-changes-through-the-season",
+    "href": "time-series.html#what-changes-through-the-season",
+    "title": "Which crop is growing here?",
+    "section": "What changes through the season?",
+    "text": "What changes through the season?\nThe timing of growth, flowering and senescence is called phenology. To explore it, section 3 calculates the normalised difference vegetation index (NDVI) from the original near-infrared and red values.\n\\[\n\\mathrm{NDVI} = \\frac{B08 - B04}{B08 + B04}\n\\]\nFor example, near-infrared of 4,500 and red of 500 give 4,000 / 5,000 = 0.8. We skip negative reflectances and zero denominators in this plot. Calculating the ratio after subtracting a separate mean from each band would change its meaning.\n\n\n\nSeasonal NDVI on sampled training pixels. Lines connect medians. Shading shows the middle half of values at each date.\n\n\nIn early June, the median winter wheat pixel has much higher NDVI than the median maize pixel, labelled corn here. By late August the order reverses. Follow the lines back to the previous autumn with care. The label describes the target season. Earlier vegetation at that location could be a previous crop.\n\nChoose a fair snapshot\nA cloudy snapshot would give the single-date model a poor start. Section 2 samples the blue band on a grid in the training patches. About 55% of sampled values exceed 1,800 on 1 July, compared with 5% on 16 July and 82% on 15 August. Bright surfaces can also exceed this threshold. Use it to flag dates for inspection, not to identify clouds pixel by pixel.\nWe choose 16 July as the snapshot and include it in a set of 16 relatively clear observations spanning the season. Both time-series models receive the same dates. All three learn from the ten bands. NDVI is just for exploring the data.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#three-routes-to-a-crop-map",
+    "href": "time-series.html#three-routes-to-a-crop-map",
+    "title": "Which crop is growing here?",
+    "section": "Three routes to a crop map",
+    "text": "Three routes to a crop map\n\n\n\nThe two pixel models repeat the same operation at every location. U-TAE makes a whole map in one pass.\n\n\n\nOne date with an MLP\nA multilayer perceptron (MLP) maps ten band values to 64 hidden units and then to 19 class scores. It can use the spectral differences between green vegetation and exposed soil. It has no way to tell whether a field was greener last month.\n\n\nOne pixel through time with an LSTM\nA long short-term memory network (LSTM) updates a memory as it reads a sequence (Hochreiter and Schmidhuber 1997). At each step, gates control how much information to keep, how much to write and what to expose as the hidden state.\nSection 5 appends elapsed days since 1 September 2018 divided by 365 to each ten-band observation. One pixel becomes a sequence of shape [16, 11]. In the following lines, the LSTM returns 64 features per date. We average those states over time and classify the resulting vector.\nsequence, _ = self.lstm(x)          # [pixels, 16, 64]\nreturn self.head(sequence.mean(1))  # [pixels, 19]\nAveraging the hidden states still preserves information about the order. Each state has already processed the observations that precede it. The network never sees the pixels next door.\n\n\nNeighbouring pixels through time with U-TAE\nThe authors’ U-Net with Temporal Attention Encoder combines a spatial encoder with temporal attention (Sainte Fare Garnot and Landrieu 2021).\n\nA shared convolutional encoder extracts features from each date at four spatial scales.\nAt the coarsest scale, eight attention heads combine observations using their features and acquisition dates. Each location gets its own weights over time.\nThe decoder upsamples the features. At each resolution, it combines groups of skip-connection channels over time using the attention weights, then merges the result with the decoder features.\n\nA full patch goes in as [1, 16, 10, 128, 128]. Three downsampling steps give a 16 × 16 attention grid. The output is [1, 19, 128, 128], one score per class at each original pixel.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#train-and-compare",
+    "href": "time-series.html#train-and-compare",
+    "title": "Which crop is growing here?",
+    "section": "Train and compare",
+    "text": "Train and compare\nSections 6–8 standardise inputs using training statistics, give extra weight to rare classes and save each model at its lowest validation loss. Lightning runs the training loops. The notebook reloads the weights in regular PyTorch for prediction.\nThe MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Crops are 64 × 64 on GPU and 48 × 48 on CPU. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#how-much-did-the-extra-dates-help",
+    "href": "time-series.html#how-much-did-the-extra-dates-help",
+    "title": "Which crop is growing here?",
+    "section": "How much did the extra dates help?",
+    "text": "How much did the extra dates help?\nThe local CPU run produced these scores on the 25 test patches. Fit time includes validation during training. It excludes data preparation and final prediction.\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nParameters\nFit time\nAccuracy\nMean IoU\nCrop mean IoU\nCrop macro F1\n\n\n\n\nJuly MLP\n1,939\n5 s\n0.644\n0.357\n0.354\n0.463\n\n\nPixel LSTM\n20,947\n32 s\n0.748\n0.494\n0.490\n0.602\n\n\nU-TAE\n813,817\n167 s\n0.752\n0.510\n0.511\n0.622\n\n\n\nSection 8 pools pixel counts across all test patches, excluding void. Accuracy divides correct predictions by all scored pixels. For each class, intersection over union (IoU) divides correct pixels by the number labelled or predicted as that class. F1 divides twice the correct count by the sum of the labelled and predicted counts.\nMean IoU gives equal weight to the 14 classes present in the reference, including background. The two crop averages give equal weight to the 13 observed crops. Background pixels incorrectly called maize still count as false positives for maize.\nThe LSTM gained 0.136 in crop mean IoU over the snapshot. U-TAE gained a further 0.021 over the LSTM and took about five times as long to fit. If the goal is a first map on a tight training budget, the LSTM is a good starting point here. For a survey of a particular crop, check the corresponding row of the notebook’s class table.\n\n\n\nClass IoU\nJuly MLP\nPixel LSTM\nU-TAE\n\n\n\n\nSoft winter wheat\n0.694\n0.821\n0.854\n\n\nMaize\n0.634\n0.731\n0.822\n\n\nWinter rapeseed\n0.313\n0.843\n0.730\n\n\nOrchard\n0.051\n0.002\n0.052\n\n\n\nU-TAE did best on maize. The LSTM did best on winter rapeseed. All three struggled with orchard. Only 2,148 test pixels are labelled orchard, so a good overall accuracy can hide that failure.\n\nLook for errors inside fields\n\n\n\nThe first test patch. Orange is soft winter wheat, pale pink is potatoes, black is background and white is void. Predictions are hidden wherever the reference is void.\n\n\nLook at the large pale pink field in the upper right. The snapshot prediction contains streaks of another class. On this patch U-TAE correctly identifies 1,421 of the 1,558 potato pixels. The LSTM finds 1,262 and the MLP finds 1,223. These fractions measure potato recall. To measure IoU, we also need to count how many pixels outside the potato label each model calls potatoes.\nSmoother predictions can hide mistakes too. Compare the thin black strip below the pale pink field with the U-TAE map. Predicted crop pixels fill much of that gap.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#which-dates-receive-attention",
+    "href": "time-series.html#which-dates-receive-attention",
+    "title": "Which crop is growing here?",
+    "section": "Which dates receive attention?",
+    "text": "Which dates receive attention?\n\n\n\nU-TAE attention for the same patch, averaged over heads and coarse grid locations. The dashed line marks equal weight for all 16 dates.\n\n\nSection 10 requests attention alongside the prediction. On this patch, 1 June has mean weight 0.158, compared with 1 / 16 = 0.0625 for uniform weighting. Some parts of the patch may use that date much more than others. The average hides those differences.\nA high attention weight does not establish how much accuracy depends on a date. To investigate that question, remove the observation, retrain with the same split and compare validation scores over several seeds.\n\n\n\n\n\n\nTipCould we issue this map on 1 June?\n\n\n\n\n\nThe model uses observations through September. Hiding the late images in the figure would still leave future information in the predictions.\nFor an early-season experiment, keep only dates available by 1 June, choose an available snapshot and recompute band statistics on those training observations. Retrain all three models and select checkpoints on validation patches. Compare winter wheat and maize separately. Which crop suffers more when the model can no longer observe the late rise in maize greenness?",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#further-experiments",
+    "href": "time-series.html#further-experiments",
+    "title": "Which crop is growing here?",
+    "section": "Further experiments",
+    "text": "Further experiments\n\nNASA Harvest’s Togo crop mask uses a pixel-level time series for a different decision, whether a location is cropland.\nPASTIS-R adds radar observations. Could radar help when clouds obscure the optical sequence? Start by comparing the acquisition calendars.\nPublished U-TAE weights accompany the authors’ evaluation code. The full model has a different training set, architecture and output head. Our PyTorch version rejected the legacy checkpoint in weights-only mode. The lab uses the authors’ architecture code and trains its own weights.",
+    "crumbs": [
+      "Which crop is growing here?"
+    ]
+  },
+  {
+    "objectID": "time-series.html#run-notes-and-credits",
+    "href": "time-series.html#run-notes-and-credits",
+    "title": "Which crop is growing here?",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nThe notebook took 3 minutes 54 seconds on an Apple silicon CPU with data and source code already downloaded. This is one run on a small teaching subset. Independent Colab review and GPU timing are pending. The run record includes versions and split details. Drafting and implementation used AI assistance.\nContains modified Copernicus Sentinel data (2018–2019). PASTIS-R by Vivien Sainte Fare Garnot and Loic Landrieu, via TorchGeo’s PASTIS-R-100 subset, is licensed under CC BY 4.0. See figure credits for transformations and code attribution.",
+    "crumbs": [
+      "Which crop is growing here?"
     ]
   }
 ]
