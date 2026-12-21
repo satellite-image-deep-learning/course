@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>super-resolution – Deep learning with satellite &amp; aerial imagery</title>
+<title>Can we trust the extra detail? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -48,9 +67,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-89e0f715be9a5e9779847328c149e9b7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8008bdd17be4273e3894980ae290712a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -79,10 +98,39 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -261,7 +309,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./hyperspectral.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./super-resolution.html">Super-resolution</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./super-resolution.html">Can we trust the extra detail?</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -381,6 +429,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Can we trust the extra detail?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -409,12 +463,6 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./hyperspectral.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hyperspectral</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -482,21 +530,558 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#how-much-does-one-pixel-tell-us" id="toc-how-much-does-one-pixel-tell-us" class="nav-link active" data-scroll-target="#how-much-does-one-pixel-tell-us">How much does one pixel tell us?</a></li>
+  <li><a href="#what-counts-as-a-reference" id="toc-what-counts-as-a-reference" class="nav-link" data-scroll-target="#what-counts-as-a-reference">What counts as a reference?</a></li>
+  <li><a href="#which-image-looks-best" id="toc-which-image-looks-best" class="nav-link" data-scroll-target="#which-image-looks-best">1. Which image looks best?</a></li>
+  <li><a href="#which-image-matches-the-reference" id="toc-which-image-matches-the-reference" class="nav-link" data-scroll-target="#which-image-matches-the-reference">2. Which image matches the reference?</a>
+  <ul class="collapse">
+  <li><a href="#eight-scene-results" id="toc-eight-scene-results" class="nav-link" data-scroll-target="#eight-scene-results">Eight-scene results</a></li>
+  <li><a href="#did-the-model-add-the-right-detail" id="toc-did-the-model-add-the-right-detail" class="nav-link" data-scroll-target="#did-the-model-add-the-right-detail">Did the model add the right detail?</a></li>
+  <li><a href="#what-if-the-images-are-slightly-misaligned" id="toc-what-if-the-images-are-slightly-misaligned" class="nav-link" data-scroll-target="#what-if-the-images-are-slightly-misaligned">What if the images are slightly misaligned?</a></li>
+  </ul></li>
+  <li><a href="#can-we-recover-the-original-observation" id="toc-can-we-recover-the-original-observation" class="nav-link" data-scroll-target="#can-we-recover-the-original-observation">3. Can we recover the original observation?</a></li>
+  <li><a href="#which-details-change-between-runs" id="toc-which-details-change-between-runs" class="nav-link" data-scroll-target="#which-details-change-between-runs">4. Which details change between runs?</a></li>
+  <li><a href="#would-the-vegetation-decision-change" id="toc-would-the-vegetation-decision-change" class="nav-link" data-scroll-target="#would-the-vegetation-decision-change">5. Would the vegetation decision change?</a>
+  <ul class="collapse">
+  <li><a href="#why-does-back-projection-leave-an-ndvi-error" id="toc-why-does-back-projection-leave-an-ndvi-error" class="nav-link" data-scroll-target="#why-does-back-projection-leave-an-ndvi-error">Why does back-projection leave an NDVI error?</a></li>
+  </ul></li>
+  <li><a href="#what-would-you-put-on-a-map" id="toc-what-would-you-put-on-a-map" class="nav-link" data-scroll-target="#what-would-you-put-on-a-map">What would you put on a map?</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./hyperspectral.html">Planned advanced techniques</a></li><li class="breadcrumb-item"><a href="./super-resolution.html">Super-resolution</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Can we trust the extra detail?</h1>
+<p class="subtitle lead">Evaluating Sentinel-2 super-resolution with ESA OpenSR</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="super-resolution" class="level1">
-<h1>Super-resolution</h1>
+</header>
+
+
+<p>A farm manager wants to trace the narrow track that joins the road at the bottom of this image. You have one Sentinel-2 observation and a model that promises four times finer sampling. Would you use the result to draw the track? Would you use it to count the trees beside it?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-comparison.png" class="img-fluid figure-img" alt="Nearest neighbour shows a blocky track between fields. OpenSR traces the bend sharply, but the clumps of trees look different in the NAIP aerial photograph."></p>
+<figcaption>The same 480 m square in five reconstructions and an aerial reference. Cover the bottom right panel and pick the image you would use for mapping. Then check the trees in the upper right.</figcaption>
+</figure>
+</div>
+<p>You’ll run two pretrained networks and three interpolation methods, test the extra detail against aerial imagery and decide whether it changes a vegetation estimate. Start with basic PyTorch tensors and the <a href="./clouds.html">clouds lesson</a> for reflectance and vegetation indices.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/super-resolution.ipynb" class="btn btn-primary">Open the super-resolution lab in Colab</a></p>
+<p>Choose a fresh GPU runtime. Allow 2 GB on disk plus packages. CUDA uses all 62 pairs (1.27 GB). The CPU run uses eight (1.15 GB). Most of the download is a single diffusion checkpoint. To reproduce the chapter’s scene selection on GPU, set <code>full = False</code> in <strong>Fetch matching footprints</strong>.</p>
+<section id="how-much-does-one-pixel-tell-us" class="level2">
+<h2 class="anchored" data-anchor-id="how-much-does-one-pixel-tell-us">How much does one pixel tell us?</h2>
+<p><strong>Ground sampling distance</strong> is the distance on the ground between the centres of adjacent pixels. Sentinel-2 samples red, green, blue and near infrared (NIR) every 10 m. On a 2.5 m grid the same area contains four times as many rows and columns. That gives <strong>16 estimates for every original pixel</strong>.</p>
+<p>Consider a simplified sensor that averages each group of 16 values. A uniform patch with reflectance 0.20 gives the same measurement as a patch with eight values of 0.10 and eight of 0.30. Arrange the bright pixels in a stripe, a square or a chequerboard. The measurement is still 0.20.</p>
+<p>Real optics also spread light across neighbouring pixels before sampling. Reversing the process is an <strong>ill-posed inverse problem</strong>. Many scenes can explain one observation. A learned model uses patterns from its training images to choose among them.</p>
+<p>In <strong>single-image super-resolution</strong> we have one acquisition. Multi-image methods can exploit small differences in viewing position between dates if the surface is stable. Pansharpening uses a finer panchromatic observation to guide the colour bands. Neither extra source of information enters this experiment.</p>
+</section>
+<section id="what-counts-as-a-reference" class="level2">
+<h2 class="anchored" data-anchor-id="what-counts-as-a-reference">What counts as a reference?</h2>
+<p><a href="https://huggingface.co/datasets/isp-uv-es/opensr-test">OpenSR-Test</a> pairs satellite and aerial images covering the same ground <span class="citation" data-cites="aybar2024opensr">(<a href="#ref-aybar2024opensr" role="doc-biblioref">Aybar et al. 2024</a>)</span>. Our example, ROI_02524, was captured by Sentinel-2 and the US National Agriculture Imagery Program (NAIP) on 1 May 2020.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Stage</th>
+<th style="text-align: left;">Shape in channels × rows × columns</th>
+<th style="text-align: left;">Grid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sentinel-2 Level-2A surface reflectance</td>
+<td style="text-align: left;">4 × 121 × 121</td>
+<td style="text-align: left;">10 m</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reflected border for the networks</td>
+<td style="text-align: left;">4 × 128 × 128</td>
+<td style="text-align: left;">10 m</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Network prediction</td>
+<td style="text-align: left;">4 × 512 × 512</td>
+<td style="text-align: left;">2.5 m</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prediction after removing padding, and NAIP reference</td>
+<td style="text-align: left;">4 × 484 × 484</td>
+<td style="text-align: left;">2.5 m</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Central region used for scores</td>
+<td style="text-align: left;">4 × 452 × 452</td>
+<td style="text-align: left;">2.5 m</td>
+</tr>
+</tbody>
+</table>
+<p>In <strong>Check the grids</strong>, read B04, B03, B02 and B08 in that order. Both files store values scaled by 10,000. The reference is an aerial image resampled onto the finer grid and adjusted to resemble Sentinel-2 radiometry. This <strong>harmonisation</strong> makes spectral comparisons easier, but it also builds some colour agreement into the reference.</p>
+<p>Check the coordinate reference system, extent, transform and dates before scoring. All 62 footprints match, but 17 pairs carry different dates. Even on the same day, shadows move. A discrepancy could come from the model, a real scene change or residual misalignment.</p>
+<p>An alternative exercise would blur and shrink a Sentinel-2 image, then ask the model to recover the original. That gives us a known target at 10 m. Success on the blur we chose would still leave the question of real 2.5 m detail open.</p>
+</section>
+<section id="which-image-looks-best" class="level2">
+<h2 class="anchored" data-anchor-id="which-image-looks-best">1. Which image looks best?</h2>
+<p>The first three methods have no learned parameters. <strong>Nearest neighbour</strong> copies the nearest sample. <strong>Bilinear</strong> averages four neighbours with weights set by distance. <strong>Bicubic</strong> uses a wider neighbourhood and can overshoot at sharp edges.</p>
+<p><a href="https://github.com/ESAOpenSR/SEN2SR"><strong>SEN2SR Lite</strong></a> uses a convolutional neural network (CNN) to estimate finer patterns. A Fourier constraint brings broad variations in brightness back towards the input. Given the same input, this model gives a single reconstruction.</p>
+<p><a href="https://github.com/ESAOpenSR/opensr-model"><strong>OpenSR LDSR-S2</strong></a> uses latent diffusion <span class="citation" data-cites="donike2025">(<a href="#ref-donike2025" role="doc-biblioref">Donike et al. 2025</a>)</span>. The model encodes the observation, starts from random noise and uses the encoded image to guide denoising in a compressed representation. A decoder turns the result into four reflectance bands. We use the V1 checkpoint with three DPM-Solver++ steps and a final correction called back-projection. We’ll test what this correction achieves in experiment 3.</p>
+<p>In <strong>Which image looks best?</strong>, reflect three input pixels above and to the left and four below and to the right. After prediction, remove <span class="math inline">\(3 \times 4 = 12\)</span> pixels from the first two edges and <span class="math inline">\(4 \times 4 = 16\)</span> from the others. The aerial image stays out of both models.</p>
+<p>Switch methods below. The aerial reference and colour scale stay fixed. The right panel averages absolute differences over the four bands. Bright pixels mark larger errors. Follow the pale track, then the dark strip of trees just west of it.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Nearest</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Bilinear</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Bicubic</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">SEN2SR Lite</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">OpenSR</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<p><img src="images/super-resolution/detail-nearest.png" class="img-fluid" alt="Repeated square samples at the road junction, shown beside the aerial reference and the absolute error map."></p>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<p><img src="images/super-resolution/detail-bilinear.png" class="img-fluid" alt="Blending neighbours softens the track and leaves errors along its edges."></p>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<p><img src="images/super-resolution/detail-bicubic.png" class="img-fluid" alt="The curve is visible but the small trees on the right still form a blur."></p>
+</div>
+<div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
+<p><img src="images/super-resolution/detail-lite.png" class="img-fluid" alt="Lite sharpens the track while retaining smooth field interiors."></p>
+</div>
+<div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
+<p><img src="images/super-resolution/detail-opensr.png" class="img-fluid" alt="The diffusion output adds texture to fields and sharpens the track. The error map still outlines the track and patches of trees."></p>
+</div>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-infrared.png" class="img-fluid figure-img" alt="Three false-colour views show similar broad red patterns but much finer field texture in the aerial reference."></p>
+<figcaption>Zoom out and display NIR as red, red as green and green as blue. Look for the fine lines crossing the lower fields in the aerial image.</figcaption>
+</figure>
+</div>
+</section>
+<section id="which-image-matches-the-reference" class="level2">
+<h2 class="anchored" data-anchor-id="which-image-matches-the-reference">2. Which image matches the reference?</h2>
+<p>The lab scores each scene separately, leaving out a further 16 fine pixels at each edge to reduce boundary effects. It measures the original numerical outputs before the display stretch. Each scene contributes equally to the table.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measure</th>
+<th style="text-align: left;">Calculation</th>
+<th style="text-align: left;">What can it miss?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean absolute error (MAE)</td>
+<td style="text-align: left;">Average the absolute differences over bands and pixels. Lower is better.</td>
+<td style="text-align: left;">The same average can hide a missing road.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peak signal-to-noise ratio (PSNR)</td>
+<td style="text-align: left;">With peak reflectance 1, use <span class="math inline">\(-10\log_{10}(\mathrm{MSE})\)</span> where MSE is mean squared error. Higher is better.</td>
+<td style="text-align: left;">Smoothing can score well when fine details are uncertain.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Structural similarity (SSIM)</td>
+<td style="text-align: left;">Compare local brightness, contrast and structure in each band and average the scores. Higher is better.</td>
+<td style="text-align: left;">A small shift can reduce agreement.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spectral angle (SAM)</td>
+<td style="text-align: left;">Measure the angle in degrees between two four-band vectors at each pixel, then average. Lower is better.</td>
+<td style="text-align: left;">Doubling all four values leaves the angle unchanged.</td>
+</tr>
+</tbody>
+</table>
+<section id="eight-scene-results" class="level3">
+<h3 class="anchored" data-anchor-id="eight-scene-results">Eight-scene results</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">MAE ↓</th>
+<th style="text-align: right;">PSNR (dB) ↑</th>
+<th style="text-align: right;">SSIM ↑</th>
+<th style="text-align: right;">SAM (°) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nearest</td>
+<td style="text-align: right;">0.00810</td>
+<td style="text-align: right;">38.13</td>
+<td style="text-align: right;">0.901</td>
+<td style="text-align: right;">1.80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bilinear</td>
+<td style="text-align: right;">0.00769</td>
+<td style="text-align: right;">38.66</td>
+<td style="text-align: right;">0.909</td>
+<td style="text-align: right;">1.69</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bicubic</td>
+<td style="text-align: right;">0.00740</td>
+<td style="text-align: right;">39.01</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">1.61</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SEN2SR Lite</td>
+<td style="text-align: right;"><strong>0.00714</strong></td>
+<td style="text-align: right;"><strong>39.33</strong></td>
+<td style="text-align: right;"><strong>0.920</strong></td>
+<td style="text-align: right;"><strong>1.56</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OpenSR</td>
+<td style="text-align: right;">0.00778</td>
+<td style="text-align: right;">38.61</td>
+<td style="text-align: right;">0.910</td>
+<td style="text-align: right;">1.83</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lite had the smallest average error.</strong> OpenSR produced a particularly crisp track, yet its whole-scene MAE exceeded bicubic on all eight scenes. This small selection covers several landscapes chosen from reference thumbnails. The ordering could change on other scenes.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-spread.png" class="img-fluid figure-img" alt="The spread of scores across scenes is much larger than the differences between method averages."></p>
+<figcaption>Each dot is a scene and each orange bar is the mean. Read the left chart downwards for lower error and the right chart upwards for higher structural similarity.</figcaption>
+</figure>
+</div>
+<p>Compare methods in pairs. Subtract bicubic MAE from OpenSR MAE <strong>on each scene</strong> before averaging. The difference was +0.00038 reflectance units. Resampling those eight differences 2,000 times gave a central 95% interval of +0.00024 to +0.00051. This illustrates how much the result depends on the selected scenes. Counting millions of neighbouring pixels as independent trials would give a misleading impression of certainty.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-extremes.png" class="img-fluid figure-img" alt="ROI 08872 has a road visible in all panels. In ROI 00006 a long diagonal line is distinct only in the reference."></p>
+<figcaption>The smallest and largest gaps in whole-scene MAE. On the bottom row, follow the faint diagonal line from the top of the aerial image towards the bottom right. Can you trace it confidently in either estimate?</figcaption>
+</figure>
+</div>
+</section>
+<section id="did-the-model-add-the-right-detail" class="level3">
+<h3 class="anchored" data-anchor-id="did-the-model-add-the-right-detail">Did the model add the right detail?</h3>
+<p>OpenSR-Test asks three questions. <strong>Consistency</strong> measures agreement with the original observation. <strong>Synthesis</strong> measures departure from a bilinear enlargement. <strong>Correctness</strong> compares that departure with the aerial reference. Even nearest neighbour creates high-frequency edges at block boundaries, so a large synthesis value alone is ambiguous.</p>
+<p>For each pixel the lab measures the distances between the prediction, the bilinear enlargement and the aerial reference. OpenSR-Test uses their relative sizes to classify the change.</p>
+<ul>
+<li><strong>Improvement</strong> means the estimate moves towards the reference.</li>
+<li><strong>Omission</strong> means it stays close to the enlargement where the reference contains additional information.</li>
+<li><strong>Potential hallucination</strong> means it departs from the enlargement in a way the reference does not support.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-correctness.png" class="img-fluid figure-img" alt="Bicubic has mostly gold marks. Lite adds patches of teal and pink. OpenSR adds more of both along the field edges."></p>
+<figcaption>Teal marks improvement, gold omission and pink potential hallucination. Navy pixels fall outside the comparison. Look at the long vertical boundary on the left of the OpenSR map.</figcaption>
+</figure>
+</div>
+<p>To concentrate on informative changes, the lab finds the 75th percentile of bilinear-to-reference errors. It selects pixels where any of the three distances exceeds that threshold. The first percentage column divides selected pixels by all scored pixels. The remaining percentages divide each class count by <strong>that method’s selected pixels</strong> within each scene. We average those fractions across scenes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Selected</th>
+<th style="text-align: right;">Improvement</th>
+<th style="text-align: right;">Omission</th>
+<th style="text-align: right;">Potential hallucination</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nearest</td>
+<td style="text-align: right;">32.0%</td>
+<td style="text-align: right;">6.6%</td>
+<td style="text-align: right;">80.2%</td>
+<td style="text-align: right;">13.2%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bilinear</td>
+<td style="text-align: right;">25.1%</td>
+<td style="text-align: right;">0.1%</td>
+<td style="text-align: right;">99.8%</td>
+<td style="text-align: right;">0.1%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bicubic</td>
+<td style="text-align: right;">26.9%</td>
+<td style="text-align: right;">1.3%</td>
+<td style="text-align: right;">97.5%</td>
+<td style="text-align: right;">1.1%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SEN2SR Lite</td>
+<td style="text-align: right;">28.6%</td>
+<td style="text-align: right;">8.3%</td>
+<td style="text-align: right;">86.0%</td>
+<td style="text-align: right;">5.7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OpenSR</td>
+<td style="text-align: right;">32.9%</td>
+<td style="text-align: right;">12.3%</td>
+<td style="text-align: right;">71.5%</td>
+<td style="text-align: right;">16.2%</td>
+</tr>
+</tbody>
+</table>
+<p>OpenSR has the highest share of improvements and the highest share of suspected hallucinations. These labels flag pixels to inspect. They cannot tell us how many buildings are real. Bilinear is also the internal baseline, so its near-total omission score on selected pixels follows from the definition.</p>
+</section>
+<section id="what-if-the-images-are-slightly-misaligned" class="level3">
+<h3 class="anchored" data-anchor-id="what-if-the-images-are-slightly-misaligned">What if the images are slightly misaligned?</h3>
+<p>Keep the NAIP reference fixed and move the same OpenSR prediction to the right. The scores use a fixed 452 × 452 region of ROI_02524. The panels show a crop within it. Watch the bright outlines in the error map.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">0 pixels</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">1 pixel</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">2 pixels</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="">4 pixels</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<p><img src="images/super-resolution/sr-shift-0.png" class="img-fluid" alt="The original estimate and reference with an unshifted error map."></p>
+<p><strong>0 m</strong> · PSNR 35.88 dB · SSIM 0.853</p>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<p><img src="images/super-resolution/sr-shift-1.png" class="img-fluid" alt="A 2.5 metre displacement increases errors near the track."></p>
+<p><strong>2.5 m</strong> · PSNR 35.14 dB · SSIM 0.837</p>
+</div>
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
+<p><img src="images/super-resolution/sr-shift-2.png" class="img-fluid" alt="A five metre displacement makes errors along the track more pronounced."></p>
+<p><strong>5 m</strong> · PSNR 34.05 dB · SSIM 0.811</p>
+</div>
+<div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
+<p><img src="images/super-resolution/sr-shift-4.png" class="img-fluid" alt="Two bright lines flank the displaced track after shifting ten metres."></p>
+<p><strong>10 m</strong> · PSNR 32.18 dB · SSIM 0.760</p>
+</div>
+</div>
+</div>
+<p>The reconstruction contains exactly the same features in every tab. A shift of just one output pixel costs 0.74 dB here. Check registration before attributing a score difference to the model.</p>
+</section>
+</section>
+<section id="can-we-recover-the-original-observation" class="level2">
+<h2 class="anchored" data-anchor-id="can-we-recover-the-original-observation">3. Can we recover the original observation?</h2>
+<p>In <strong>Do the fine pixels reproduce the original?</strong>, average each 4 × 4 block of reflectance estimates and compare it with the native 10 m pixel. <strong>Back-projection</strong> computes this discrepancy and feeds a correction back into the fine image. With the chosen OpenSR settings the correction directly targets block averages.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-consistency.png" class="img-fluid figure-img" alt="Bicubic and Lite leave visible residuals at field boundaries. OpenSR has almost zero block-average residual."></p>
+<figcaption>The three maps use one scale. The OpenSR panel is almost black because the model explicitly corrects for this reduction.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">4 × 4 average MAE</th>
+<th style="text-align: right;">Antialiased bilinear reduction MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nearest</td>
+<td style="text-align: right;">&lt;0.000001</td>
+<td style="text-align: right;">0.001993</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bilinear</td>
+<td style="text-align: right;">0.001999</td>
+<td style="text-align: right;">0.002674</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bicubic</td>
+<td style="text-align: right;">0.000983</td>
+<td style="text-align: right;">0.001787</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SEN2SR Lite</td>
+<td style="text-align: right;">0.000777</td>
+<td style="text-align: right;">0.001209</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OpenSR</td>
+<td style="text-align: right;">&lt;0.000001</td>
+<td style="text-align: right;">0.001188</td>
+</tr>
+</tbody>
+</table>
+<p>Nearest neighbour passes the first test too. It simply repeats every input value 16 times. OpenSR-Test uses an antialiased bilinear reduction that mixes neighbouring blocks. Changing the assumed sensor response changes the measured consistency. Neither operator captures all the optics of Sentinel-2.</p>
+</section>
+<section id="which-details-change-between-runs" class="level2">
+<h2 class="anchored" data-anchor-id="which-details-change-between-runs">4. Which details change between runs?</h2>
+<p>The CNN gives one prediction. The diffusion model can give many, because sampling starts with noise. In <strong>Where does diffusion vary?</strong>, change only the seed. Compute the standard deviation across predictions in each band, then average those four values. Compare this map with the absolute error of the <strong>mean prediction</strong> against NAIP.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-seeds.png" class="img-fluid figure-img" alt="Three reconstructions from seeds 42, 43 and 44 look alike at first glance. Spread is low in the field interior. A pronounced error follows the track even where spread is modest."></p>
+<figcaption>Look at the junction near the lower left. The location of the track is stable across draws, yet the rightmost panel shows a bright error outline. Both lower heat maps use the same scale.</figcaption>
+</figure>
+</div>
+<p>Across the example scene, the correlation between pixel spread and error was <strong>0.40</strong>. Some uncertain edges coincide with larger errors. But the model can produce a similar texture repeatedly in the wrong location. Treat the spread as a reason to inspect a region. Three draws on one scene cannot establish a calibrated confidence level.</p>
+<p>On GPU the notebook repeats this experiment with five seeds on three scenes. Compare the correlations. Would you use a single uncertainty threshold for all three landscapes?</p>
+</section>
+<section id="would-the-vegetation-decision-change" class="level2">
+<h2 class="anchored" data-anchor-id="would-the-vegetation-decision-change">5. Would the vegetation decision change?</h2>
+<p>Suppose a grower wants the fraction of land with a normalised difference vegetation index (NDVI) above 0.4. We’ll use that threshold to illustrate a decision. Its meaning depends on the crop, season and background.</p>
+<p><span class="math display">\[
+\mathrm{NDVI}=\frac{\mathrm{NIR}-\mathrm{red}}{\mathrm{NIR}+\mathrm{red}}
+\]</span></p>
+<p>In <strong>Would the vegetation decision change?</strong>, compute the index from each reconstruction and from the aerial reference. Require nonnegative red and NIR and a positive denominator in every method. All pixels in the scored regions passed this check on the CPU run.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-ndvi.png" class="img-fluid figure-img" alt="Native, bicubic, OpenSR and aerial NDVI show the same broad pattern, with differences at the edges of green strips and along tracks."></p>
+<figcaption>Compare the narrow strip of vegetation in the upper left. The fine grid traces it more sharply. Check how the surrounding field texture compares with NAIP.</figcaption>
+</figure>
+</div>
+<p>We use the strongest quarter of reference NDVI gradients as a proxy for boundaries. These pixels include tree lines and roads as well as field edges. Bias is predicted NDVI minus reference NDVI, averaged over pixels. Absolute error prevents positive and negative differences from cancelling.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">NDVI bias</th>
+<th style="text-align: right;">NDVI MAE</th>
+<th style="text-align: right;">Boundary MAE</th>
+<th style="text-align: right;">Area above 0.4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Native Sentinel-2</td>
+<td style="text-align: right;">−0.0018</td>
+<td style="text-align: right;">0.0324</td>
+<td style="text-align: right;">0.0535</td>
+<td style="text-align: right;">54.27%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bilinear</td>
+<td style="text-align: right;">−0.0022</td>
+<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">0.0492</td>
+<td style="text-align: right;">54.43%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bicubic</td>
+<td style="text-align: right;">−0.0018</td>
+<td style="text-align: right;">0.0294</td>
+<td style="text-align: right;">0.0477</td>
+<td style="text-align: right;">54.19%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SEN2SR Lite</td>
+<td style="text-align: right;">−0.0016</td>
+<td style="text-align: right;"><strong>0.0283</strong></td>
+<td style="text-align: right;"><strong>0.0461</strong></td>
+<td style="text-align: right;">54.24%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OpenSR</td>
+<td style="text-align: right;">−0.0013</td>
+<td style="text-align: right;">0.0307</td>
+<td style="text-align: right;">0.0489</td>
+<td style="text-align: right;">54.27%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NAIP reference</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">54.15%</td>
+</tr>
+</tbody>
+</table>
+<p>For the native comparison, repeat each 10 m index value over its 16 fine cells. This preserves the native area fraction. Native and OpenSR agree on the total to two decimal places, yet their boundary errors differ. If the farm manager only wants total area, the native result is already close here. A boundary map needs a separate spatial check.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/super-resolution/sr-distribution.png" class="img-fluid figure-img" alt="The four NDVI histograms have similar peaks and cross the decision threshold at similar heights."></p>
+<figcaption>This example has many pixels just above NDVI 0.2. The dotted line marks the decision threshold. The histograms summarise counts and discard location.</figcaption>
+</figure>
+</div>
+<section id="why-does-back-projection-leave-an-ndvi-error" class="level3">
+<h3 class="anchored" data-anchor-id="why-does-back-projection-leave-an-ndvi-error">Why does back-projection leave an NDVI error?</h3>
+<p>OpenSR returned the original band averages almost exactly. But the mean of the fine NDVI values differed from the native index by 0.00072 on average in absolute terms. A ratio of averages and an average of ratios answer different questions.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Try it with two equal areas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>One half has NIR 0.50 and red 0.10. The other has NIR 0.10 and red 0.10. Calculate the average of the two NDVI values. Now average the bands first and calculate one NDVI. Which result would a sensor that averages reflectance report?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check your answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The individual indices are 0.667 and 0, giving an average of 0.333. The averaged bands are 0.30 and 0.10, giving an index of 0.50. The simplified sensor reports the latter after converting the averaged reflectances to NDVI. Only the second calculation gives more weight to the brighter half.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="what-would-you-put-on-a-map" class="level2">
+<h2 class="anchored" data-anchor-id="what-would-you-put-on-a-map">What would you put on a map?</h2>
+<p>Return to the track. The diffusion image is useful for suggesting where to look. Verify a mapped feature against another observation before relying on its exact position or counting individual trees. If you need a classification or detection product, evaluate that task directly with independent labels at the intended scale.</p>
+<p>The lab saves a four-band GeoTIFF in red, green, blue and NIR order. Its metadata records the source, method, seed and sampling. For a larger scene, process overlapping tiles and discard unreliable margins. Keep the upper-left corner fixed and divide both pixel dimensions by four. Check seams and the exported bounds against the source.</p>
+<p><strong>A 2.5 m grid describes the spacing of the output.</strong> What you can reliably map depends on the sensor, the model and the evidence you have for that particular feature.</p>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/ESAOpenSR/opensr-model">ESA OpenSR’s diffusion model</a> documents conditioning, sampling and back-projection. The canonical V1 weights allow direct inference on the four native 10 m bands.</li>
+<li><a href="https://github.com/ESAOpenSR/opensr-test">OpenSR-Test</a> describes the benchmark’s consistency, synthesis and correctness measures. Its other datasets allow checks on different sensors and landscapes.</li>
+<li><a href="https://github.com/ESAOpenSR/SEN2SR">SEN2SR</a> extends the workflow to 20 m bands. <a href="https://github.com/ESAOpenSR/SRGAN">OpenSR SRGAN</a> offers a different way to encourage realistic textures. A discriminator learns to distinguish generated examples from real ones during training.</li>
+<li><a href="https://github.com/ESAOpenSR/Segmentation-Models-Benchmark">Building segmentation at different resolutions</a> offers a way to test downstream utility. Check that methods share test footprints before comparing scores.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The eight-scene lab took 159 seconds on an Apple M1 Pro CPU with cached assets, including 125 seconds after imports. Mean inference time per scene was 0.089 s for Lite and 11.46 s for diffusion. The three interpolation methods each averaged under 0.002 s. The timings include the first call and exclude model loading. We used Python 3.12, PyTorch 2.16.0, opensr-model 1.2.3, sen2sr 0.8.5 and opensr-test 1.3.3. The full GPU run targets a few minutes on Colab. Independent Colab verification and GPU timing are pending.</p>
+<p>The notebook writes <code>sr-opensr.tif</code> for the first scene at seed 42, <code>sr-scores.csv</code> for the paired comparisons and <code>sr-seeds.csv</code> for the repeats. We used pretrained models without fitting or tuning them here. Overlap between their training imagery and the benchmark has not been independently ruled out. The scores describe this exercise and should not be presented as an independent leaderboard.</p>
+<p>Contains modified Copernicus Sentinel data (2019–2021) and USDA NAIP imagery via <a href="https://huggingface.co/datasets/isp-uv-es/opensr-test">OpenSR-Test</a> <span class="citation" data-cites="aybar2024opensr">(<a href="#ref-aybar2024opensr" role="doc-biblioref">Aybar et al. 2024</a>)</span>. See the <a href="images/super-resolution/OpenSR-Test-LICENSE.txt">benchmark licence</a>, <a href="images/super-resolution/OpenSR-Model-LICENSE.txt">LDSR-S2 licence</a> and <a href="https://huggingface.co/tacofoundation/SEN2SR">SEN2SR Lite weights</a> (CC0). AI assisted with the text, code, plots and tests.</p>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-aybar2024opensr" class="csl-entry" role="listitem">
+Aybar, Cesar, David Montero, Simon Donike, Freddie Kalaitzis, and Luis Gómez-Chova. 2024. <span>“A Comprehensive Benchmark for Optical Remote Sensing Image Super-Resolution.”</span> <em>IEEE Geoscience and Remote Sensing Letters</em> 21: 1–5. <a href="https://doi.org/10.1109/LGRS.2024.3401394">https://doi.org/10.1109/LGRS.2024.3401394</a>.
+</div>
+<div id="ref-donike2025" class="csl-entry" role="listitem">
+Donike, Simon, Cesar Aybar, Luis Gómez-Chova, and Freddie Kalaitzis. 2025. <span>“Trustworthy Super-Resolution of Multispectral <span>Sentinel-2</span> Imagery with Latent Diffusion.”</span> <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em> 18: 6940–52. <a href="https://doi.org/10.1109/JSTARS.2025.3542220">https://doi.org/10.1109/JSTARS.2025.3542220</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
