@@ -35,12 +35,91 @@
   {
     "objectID": "object-detection.html",
     "href": "object-detection.html",
-    "title": "Object detection",
+    "title": "How many aircraft are parked here?",
     "section": "",
-    "text": "Object detection",
+    "text": "An airport analyst wants a list of occupied parking stands. A classifier can tell us that aircraft are present. A segmentation map can trace their outlines. To count them and mark their locations, try predicting one bounding box per aircraft.\nBy the end of the lab you can fine-tune a detector, explain why B disappears and check whether the surviving boxes actually match aircraft. To assign them to stands you would also need a map of the stands.\nOpen the aircraft lab in Colab\nStart with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses NWPU VHR-10 for research only. Read the dataset terms before running.",
     "crumbs": [
-      "Course drafts",
-      "Object detection"
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#what-counts-as-an-aircraft",
+    "href": "object-detection.html#what-counts-as-an-aircraft",
+    "title": "How many aircraft are parked here?",
+    "section": "What counts as an aircraft?",
+    "text": "What counts as an aircraft?\nNWPU VHR-10 includes 715 Google Earth colour images at 0.5–2 metres per pixel and 85 pansharpened colour infrared images from Vaihingen at 8 centimetres per pixel. The three channels can therefore mean different things. Orientation and apparent size vary too (Cheng et al. 2014, 2016; Cheng and Han 2016).\nWe use the airplane rectangles from the instance annotations distributed through TorchGeo (Su et al. 2019, 2020). Of 650 images labelled with at least one of ten object types, 90 have aircraft labels. We add 30 images with other objects so that a detector guessing aircraft everywhere incurs false alarms.\n\n\n\nSplit\nImages\nImages without aircraft labels\nAircraft\n\n\n\n\nTrain\n80\n20\n552\n\n\nValidation\n20\n5\n117\n\n\nTest\n20\n5\n88\n\n\n\nSection 1 shuffles the two groups separately with seed 42. Whole images stay together. Crops might show nearby parts of the same airport. This small, aircraft-rich sample tells us little about performance at a new airport or the number of false alarms across a city.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#keep-the-box-on-the-wings",
+    "href": "object-detection.html#keep-the-box-on-the-wings",
+    "title": "How many aircraft are parked here?",
+    "section": "Keep the box on the wings",
+    "text": "Keep the box on the wings\nIn section 2, each rectangle is [left, top, right, bottom] in pixels from the top left. Suppose the original image is 960 pixels wide and 768 high. When we stretch it to 384 × 384, x coordinates shrink by 0.4 and y coordinates by 0.5. A box at [100, 80, 200, 160] moves to [40, 40, 80, 80]. Using the width ratio for both axes would shift the box upwards.\nPlot the transformed labels before training. The images stack into a tensor of shape [4, 3, 384, 384]. Each image keeps its own [N, 4] tensor of boxes, including [0, 4] when there are no aircraft. A dummy rectangle would teach the detector to find an aircraft where none exists.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#how-faster-r-cnn-finds-a-box",
+    "href": "object-detection.html#how-faster-r-cnn-finds-a-box",
+    "title": "How many aircraft are parked here?",
+    "section": "How Faster R-CNN finds a box",
+    "text": "How Faster R-CNN finds a box\nStart with a detector trained on COCO photographs. Keep its background and airplane outputs and the corresponding box adjustments. Removing the other classes changes the scores, so measure this two-class starting point before training.\nFaster R-CNN shares a feature map between two stages (Ren et al. 2015). In the lab a ResNet-50 produces features at several scales.\n\nPropose regions. A region proposal network scores candidate rectangles called anchors and adjusts their edges. It suppresses overlapping proposals within each pyramid level. We pass at most 256 proposals per image to the next stage.\nInspect each region. Region of interest alignment (RoIAlign) samples a 7 × 7 grid of features for each proposal. The heads predict background or airplane and refine the four coordinates again. Several proposals can converge on the same aircraft.\n\nIn section 3, TorchGeo builds the Faster R-CNN model. We freeze the backbone and feature pyramid. Lightning trains the proposal network and region heads for four epochs. Section 6 reloads the weights for prediction without a trainer.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#why-the-second-best-box-disappears",
+    "href": "object-detection.html#why-the-second-best-box-disappears",
+    "title": "How many aircraft are parked here?",
+    "section": "Why the second-best box disappears",
+    "text": "Why the second-best box disappears\nNon-maximum suppression (NMS) keeps the highest scoring remaining box, removes lower scoring boxes of the same class that overlap it too much, then repeats. Measure overlap by intersection over union (IoU), the area shared by two rectangles divided by the area covered by either.\nIn the opening drawing the three squares each have area 100. Section 7 uses exactly these coordinates.\n\n\n\nBox\nCorners\nScore\nIoU with A\n\n\n\n\nA\n[0, 0, 10, 10]\n0.95\n1\n\n\nB\n[1, 0, 11, 10]\n0.86\n90 / 110 ≈ 0.82\n\n\nC\n[5, 0, 15, 10]\n0.78\n50 / 150 ≈ 0.33\n\n\n\nKeep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the left aircraft twice and missed the right one.\n\n\n\n\n\n\nTipPredict the result at 0.25 and 0.90\n\n\n\n\n\nAt 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A lower NMS threshold is more aggressive. Try torchvision.ops.nms in section 7. A removed box never takes a turn suppressing its neighbours.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#three-thresholds-three-questions",
+    "href": "object-detection.html#three-thresholds-three-questions",
+    "title": "How many aircraft are parked here?",
+    "section": "Three thresholds, three questions",
+    "text": "Three thresholds, three questions\n\n\n\n\n\n\n\n\nQuestion\nWhat gets compared?\nRule in the lab\n\n\n\n\nIs this prediction worth reporting?\nOne score against a cutoff\nSelect on validation F1\n\n\nIs this a duplicate?\nPrediction against kept prediction\nSuppress above 0.50 IoU\n\n\nDid we locate an aircraft?\nPrediction against reference\nMatch at or above 0.50 IoU\n\n\n\nFor evaluation, process predictions in descending score order. Match each to the highest-IoU unused label in its image if it qualifies. Each match is a hit. Unmatched predictions are false alarms and unused labels are misses. A correct count can conceal a false alarm and a miss.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#what-changed-after-training",
+    "href": "object-detection.html#what-changed-after-training",
+    "title": "How many aircraft are parked here?",
+    "section": "What changed after training?",
+    "text": "What changed after training?\nAt a fixed score cutoff of 0.50, the starting detector matched just 1 of 117 validation aircraft. After four epochs it matched 112, with 20 false alarms. We then tried five score cutoffs on validation images and selected 0.70. This gave the highest F1, which balances finding aircraft with limiting false alarms.\nNow hold that score cutoff fixed. In validation scene 6, the notebook shows 73 boxes for 12 aircraft when final NMS is off. Turn it back on and 12 boxes remain. Here is what happened across all 20 validation images.\n\n\n\nFinal NMS\nHits\nFalse alarms\nMisses\nF1\n\n\n\n\nOff (threshold 1.00)\n109\n537\n8\n0.286\n\n\nOn (threshold 0.50)\n109\n6\n8\n0.940\n\n\n\nThe head was often confident several times about the same aircraft. Suppression removed 531 false alarms without reducing the total hits in this run. The proposal stage still used NMS in both cases. In a tightly packed row of aircraft, axis-aligned boxes can overlap even when the wings do not touch. Check for missing neighbours before lowering the threshold.\nWith both thresholds fixed, the model found 79 of 88 aircraft on the test split. It reported 96 boxes, including 17 false alarms, and missed 9 aircraft.\n\nPrecision asks how many reported boxes matched. Here 79 / 96 = 82.3%.\nRecall asks how many labelled aircraft were found. Here 79 / 88 = 89.8%.\nF1 is twice the hits divided by twice the hits plus false alarms and misses. Here 158 / 184 = 0.859.\n\nThis is a single operating point at one matching IoU. Average precision instead summarises a precision–recall curve as the score cutoff varies. Avoid comparing these F1 numbers directly with published mean average precision scores.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#run-notes-and-credits",
+    "href": "object-detection.html#run-notes-and-credits",
+    "title": "How many aircraft are parked here?",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nThe research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagram is an original schematic. The lab downloads the imagery separately.\nA local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the run record for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.",
+    "crumbs": [
+      "How many aircraft are parked here?"
+    ]
+  },
+  {
+    "objectID": "object-detection.html#where-to-go-next",
+    "href": "object-detection.html#where-to-go-next",
+    "title": "How many aircraft are parked here?",
+    "section": "Where to go next",
+    "text": "Where to go next\nThe aircraft examples in techniques include a Faster R-CNN implementation on Airbus images. Look for its test labels, split and matching rules before comparing results.\n\nCan we skip NMS?\nRF-DETR is a modern detection transformer (Carion et al. 2020; Robinson et al. 2025). It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard single-image postprocessor selects high-scoring outputs without NMS.\nYou still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.",
+    "crumbs": [
+      "How many aircraft are parked here?"
     ]
   },
   {
@@ -309,7 +388,7 @@
     "href": "glossary.html",
     "title": "Glossary",
     "section": "",
-    "text": "Glossary\nBand\nMeasurements from one range of wavelengths. An RGB image uses three colour channels.\nGround sampling distance\nThe ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.\nScene and tile\nA scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.\nLabel\nThe target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.\nSplit\nTraining data update model weights. Validation data guide design choices. A held-out test set measures the final choice.\nSpatial leakage\nNearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.\nAccuracy\nCorrect predictions divided by all predictions. Overall accuracy gives frequent classes more influence.\nConfusion matrix\nCounts of true versus predicted classes. In this course rows are true labels and columns are predictions.\nMask\nA grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).\nIntersection over union (IoU)\nFor a target class, divide the number of pixels shared by the prediction and reference by the number in either one. Also called the Jaccard index.\nDice score\nTwice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.\nCo-registration\nAligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.\nSiamese network\nA model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.",
+    "text": "Glossary\nBand\nMeasurements from one range of wavelengths. An RGB image uses three colour channels.\nGround sampling distance\nThe ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.\nScene and tile\nA scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.\nLabel\nThe target assigned to an example. A single-label classifier chooses one class per tile. A multilabel classifier can assign several. Semantic segmentation assigns a class to each pixel.\nSplit\nTraining data update model weights. Validation data guide design choices. A held-out test set measures the final choice.\nSpatial leakage\nNearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.\nAccuracy\nCorrect predictions divided by all predictions. Overall accuracy gives frequent classes more influence.\nConfusion matrix\nCounts of true versus predicted classes. In this course rows are true labels and columns are predictions.\nMask\nA grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).\nIntersection over union (IoU)\nFor a target class, divide the number of pixels shared by the prediction and reference by the number in either one. For boxes, divide the area of overlap by the area of the union. Also called the Jaccard index.\nDice score\nTwice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.\nCo-registration\nAligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.\nSiamese network\nA model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.\nBounding box\nA rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.\nNon-maximum suppression (NMS)\nA rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.",
     "crumbs": [
       "Glossary"
     ]
@@ -340,7 +419,7 @@
     "href": "index.html#start-here",
     "title": "Welcome",
     "section": "Start here",
-    "text": "Start here\nClassify a satellite image with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.\nMap buildings pixel by pixel with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.\nFind buildings that changed between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.\nKeep the glossary handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.",
+    "text": "Start here\nClassify a satellite image with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.\nMap buildings pixel by pixel with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.\nFind buildings that changed between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.\nCount aircraft with bounding boxes using Faster R-CNN. See why one aircraft can attract several boxes and when suppressing duplicates can hide a neighbour.\nKeep the glossary handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.",
     "crumbs": [
       "Welcome"
     ]
@@ -350,7 +429,7 @@
     "href": "index.html#contribute",
     "title": "Welcome",
     "section": "Contribute",
-    "text": "Contribute\nRobin Cole started this open course. Visit the course repository to suggest a correction or help develop a chapter. The classification, segmentation and change detection lessons used AI assistance for drafting and code. See each chapter for its testing status.",
+    "text": "Contribute\nRobin Cole started this open course. Visit the course repository to suggest a correction or help develop a chapter. The classification, segmentation, change detection and object detection lessons used AI assistance for drafting and code. See each chapter for its testing status.",
     "crumbs": [
       "Welcome"
     ]

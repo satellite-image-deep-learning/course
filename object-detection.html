@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>object-detection – Deep learning with satellite &amp; aerial imagery</title>
+<title>How many aircraft are parked here? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -82,7 +101,7 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -261,7 +280,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./introduction.html">Course drafts</a></li><li class="breadcrumb-item"><a href="./object-detection.html">Object detection</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./object-detection.html">How many aircraft are parked here?</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -333,6 +352,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">How many aircraft are parked here?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -353,12 +378,6 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Regression</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./object-detection.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Object detection</span></a>
   </div>
 </li>
       </ul>
@@ -470,21 +489,285 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-counts-as-an-aircraft" id="toc-what-counts-as-an-aircraft" class="nav-link active" data-scroll-target="#what-counts-as-an-aircraft">What counts as an aircraft?</a></li>
+  <li><a href="#keep-the-box-on-the-wings" id="toc-keep-the-box-on-the-wings" class="nav-link" data-scroll-target="#keep-the-box-on-the-wings">Keep the box on the wings</a></li>
+  <li><a href="#how-faster-r-cnn-finds-a-box" id="toc-how-faster-r-cnn-finds-a-box" class="nav-link" data-scroll-target="#how-faster-r-cnn-finds-a-box">How Faster R-CNN finds a box</a></li>
+  <li><a href="#why-the-second-best-box-disappears" id="toc-why-the-second-best-box-disappears" class="nav-link" data-scroll-target="#why-the-second-best-box-disappears">Why the second-best box disappears</a></li>
+  <li><a href="#three-thresholds-three-questions" id="toc-three-thresholds-three-questions" class="nav-link" data-scroll-target="#three-thresholds-three-questions">Three thresholds, three questions</a></li>
+  <li><a href="#what-changed-after-training" id="toc-what-changed-after-training" class="nav-link" data-scroll-target="#what-changed-after-training">What changed after training?</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#where-to-go-next" id="toc-where-to-go-next" class="nav-link" data-scroll-target="#where-to-go-next">Where to go next</a>
+  <ul class="collapse">
+  <li><a href="#can-we-skip-nms" id="toc-can-we-skip-nms" class="nav-link" data-scroll-target="#can-we-skip-nms">Can we skip NMS?</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./introduction.html">Course drafts</a></li><li class="breadcrumb-item"><a href="./object-detection.html">Object detection</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">How many aircraft are parked here?</h1>
+<p class="subtitle lead">Object detection with Faster R-CNN, TorchGeo and Lightning</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="object-detection" class="level1">
-<h1>Object detection</h1>
+</header>
+
+
+<p>An airport analyst wants a list of occupied parking stands. A classifier can tell us that aircraft are present. A <a href="./segmentation.html">segmentation map</a> can trace their outlines. To count them and mark their locations, try predicting <strong>one bounding box per aircraft</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/object-detection/nms.svg" class="img-fluid figure-img" alt="Two aircraft viewed from above. Blue A and orange B almost coincide over the left aircraft. Green C covers the right aircraft. Only A and C survive suppression."></p>
+<figcaption>Three guesses for two aircraft. The orange box B scores higher than C, yet B is the one we discard. Original course illustration with invented scores.</figcaption>
+</figure>
+</div>
+<p>By the end of the lab you can fine-tune a detector, explain why B disappears and check whether the surviving boxes actually match aircraft. To assign them to stands you would also need a map of the stands.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb" class="btn btn-primary">Open the aircraft lab in Colab</a></p>
+<p>Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses <a href="https://gcheng-nwpu.github.io/">NWPU VHR-10</a> <strong>for research only</strong>. Read the dataset terms before running.</p>
+<section id="what-counts-as-an-aircraft" class="level2">
+<h2 class="anchored" data-anchor-id="what-counts-as-an-aircraft">What counts as an aircraft?</h2>
+<p>NWPU VHR-10 includes 715 Google Earth colour images at 0.5–2 metres per pixel and 85 pansharpened colour infrared images from Vaihingen at 8 centimetres per pixel. The three channels can therefore mean different things. Orientation and apparent size vary too <span class="citation" data-cites="cheng2014 cheng2016survey cheng2016rotation">(<a href="#ref-cheng2014" role="doc-biblioref">Cheng et al. 2014</a>, <a href="#ref-cheng2016rotation" role="doc-biblioref">2016</a>; <a href="#ref-cheng2016survey" role="doc-biblioref">Cheng and Han 2016</a>)</span>.</p>
+<p>We use the airplane rectangles from the instance annotations distributed through <a href="https://torchgeo.readthedocs.io/en/stable/api/datasets.html#torchgeo.datasets.VHR10">TorchGeo</a> <span class="citation" data-cites="su2019 su2020">(<a href="#ref-su2019" role="doc-biblioref">Su et al. 2019</a>, <a href="#ref-su2020" role="doc-biblioref">2020</a>)</span>. Of 650 images labelled with at least one of ten object types, 90 have aircraft labels. We add 30 images with other objects so that a detector guessing aircraft everywhere incurs false alarms.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split</th>
+<th style="text-align: right;">Images</th>
+<th style="text-align: right;">Images without aircraft labels</th>
+<th style="text-align: right;">Aircraft</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Train</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">552</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Validation</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">117</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Test</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">88</td>
+</tr>
+</tbody>
+</table>
+<p>Section 1 shuffles the two groups separately with seed 42. Whole images stay together. Crops might show nearby parts of the same airport. This small, aircraft-rich sample tells us little about performance at a new airport or the number of false alarms across a city.</p>
+</section>
+<section id="keep-the-box-on-the-wings" class="level2">
+<h2 class="anchored" data-anchor-id="keep-the-box-on-the-wings">Keep the box on the wings</h2>
+<p>In section 2, each rectangle is <code>[left, top, right, bottom]</code> in pixels from the top left. Suppose the original image is 960 pixels wide and 768 high. When we stretch it to 384 × 384, x coordinates shrink by 0.4 and y coordinates by 0.5. A box at <code>[100, 80, 200, 160]</code> moves to <code>[40, 40, 80, 80]</code>. Using the width ratio for both axes would shift the box upwards.</p>
+<p>Plot the transformed labels before training. The images stack into a tensor of shape <code>[4, 3, 384, 384]</code>. Each image keeps its own <code>[N, 4]</code> tensor of boxes, including <code>[0, 4]</code> when there are no aircraft. A dummy rectangle would teach the detector to find an aircraft where none exists.</p>
+</section>
+<section id="how-faster-r-cnn-finds-a-box" class="level2">
+<h2 class="anchored" data-anchor-id="how-faster-r-cnn-finds-a-box">How Faster R-CNN finds a box</h2>
+<p>Start with a detector trained on COCO photographs. Keep its background and airplane outputs and the corresponding box adjustments. Removing the other classes changes the scores, so measure this two-class starting point before training.</p>
+<p>Faster R-CNN shares a feature map between two stages <span class="citation" data-cites="ren2015">(<a href="#ref-ren2015" role="doc-biblioref">Ren et al. 2015</a>)</span>. In the lab a ResNet-50 produces features at several scales.</p>
+<ol type="1">
+<li><strong>Propose regions.</strong> A region proposal network scores candidate rectangles called anchors and adjusts their edges. It suppresses overlapping proposals within each pyramid level. We pass at most 256 proposals per image to the next stage.</li>
+<li><strong>Inspect each region.</strong> Region of interest alignment (RoIAlign) samples a 7 × 7 grid of features for each proposal. The heads predict background or airplane and refine the four coordinates again. Several proposals can converge on the same aircraft.</li>
+</ol>
+<p>In section 3, TorchGeo builds the <a href="https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/detection.py">Faster R-CNN model</a>. We freeze the backbone and feature pyramid. Lightning trains the proposal network and region heads for four epochs. Section 6 reloads the weights for prediction without a trainer.</p>
+</section>
+<section id="why-the-second-best-box-disappears" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-second-best-box-disappears">Why the second-best box disappears</h2>
+<p><strong>Non-maximum suppression (NMS)</strong> keeps the highest scoring remaining box, removes lower scoring boxes of the same class that overlap it too much, then repeats. Measure overlap by <strong>intersection over union (IoU)</strong>, the area shared by two rectangles divided by the area covered by either.</p>
+<p>In the opening drawing the three squares each have area 100. Section 7 uses exactly these coordinates.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Box</th>
+<th style="text-align: left;">Corners</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">IoU with A</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;"><code>[0, 0, 10, 10]</code></td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;"><code>[1, 0, 11, 10]</code></td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">90 / 110 ≈ 0.82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;"><code>[5, 0, 15, 10]</code></td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">50 / 150 ≈ 0.33</td>
+</tr>
+</tbody>
+</table>
+<p>Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the left aircraft twice and missed the right one.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Predict the result at 0.25 and 0.90
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A <strong>lower</strong> NMS threshold is more aggressive. Try <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html">torchvision.ops.nms</a> in section 7. A removed box never takes a turn suppressing its neighbours.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="three-thresholds-three-questions" class="level2">
+<h2 class="anchored" data-anchor-id="three-thresholds-three-questions">Three thresholds, three questions</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">What gets compared?</th>
+<th style="text-align: left;">Rule in the lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Is this prediction worth reporting?</td>
+<td style="text-align: left;">One score against a cutoff</td>
+<td style="text-align: left;">Select on validation F1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Is this a duplicate?</td>
+<td style="text-align: left;">Prediction against kept prediction</td>
+<td style="text-align: left;">Suppress above 0.50 IoU</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Did we locate an aircraft?</td>
+<td style="text-align: left;">Prediction against reference</td>
+<td style="text-align: left;">Match at or above 0.50 IoU</td>
+</tr>
+</tbody>
+</table>
+<p>For evaluation, process predictions in descending score order. Match each to the highest-IoU unused label in its image if it qualifies. Each match is a hit. Unmatched predictions are false alarms and unused labels are misses. A correct count can conceal a false alarm and a miss.</p>
+</section>
+<section id="what-changed-after-training" class="level2">
+<h2 class="anchored" data-anchor-id="what-changed-after-training">What changed after training?</h2>
+<p>At a fixed score cutoff of 0.50, the starting detector matched just 1 of 117 validation aircraft. After four epochs it matched 112, with 20 false alarms. We then tried five score cutoffs on validation images and selected 0.70. This gave the highest <strong>F1</strong>, which balances finding aircraft with limiting false alarms.</p>
+<p>Now hold that score cutoff fixed. In validation scene 6, the notebook shows <strong>73 boxes for 12 aircraft</strong> when final NMS is off. Turn it back on and 12 boxes remain. Here is what happened across all 20 validation images.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Final NMS</th>
+<th style="text-align: right;">Hits</th>
+<th style="text-align: right;">False alarms</th>
+<th style="text-align: right;">Misses</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Off (threshold 1.00)</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">537</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.286</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">On (threshold 0.50)</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.940</td>
+</tr>
+</tbody>
+</table>
+<p>The head was often confident several times about the same aircraft. Suppression removed 531 false alarms without reducing the total hits in this run. The proposal stage still used NMS in both cases. In a tightly packed row of aircraft, axis-aligned boxes can overlap even when the wings do not touch. Check for missing neighbours before lowering the threshold.</p>
+<p>With both thresholds fixed, the model found 79 of 88 aircraft on the <strong>test</strong> split. It reported 96 boxes, including 17 false alarms, and missed 9 aircraft.</p>
+<ul>
+<li><strong>Precision</strong> asks how many reported boxes matched. Here 79 / 96 = 82.3%.</li>
+<li><strong>Recall</strong> asks how many labelled aircraft were found. Here 79 / 88 = 89.8%.</li>
+<li><strong>F1</strong> is twice the hits divided by twice the hits plus false alarms and misses. Here 158 / 184 = 0.859.</li>
+</ul>
+<p>This is a single operating point at one matching IoU. Average precision instead summarises a precision–recall curve as the score cutoff varies. Avoid comparing these F1 numbers directly with published mean average precision scores.</p>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagram is an original schematic. The lab downloads the imagery separately.</p>
+<p>A local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#aircraft-detection-evidence">run record</a> for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.</p>
+</section>
+<section id="where-to-go-next" class="level2">
+<h2 class="anchored" data-anchor-id="where-to-go-next">Where to go next</h2>
+<p>The <a href="https://github.com/satellite-image-deep-learning/techniques#object-detection---planes--aircraft">aircraft examples in techniques</a> include a <a href="https://github.com/miko7879/pytorch-remote-sensing">Faster R-CNN implementation on Airbus images</a>. Look for its test labels, split and matching rules before comparing results.</p>
+<section id="can-we-skip-nms" class="level3">
+<h3 class="anchored" data-anchor-id="can-we-skip-nms">Can we skip NMS?</h3>
+<p><a href="https://github.com/roboflow/rf-detr">RF-DETR</a> is a modern detection transformer <span class="citation" data-cites="carion2020 robinson2025">(<a href="#ref-carion2020" role="doc-biblioref">Carion et al. 2020</a>; <a href="#ref-robinson2025" role="doc-biblioref">Robinson et al. 2025</a>)</span>. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard <a href="https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py">single-image postprocessor</a> selects high-scoring outputs <strong>without NMS</strong>.</p>
+<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
+</section>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-carion2020" class="csl-entry" role="listitem">
+Carion, Nicolas, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov, and Sergey Zagoruyko. 2020. <span>“End-to-End Object Detection with Transformers.”</span> <em>European Conference on Computer Vision</em>. <a href="https://arxiv.org/abs/2005.12872">https://arxiv.org/abs/2005.12872</a>.
+</div>
+<div id="ref-cheng2016survey" class="csl-entry" role="listitem">
+Cheng, Gong, and Junwei Han. 2016. <span>“A Survey on Object Detection in Optical Remote Sensing Images.”</span> <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, ahead of print. <a href="https://doi.org/10.1016/j.isprsjprs.2016.03.014">https://doi.org/10.1016/j.isprsjprs.2016.03.014</a>.
+</div>
+<div id="ref-cheng2014" class="csl-entry" role="listitem">
+Cheng, Gong, Junwei Han, Peicheng Zhou, and Lei Guo. 2014. <span>“Multi-Class Geospatial Object Detection and Geographic Image Classification Based on Collection of Part Detectors.”</span> <em>ISPRS Journal of Photogrammetry and Remote Sensing</em>, ahead of print. <a href="https://doi.org/10.1016/j.isprsjprs.2014.10.002">https://doi.org/10.1016/j.isprsjprs.2014.10.002</a>.
+</div>
+<div id="ref-cheng2016rotation" class="csl-entry" role="listitem">
+Cheng, Gong, Peicheng Zhou, and Junwei Han. 2016. <span>“Learning Rotation-Invariant Convolutional Neural Networks for Object Detection in <span>VHR</span> Optical Remote Sensing Images.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em>, ahead of print. <a href="https://doi.org/10.1109/TGRS.2016.2601622">https://doi.org/10.1109/TGRS.2016.2601622</a>.
+</div>
+<div id="ref-ren2015" class="csl-entry" role="listitem">
+Ren, Shaoqing, Kaiming He, Ross Girshick, and Jian Sun. 2015. <span>“Faster <span>R-CNN</span>: Towards Real-Time Object Detection with Region Proposal Networks.”</span> <em>Advances in Neural Information Processing Systems</em>. <a href="https://arxiv.org/abs/1506.01497">https://arxiv.org/abs/1506.01497</a>.
+</div>
+<div id="ref-robinson2025" class="csl-entry" role="listitem">
+Robinson, Isaac, Peter Robicheaux, Matvei Popov, Deva Ramanan, and Neehar Peri. 2025. <em><span>RF-DETR</span>: Neural Architecture Search for Real-Time Detection Transformers</em>. <a href="https://arxiv.org/abs/2511.09554">https://arxiv.org/abs/2511.09554</a>.
+</div>
+<div id="ref-su2020" class="csl-entry" role="listitem">
+Su, Hao, Shunjun Wei, Shan Liu, et al. 2020. <span>“<span>HQ-ISNet</span>: High-Quality Instance Segmentation for Remote Sensing Imagery.”</span> <em>Remote Sensing</em>, ahead of print. <a href="https://doi.org/10.3390/rs12060989">https://doi.org/10.3390/rs12060989</a>.
+</div>
+<div id="ref-su2019" class="csl-entry" role="listitem">
+Su, Hao, Shunjun Wei, Min Yan, Chen Wang, Jun Shi, and Xiaoling Zhang. 2019. <span>“Object Detection and Instance Segmentation in Remote Sensing Imagery Based on Precise <span>Mask R-CNN</span>.”</span> <em>IGARSS</em>. <a href="https://doi.org/10.1109/IGARSS.2019.8898573">https://doi.org/10.1109/IGARSS.2019.8898573</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
