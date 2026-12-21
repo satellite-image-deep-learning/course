@@ -1,7 +1,7 @@
 ---
 title: "Deep learning with satellite and aerial imagery"
 pagetitle: "Welcome"
-aliases: [welcome.html]
+aliases: [welcome.html, introduction.html, mlops.html]
 toc: false
 ---
 
