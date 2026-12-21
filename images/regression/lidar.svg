@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 334" font-family="system-ui,sans-serif" font-size="18" fill="#20354a">
+  <title>Measuring a crown above sloping terrain</title>
+  <rect width="820" height="334" rx="12" fill="#f4f8f7"/>
+  <path d="M0 301L820 191V334H0Z" fill="#ebdcc4"/>
+  <path d="M0 301L820 191" stroke="#87663e" stroke-width="3"/>
+  <path d="M102 287V181M285 263V115M705 206V126" stroke="#805936" stroke-width="13"/>
+  <g fill="#8fc5a1">
+    <ellipse cx="102" cy="182" rx="62" ry="68"/>
+    <ellipse cx="285" cy="142" rx="94" ry="86"/>
+    <ellipse cx="705" cy="117" rx="65" ry="68"/>
+  </g>
+  <path d="M285 15V263M102 15V287M705 15V206" stroke="#274d71" stroke-width="2" stroke-dasharray="6 5"/>
+  <g fill="#155b94" stroke="white" stroke-width="2">
+    <circle cx="102" cy="114" r="6"/><circle cx="102" cy="287" r="6"/>
+    <circle cx="285" cy="56" r="6"/><circle cx="285" cy="123" r="6"/><circle cx="285" cy="263" r="6"/>
+    <circle cx="705" cy="49" r="6"/><circle cx="705" cy="143" r="6"/><circle cx="705" cy="206" r="6"/>
+  </g>
+  <path d="M295 56H440M295 263H440" stroke="#274d71" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M430 60V259M422 70L430 58L438 70M422 249L430 261L438 249" stroke="#a43c18" stroke-width="3" fill="none"/>
+  <text x="450" y="61">Crown at 152 m</text>
+  <text x="450" y="157" font-weight="bold" fill="#a43c18">20 m tall</text>
+  <text x="450" y="269">Local ground at 132 m</text>
+  <circle cx="36" cy="37" r="6" fill="#155b94"/>
+  <text x="50" y="43">Lidar return</text>
+</svg>

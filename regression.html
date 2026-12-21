@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>regression – Deep learning with satellite &amp; aerial imagery</title>
+<title>How tall is the canopy? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -79,10 +133,39 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -261,7 +344,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./introduction.html">Course drafts</a></li><li class="breadcrumb-item"><a href="./regression.html">Regression</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./regression.html">How tall is the canopy?</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -351,6 +434,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">How tall is the canopy?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -365,12 +454,6 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./introduction.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Introduction</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./regression.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Regression</span></a>
   </div>
 </li>
       </ul>
@@ -476,21 +559,281 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#how-do-we-measure-height-from-above" id="toc-how-do-we-measure-height-from-above" class="nav-link active" data-scroll-target="#how-do-we-measure-height-from-above">How do we measure height from above?</a></li>
+  <li><a href="#put-the-two-sensors-on-the-same-grid" id="toc-put-the-two-sensors-on-the-same-grid" class="nav-link" data-scroll-target="#put-the-two-sensors-on-the-same-grid">Put the two sensors on the same grid</a></li>
+  <li><a href="#what-can-we-learn-without-spatial-context" id="toc-what-can-we-learn-without-spatial-context" class="nav-link" data-scroll-target="#what-can-we-learn-without-spatial-context">What can we learn without spatial context?</a></li>
+  <li><a href="#trace-a-batch-through-the-network" id="toc-trace-a-batch-through-the-network" class="nav-link" data-scroll-target="#trace-a-batch-through-the-network">Trace a batch through the network</a></li>
+  <li><a href="#would-you-trust-the-map-for-tall-trees" id="toc-would-you-trust-the-map-for-tall-trees" class="nav-link" data-scroll-target="#would-you-trust-the-map-for-tall-trees">Would you trust the map for tall trees?</a>
+  <ul class="collapse">
+  <li><a href="#score-all-128-test-patches" id="toc-score-all-128-test-patches" class="nav-link" data-scroll-target="#score-all-128-test-patches">Score all 128 test patches</a></li>
+  <li><a href="#take-a-patch-into-a-gis" id="toc-take-a-patch-into-a-gis" class="nav-link" data-scroll-target="#take-a-patch-into-a-gis">Take a patch into a GIS</a></li>
+  </ul></li>
+  <li><a href="#exercise" id="toc-exercise" class="nav-link" data-scroll-target="#exercise">Exercise</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./introduction.html">Course drafts</a></li><li class="breadcrumb-item"><a href="./regression.html">Regression</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">How tall is the canopy?</h1>
+<p class="subtitle lead">Pixelwise regression with Open-Canopy, airborne lidar and a TorchGeo U-Net</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="regression" class="level1">
-<h1>Regression</h1>
+</header>
+
+
+<p>A woodland survey team can visit only a few sites this week. Where would you send them to find trees over 20 metres tall? Look at the image on the left. Compare the narrow rows of trees with the crowns in the lower left. How much height information can you get from their colour alone?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/canopy-input.png" class="img-fluid figure-img" alt="Green fields separated by rows of trees. Most pixels pass the mask. The lidar map shows elevated crowns along field edges and low ground between them."></p>
+<figcaption>The same 384 m square seen three ways. White in the middle panel marks pixels we can score. White on the right marks missing or excluded measurements.</figcaption>
+</figure>
+</div>
+<p>In <a href="./segmentation.html">semantic segmentation</a> we assigned a category to each pixel. Here we predict a continuous number of metres. This is <strong>pixelwise regression</strong>. By the end you’ll be able to build a height map, measure how much neighbouring pixels help and check whether a low average error holds up for tall trees.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/regression.ipynb" class="btn btn-primary">Open the canopy height lab in Colab</a></p>
+<p>You’ll need basic PyTorch and familiarity with U-Net. Select a fresh GPU runtime and run the cells in order. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.</p>
+<section id="how-do-we-measure-height-from-above" class="level2">
+<h2 class="anchored" data-anchor-id="how-do-we-measure-height-from-above">How do we measure height from above?</h2>
+<p>Imagine two trees of equal height on opposite sides of a hill. Their tops can have very different elevations. To measure each tree we need a second measurement under its crown.</p>
+<p>Airborne <strong>lidar</strong> (light detection and ranging) sends laser pulses towards the ground. Multiply the round-trip travel time by the speed of light and divide by two to get range. Some light reflects from leaves. Some passes through gaps and returns from branches or the ground. Combined with the aircraft’s position and orientation, these returns form a cloud of points with coordinates and elevations.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/lidar.svg" class="img-fluid figure-img" alt="Cross-section of three trees on rising terrain. At the middle tree the top return is 152 metres and ground is 132 metres, giving 20 metres of canopy."></p>
+<figcaption>Subtract the ground elevation directly below the crown. Both elevations use the same vertical reference.</figcaption>
+</figure>
+</div>
+<p>A digital surface model (DSM) describes the upper surface, including treetops and roofs. A digital terrain model (DTM) estimates bare ground from points classified as ground. Over vegetation the familiar calculation for a <strong>canopy height model</strong> (CHM) is</p>
+<p><span class="math display">\[
+h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
+\]</span></p>
+<p><a href="https://huggingface.co/datasets/AI4Forest/Open-Canopy">Open-Canopy</a> performs the subtraction on points. Its <a href="https://github.com/fajwel/Open-Canopy/tree/c511ce99f775530961c19995ec613d9284f410f6/src/preprocessing">preprocessing code</a> estimates ground elevation from nearby ground returns, takes the maximum height above ground in each pixel and fills gaps where possible. A pixel can contain part of a crown. A single tree can span many pixels.</p>
+<p>Treat this “ground truth” as a <strong>reference with uncertainty</strong>. A pulse can miss the very top of a tree. Dense foliage can leave few ground returns, and interpolation can smooth over gaps. A roof can be high too. These are good reasons to inspect the measurement and its land-cover class together.</p>
+</section>
+<section id="put-the-two-sensors-on-the-same-grid" class="level2">
+<h2 class="anchored" data-anchor-id="put-the-two-sensors-on-the-same-grid">Put the two sensors on the same grid</h2>
+<p>We use one French scene from 2022 <span class="citation" data-cites="fogel2024">(<a href="#ref-fogel2024" role="doc-biblioref"><span class="nocase">Fogel et al.</span> 2024</a>)</span>. The SPOT image from 15 June has red, green, blue and near-infrared bands sharpened to a 1.5 m grid. The IGN airborne lidar survey took place in May and June. Only the four optical bands go into the model.</p>
+<p>Follow <strong>Align imagery and lidar</strong> in the notebook. Three details can change the result before any training begins.</p>
+<ol type="1">
+<li><strong>Location.</strong> Both grids use Lambert-93 and 1.5 m pixels, but the lidar grid starts one metre farther north. Rasterio finds the lidar pixel containing each optical pixel centre. Here we read one row farther down the lidar file, leaving a half-metre difference between centres. Equal array shapes alone would have missed this.</li>
+<li><strong>Units.</strong> A stored height of 173 means 17.3 m. Divide by ten before computing the loss.</li>
+<li><strong>Validity.</strong> Keep ground and vegetation classes 2–5 where at least one optical band is nonzero. Ignore other classes, including buildings and unclassified points. The class is the most frequent point class in a cell. Its tallest return may belong to a different class.</li>
+</ol>
+<p>A height of zero on open ground is useful evidence. Replacing an ignored pixel with zero and scoring it would teach the network to predict short vegetation wherever measurements are missing.</p>
+</section>
+<section id="what-can-we-learn-without-spatial-context" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-we-learn-without-spatial-context">What can we learn without spatial context?</h2>
+<p>Each patch contains 256 × 256 pixels. We take 512 training, 128 validation and 128 test patches wholly within their assigned Open-Canopy split. We skip buffer areas and keep training patches away from validation neighbours. Randomly assigning individual pixels could put opposite sides of the very same crown in training and test.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/canopy-hist.png" class="img-fluid figure-img" alt="A large peak near zero dominates a log-scale histogram. The number of pixels drops off towards the tallest heights."></p>
+<figcaption>Valid training heights in one-metre bins. Each major step up the vertical axis multiplies the count by ten.</figcaption>
+</figure>
+</div>
+<p>Compare three predictions for the same pixel.</p>
+<ul>
+<li><strong>Training median.</strong> Give every pixel the same height. The median minimises mean absolute error among constant predictions. With so much low vegetation, this can do surprisingly well.</li>
+<li><strong>Spectral baseline.</strong> A multilayer perceptron (MLP) sees four numbers per pixel. Two hidden layers of 32 units each are implemented with 1 × 1 convolutions. Rearrange the pixels and the estimates follow them exactly.</li>
+<li><strong>U-Net.</strong> A patch of green may be grass or a crown. A U-Net <span class="citation" data-cites="ronneberger2015">(<a href="#ref-ronneberger2015" role="doc-biblioref">Ronneberger et al. 2015</a>)</span> can also see the texture, neighbouring shadows and gaps. We use TorchGeo’s <a href="https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/regression.py">PixelwiseRegression</a> with a ResNet-18 encoder initialised from ImageNet weights. Pretraining and model size also change, so the comparison cannot isolate the effect of context.</li>
+</ul>
+</section>
+<section id="trace-a-batch-through-the-network" class="level2">
+<h2 class="anchored" data-anchor-id="trace-a-batch-through-the-network">Trace a batch through the network</h2>
+<p>In <strong>Train and select weights</strong>, a GPU batch has shape <code>[16, 4, 192, 192]</code>. We standardise each band with statistics estimated on the training split. The network returns <code>[16, 1, 192, 192]</code>. Remove just the output channel to match the height and Boolean mask tensors.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> <span class="va">self</span>.net(x).squeeze(<span class="dv">1</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> (pred <span class="op">-</span> y).<span class="bu">abs</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> (error <span class="op">*</span> mask).<span class="bu">sum</span>() <span class="op">/</span> mask.<span class="bu">sum</span>().clamp_min(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A raw prediction of 1.8 represents 18 m. This choice keeps network outputs near unit scale. It is independent of how the lidar file stores heights. We keep the output linear during training and clip negative estimates to zero when making maps.</p>
+<p>The denominator counts valid pixels. Dividing by the whole image would make a batch full of excluded pixels look unusually accurate. A small Lightning module wraps both networks so they use the same loss.</p>
+<p>Each epoch samples one random crop per training patch. We save the weights with the lowest average validation batch loss on fixed centre crops. For the final comparison we restore those weights and predict every pixel of the full test patches.</p>
+</section>
+<section id="would-you-trust-the-map-for-tall-trees" class="level2">
+<h2 class="anchored" data-anchor-id="would-you-trust-the-map-for-tall-trees">Would you trust the map for tall trees?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/canopy-maps.png" class="img-fluid figure-img" alt="A wooded patch between fields. The median gives a blank map. The MLP and U-Net pick out woodland, but the tall band in the south-west appears blue on the U-Net error map."></p>
+<figcaption>One test patch chosen for its mix of open land and tall canopy. The dashed line locates the profile below. The height panels share a scale. Blue on the error map means too low and red means too high.</figcaption>
+</figure>
+</div>
+<p>Start at the left edge of the dashed line and walk east. At about 95 m both lidar and U-Net jump from near zero to roughly 15 m. The woodland edge is easy to locate. Keep going to 230 m.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/canopy-profile.png" class="img-fluid figure-img" alt="Lidar peaks at about 29 metres around 230 metres east, where the U-Net reaches only about 18 metres. Both curves drop to zero near 310 metres."></p>
+<figcaption>Height along row 128. The network misses both a tall peak and the sharp dip immediately after it.</figcaption>
+</figure>
+</div>
+<p>A survey team filtering the map at 20 m could walk straight past that peak. Is it an isolated mistake?</p>
+<section id="score-all-128-test-patches" class="level3">
+<h3 class="anchored" data-anchor-id="score-all-128-test-patches">Score all 128 test patches</h3>
+<p>Define the <strong>residual</strong> as prediction minus lidar height. Mean absolute error (MAE) averages its magnitude. Root mean squared error (RMSE) squares the residuals before averaging and taking the square root, giving large misses more influence. Bias is the signed mean, so overestimates can cancel underestimates.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">MAE (m)</th>
+<th style="text-align: right;">RMSE (m)</th>
+<th style="text-align: right;">Bias (m)</th>
+<th style="text-align: right;"><span class="math inline">\(R^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Training median (0 m)</td>
+<td style="text-align: right;">6.024</td>
+<td style="text-align: right;">9.805</td>
+<td style="text-align: right;">−6.024</td>
+<td style="text-align: right;">−0.606</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spectral MLP</td>
+<td style="text-align: right;">2.627</td>
+<td style="text-align: right;">4.550</td>
+<td style="text-align: right;">−1.162</td>
+<td style="text-align: right;">0.654</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TorchGeo U-Net</td>
+<td style="text-align: right;">2.021</td>
+<td style="text-align: right;">3.612</td>
+<td style="text-align: right;">−0.637</td>
+<td style="text-align: right;">0.782</td>
+</tr>
+</tbody>
+</table>
+<p>The CPU run scored 8,215,982 of 8,388,608 pixels. Each valid pixel has equal weight. <span class="math inline">\(R^2\)</span> measures the fraction of squared error removed compared with always predicting the test mean. The training median scores below zero because it does worse under squared error than that reference.</p>
+<p>The U-Net cuts MAE by 0.606 m compared with the spectral MLP. But 4,431,120 of the scored pixels have less than 2 m of vegetation height. Let’s group the errors by <strong>measured</strong> height to see what the overall figure hides.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Lidar height</th>
+<th style="text-align: right;">Pixels</th>
+<th style="text-align: right;">U-Net MAE (m)</th>
+<th style="text-align: right;">Bias (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Below 2 m</td>
+<td style="text-align: right;">4,431,120</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">+0.30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 to under 5 m</td>
+<td style="text-align: right;">447,341</td>
+<td style="text-align: right;">3.29</td>
+<td style="text-align: right;">+0.54</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5 to under 15 m</td>
+<td style="text-align: right;">1,908,685</td>
+<td style="text-align: right;">2.83</td>
+<td style="text-align: right;">+0.32</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">15 to under 25 m</td>
+<td style="text-align: right;">1,291,361</td>
+<td style="text-align: right;">4.88</td>
+<td style="text-align: right;">−4.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">25 m and above</td>
+<td style="text-align: right;">137,475</td>
+<td style="text-align: right;">11.38</td>
+<td style="text-align: right;">−11.38</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/regression/canopy-density.png" class="img-fluid figure-img" alt="A dense cluster near the origin and a broad cloud of predictions below the diagonal for tall canopy. At 35 metres of measured height, many estimates are below 25 metres."></p>
+<figcaption>Counts of measured and estimated height pairs. The dashed diagonal marks perfect agreement. The axes stop at 40 m for display only.</figcaption>
+</figure>
+</div>
+<p>The missed peak is part of a pattern. Tall crowns are rare in training, and similar-looking crowns may differ in height. Either could contribute. To test the first explanation, try sampling more training crops containing tall trees. Compare validation bias above 25 m <strong>and</strong> MAE below 2 m. Improving one group might hurt another.</p>
+<p>For the original survey, use the map to identify woodland and include some sites below the proposed threshold in the field sample. Before ruling out any sites, check how many genuinely tall locations the threshold misses on independent local measurements.</p>
+</section>
+<section id="take-a-patch-into-a-gis" class="level3">
+<h3 class="anchored" data-anchor-id="take-a-patch-into-a-gis">Take a patch into a GIS</h3>
+<p>Open <code>canopy-height.tif</code> and <code>canopy-residual.tif</code> together. Both preserve the SPOT grid and store metres. Give the residual layer a diverging colour scale centred on zero. The notebook writes −9999 as no-data in both files so their footprints match. You can predict from optical imagery alone once trained. Producing a residual map still requires reference heights.</p>
+</section>
+</section>
+<section id="exercise" class="level2">
+<h2 class="anchored" data-anchor-id="exercise">Exercise</h2>
+<p>Four pixels have reference heights of 0, 20, 25 and missing. Predictions are 2, 17, 18 and 30 m. Calculate MAE, RMSE and bias. Which prediction contributes most to squared error?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your calculation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Keep the genuine zero and drop the missing measurement. The residuals are <span class="math inline">\(+2\)</span>, <span class="math inline">\(-3\)</span> and <span class="math inline">\(-7\)</span> m.</p>
+<ul>
+<li>MAE is <span class="math inline">\((2+3+7)/3 = 4\)</span> m.</li>
+<li>RMSE is <span class="math inline">\(\sqrt{(4+9+49)/3} \approx 4.55\)</span> m.</li>
+<li>Bias is <span class="math inline">\((2-3-7)/3 \approx -2.67\)</span> m.</li>
+</ul>
+<p>The 25 m crown contributes 49 of the 62 square metres of squared error. Including the missing measurement as zero would invent a 30 m error.</p>
+</div>
+</div>
+</div>
+<p><strong>Try a registration error.</strong> Shift the validation heights and masks two pixels east, a distance of 3 m. Drop the uncovered strip and compare the original and shifted errors on the same valid pixels. Look at forest edges first. Which changes more, a pixel inside a uniform field or one beside a tall crown?</p>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/fajwel/Open-Canopy">Open-Canopy reference implementation</a> includes the lidar processing and full benchmark. Compare its evaluation masks and geographic coverage with this single-scene exercise.</li>
+<li><a href="https://github.com/facebookresearch/HighResCanopyHeight">HighResCanopyHeight</a> provides evaluation code for fine-resolution canopy mapping from RGB imagery. Explore how the authors compare predictions with airborne lidar at new sites.</li>
+<li><a href="https://gedi.umd.edu/mission/technology/">NASA’s GEDI instrument</a> records the distribution of reflected laser energy within footprints from the International Space Station. A relative height percentile from a waveform describes a different area and statistic from our 1.5 m maximum. <a href="https://github.com/langnico/GEDI-BDL">GEDI-BDL</a> explores estimating height and uncertainty from waveforms. The <a href="https://github.com/langnico/global-canopy-height-model">global canopy height model</a> shows how sparse observations can supervise a continuous optical map.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The CPU run took 190 seconds with cached data and weights, including 8 seconds fitting the MLP and 142 seconds fitting the U-Net. It used eight epochs on 128 × 128 crops and selected epochs five and seven respectively. The Colab GPU path uses 16 epochs, 192 × 192 crops and mixed precision. GPU timing and scores remain unverified. This is a course subset of one scene. Performance in other regions remains an open question.</p>
+<p>Images and targets adapted from Open-Canopy by Fogel et al., SPOT 6/7 via DINAMIS and IGN LiDAR HD, France, 2022, under the <a href="https://github.com/etalab/licence-ouverte">Open Licence 2.0</a>. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/images/regression/ATTRIBUTION.md">figure credits</a> and <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#canopy-height-evidence">sampling and run notes</a>. AI assisted with drafting, code and figures. Independent review is pending.</p>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-fogel2024" class="csl-entry" role="listitem">
+<span class="nocase">Fogel, Fajwel, Yohann Perron, Nikola Besic, et al.</span> 2024. <em><span>Open-Canopy</span>: Towards Very High Resolution Forest Monitoring</em>. <a href="https://doi.org/10.48550/arXiv.2407.09392">https://doi.org/10.48550/arXiv.2407.09392</a>.
+</div>
+<div id="ref-ronneberger2015" class="csl-entry" role="listitem">
+Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net</span>: Convolutional Networks for Biomedical Image Segmentation.”</span> <em>Medical Image Computing and Computer-Assisted Intervention</em>. <a href="https://arxiv.org/abs/1505.04597">https://arxiv.org/abs/1505.04597</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
