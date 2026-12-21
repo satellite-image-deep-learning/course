@@ -1,5 +1,262 @@
-# Super-resolution
+---
+title: "Can we trust the extra detail?"
+subtitle: "Evaluating Sentinel-2 super-resolution with ESA OpenSR"
+toc: true
+---
 
+A farm manager wants to trace the narrow track that joins the road at the bottom of this image. You have one Sentinel-2 observation and a model that promises four times finer sampling. Would you use the result to draw the track? Would you use it to count the trees beside it?
 
+![The same 480 m square in five reconstructions and an aerial reference. Cover the bottom right panel and pick the image you would use for mapping. Then check the trees in the upper right.](images/super-resolution/sr-comparison.png){fig-alt="Nearest neighbour shows a blocky track between fields. OpenSR traces the bend sharply, but the clumps of trees look different in the NAIP aerial photograph."}
 
+You’ll run two pretrained networks and three interpolation methods, test the extra detail against aerial imagery and decide whether it changes a vegetation estimate. Start with basic PyTorch tensors and the [clouds lesson](clouds.qmd) for reflectance and vegetation indices.
 
+[Open the super-resolution lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/super-resolution.ipynb){.btn .btn-primary}
+
+Choose a fresh GPU runtime. Allow 2 GB on disk plus packages. CUDA uses all 62 pairs (1.27 GB). The CPU run uses eight (1.15 GB). Most of the download is a single diffusion checkpoint. To reproduce the chapter’s scene selection on GPU, set `full = False` in **Fetch matching footprints**.
+
+## How much does one pixel tell us?
+
+**Ground sampling distance** is the distance on the ground between the centres of adjacent pixels. Sentinel-2 samples red, green, blue and near infrared (NIR) every 10 m. On a 2.5 m grid the same area contains four times as many rows and columns. That gives **16 estimates for every original pixel**.
+
+Consider a simplified sensor that averages each group of 16 values. A uniform patch with reflectance 0.20 gives the same measurement as a patch with eight values of 0.10 and eight of 0.30. Arrange the bright pixels in a stripe, a square or a chequerboard. The measurement is still 0.20.
+
+Real optics also spread light across neighbouring pixels before sampling. Reversing the process is an **ill-posed inverse problem**. Many scenes can explain one observation. A learned model uses patterns from its training images to choose among them.
+
+In **single-image super-resolution** we have one acquisition. Multi-image methods can exploit small differences in viewing position between dates if the surface is stable. Pansharpening uses a finer panchromatic observation to guide the colour bands. Neither extra source of information enters this experiment.
+
+## What counts as a reference?
+
+[OpenSR-Test](https://huggingface.co/datasets/isp-uv-es/opensr-test) pairs satellite and aerial images covering the same ground [@aybar2024opensr]. Our example, ROI_02524, was captured by Sentinel-2 and the US National Agriculture Imagery Program (NAIP) on 1 May 2020.
+
+| Stage | Shape in channels × rows × columns | Grid |
+|:--|:--|:--|
+| Sentinel-2 Level-2A surface reflectance | 4 × 121 × 121 | 10 m |
+| Reflected border for the networks | 4 × 128 × 128 | 10 m |
+| Network prediction | 4 × 512 × 512 | 2.5 m |
+| Prediction after removing padding, and NAIP reference | 4 × 484 × 484 | 2.5 m |
+| Central region used for scores | 4 × 452 × 452 | 2.5 m |
+
+In **Check the grids**, read B04, B03, B02 and B08 in that order. Both files store values scaled by 10,000. The reference is an aerial image resampled onto the finer grid and adjusted to resemble Sentinel-2 radiometry. This **harmonisation** makes spectral comparisons easier, but it also builds some colour agreement into the reference.
+
+Check the coordinate reference system, extent, transform and dates before scoring. All 62 footprints match, but 17 pairs carry different dates. Even on the same day, shadows move. A discrepancy could come from the model, a real scene change or residual misalignment.
+
+An alternative exercise would blur and shrink a Sentinel-2 image, then ask the model to recover the original. That gives us a known target at 10 m. Success on the blur we chose would still leave the question of real 2.5 m detail open.
+
+## 1. Which image looks best?
+
+The first three methods have no learned parameters. **Nearest neighbour** copies the nearest sample. **Bilinear** averages four neighbours with weights set by distance. **Bicubic** uses a wider neighbourhood and can overshoot at sharp edges.
+
+[**SEN2SR Lite**](https://github.com/ESAOpenSR/SEN2SR) uses a convolutional neural network (CNN) to estimate finer patterns. A Fourier constraint brings broad variations in brightness back towards the input. Given the same input, this model gives a single reconstruction.
+
+[**OpenSR LDSR-S2**](https://github.com/ESAOpenSR/opensr-model) uses latent diffusion [@donike2025]. The model encodes the observation, starts from random noise and uses the encoded image to guide denoising in a compressed representation. A decoder turns the result into four reflectance bands. We use the V1 checkpoint with three DPM-Solver++ steps and a final correction called back-projection. We’ll test what this correction achieves in experiment 3.
+
+In **Which image looks best?**, reflect three input pixels above and to the left and four below and to the right. After prediction, remove $3 \times 4 = 12$ pixels from the first two edges and $4 \times 4 = 16$ from the others. The aerial image stays out of both models.
+
+Switch methods below. The aerial reference and colour scale stay fixed. The right panel averages absolute differences over the four bands. Bright pixels mark larger errors. Follow the pale track, then the dark strip of trees just west of it.
+
+::: {.panel-tabset}
+
+### Nearest
+
+![](images/super-resolution/detail-nearest.png){fig-alt="Repeated square samples at the road junction, shown beside the aerial reference and the absolute error map."}
+
+### Bilinear
+
+![](images/super-resolution/detail-bilinear.png){fig-alt="Blending neighbours softens the track and leaves errors along its edges."}
+
+### Bicubic
+
+![](images/super-resolution/detail-bicubic.png){fig-alt="The curve is visible but the small trees on the right still form a blur."}
+
+### SEN2SR Lite
+
+![](images/super-resolution/detail-lite.png){fig-alt="Lite sharpens the track while retaining smooth field interiors."}
+
+### OpenSR
+
+![](images/super-resolution/detail-opensr.png){fig-alt="The diffusion output adds texture to fields and sharpens the track. The error map still outlines the track and patches of trees."}
+
+:::
+
+![Zoom out and display NIR as red, red as green and green as blue. Look for the fine lines crossing the lower fields in the aerial image.](images/super-resolution/sr-infrared.png){fig-alt="Three false-colour views show similar broad red patterns but much finer field texture in the aerial reference."}
+
+## 2. Which image matches the reference?
+
+The lab scores each scene separately, leaving out a further 16 fine pixels at each edge to reduce boundary effects. It measures the original numerical outputs before the display stretch. Each scene contributes equally to the table.
+
+| Measure | Calculation | What can it miss? |
+|:--|:--|:--|
+| Mean absolute error (MAE) | Average the absolute differences over bands and pixels. Lower is better. | The same average can hide a missing road. |
+| Peak signal-to-noise ratio (PSNR) | With peak reflectance 1, use $-10\log_{10}(\mathrm{MSE})$ where MSE is mean squared error. Higher is better. | Smoothing can score well when fine details are uncertain. |
+| Structural similarity (SSIM) | Compare local brightness, contrast and structure in each band and average the scores. Higher is better. | A small shift can reduce agreement. |
+| Spectral angle (SAM) | Measure the angle in degrees between two four-band vectors at each pixel, then average. Lower is better. | Doubling all four values leaves the angle unchanged. |
+
+### Eight-scene results
+
+| Method | MAE ↓ | PSNR (dB) ↑ | SSIM ↑ | SAM (°) ↓ |
+|:--|--:|--:|--:|--:|
+| Nearest | 0.00810 | 38.13 | 0.901 | 1.80 |
+| Bilinear | 0.00769 | 38.66 | 0.909 | 1.69 |
+| Bicubic | 0.00740 | 39.01 | 0.914 | 1.61 |
+| SEN2SR Lite | **0.00714** | **39.33** | **0.920** | **1.56** |
+| OpenSR | 0.00778 | 38.61 | 0.910 | 1.83 |
+
+**Lite had the smallest average error.** OpenSR produced a particularly crisp track, yet its whole-scene MAE exceeded bicubic on all eight scenes. This small selection covers several landscapes chosen from reference thumbnails. The ordering could change on other scenes.
+
+![Each dot is a scene and each orange bar is the mean. Read the left chart downwards for lower error and the right chart upwards for higher structural similarity.](images/super-resolution/sr-spread.png){fig-alt="The spread of scores across scenes is much larger than the differences between method averages."}
+
+Compare methods in pairs. Subtract bicubic MAE from OpenSR MAE **on each scene** before averaging. The difference was +0.00038 reflectance units. Resampling those eight differences 2,000 times gave a central 95% interval of +0.00024 to +0.00051. This illustrates how much the result depends on the selected scenes. Counting millions of neighbouring pixels as independent trials would give a misleading impression of certainty.
+
+![The smallest and largest gaps in whole-scene MAE. On the bottom row, follow the faint diagonal line from the top of the aerial image towards the bottom right. Can you trace it confidently in either estimate?](images/super-resolution/sr-extremes.png){fig-alt="ROI 08872 has a road visible in all panels. In ROI 00006 a long diagonal line is distinct only in the reference."}
+
+### Did the model add the right detail?
+
+OpenSR-Test asks three questions. **Consistency** measures agreement with the original observation. **Synthesis** measures departure from a bilinear enlargement. **Correctness** compares that departure with the aerial reference. Even nearest neighbour creates high-frequency edges at block boundaries, so a large synthesis value alone is ambiguous.
+
+For each pixel the lab measures the distances between the prediction, the bilinear enlargement and the aerial reference. OpenSR-Test uses their relative sizes to classify the change.
+
+- **Improvement** means the estimate moves towards the reference.
+- **Omission** means it stays close to the enlargement where the reference contains additional information.
+- **Potential hallucination** means it departs from the enlargement in a way the reference does not support.
+
+![Teal marks improvement, gold omission and pink potential hallucination. Navy pixels fall outside the comparison. Look at the long vertical boundary on the left of the OpenSR map.](images/super-resolution/sr-correctness.png){fig-alt="Bicubic has mostly gold marks. Lite adds patches of teal and pink. OpenSR adds more of both along the field edges."}
+
+To concentrate on informative changes, the lab finds the 75th percentile of bilinear-to-reference errors. It selects pixels where any of the three distances exceeds that threshold. The first percentage column divides selected pixels by all scored pixels. The remaining percentages divide each class count by **that method’s selected pixels** within each scene. We average those fractions across scenes.
+
+| Method | Selected | Improvement | Omission | Potential hallucination |
+|:--|--:|--:|--:|--:|
+| Nearest | 32.0% | 6.6% | 80.2% | 13.2% |
+| Bilinear | 25.1% | 0.1% | 99.8% | 0.1% |
+| Bicubic | 26.9% | 1.3% | 97.5% | 1.1% |
+| SEN2SR Lite | 28.6% | 8.3% | 86.0% | 5.7% |
+| OpenSR | 32.9% | 12.3% | 71.5% | 16.2% |
+
+OpenSR has the highest share of improvements and the highest share of suspected hallucinations. These labels flag pixels to inspect. They cannot tell us how many buildings are real. Bilinear is also the internal baseline, so its near-total omission score on selected pixels follows from the definition.
+
+### What if the images are slightly misaligned?
+
+Keep the NAIP reference fixed and move the same OpenSR prediction to the right. The scores use a fixed 452 × 452 region of ROI_02524. The panels show a crop within it. Watch the bright outlines in the error map.
+
+::: {.panel-tabset}
+
+### 0 pixels
+
+![](images/super-resolution/sr-shift-0.png){fig-alt="The original estimate and reference with an unshifted error map."}
+
+**0 m** · PSNR 35.88 dB · SSIM 0.853
+
+### 1 pixel
+
+![](images/super-resolution/sr-shift-1.png){fig-alt="A 2.5 metre displacement increases errors near the track."}
+
+**2.5 m** · PSNR 35.14 dB · SSIM 0.837
+
+### 2 pixels
+
+![](images/super-resolution/sr-shift-2.png){fig-alt="A five metre displacement makes errors along the track more pronounced."}
+
+**5 m** · PSNR 34.05 dB · SSIM 0.811
+
+### 4 pixels
+
+![](images/super-resolution/sr-shift-4.png){fig-alt="Two bright lines flank the displaced track after shifting ten metres."}
+
+**10 m** · PSNR 32.18 dB · SSIM 0.760
+
+:::
+
+The reconstruction contains exactly the same features in every tab. A shift of just one output pixel costs 0.74 dB here. Check registration before attributing a score difference to the model.
+
+## 3. Can we recover the original observation?
+
+In **Do the fine pixels reproduce the original?**, average each 4 × 4 block of reflectance estimates and compare it with the native 10 m pixel. **Back-projection** computes this discrepancy and feeds a correction back into the fine image. With the chosen OpenSR settings the correction directly targets block averages.
+
+![The three maps use one scale. The OpenSR panel is almost black because the model explicitly corrects for this reduction.](images/super-resolution/sr-consistency.png){fig-alt="Bicubic and Lite leave visible residuals at field boundaries. OpenSR has almost zero block-average residual."}
+
+| Method | 4 × 4 average MAE | Antialiased bilinear reduction MAE |
+|:--|--:|--:|
+| Nearest | <0.000001 | 0.001993 |
+| Bilinear | 0.001999 | 0.002674 |
+| Bicubic | 0.000983 | 0.001787 |
+| SEN2SR Lite | 0.000777 | 0.001209 |
+| OpenSR | <0.000001 | 0.001188 |
+
+Nearest neighbour passes the first test too. It simply repeats every input value 16 times. OpenSR-Test uses an antialiased bilinear reduction that mixes neighbouring blocks. Changing the assumed sensor response changes the measured consistency. Neither operator captures all the optics of Sentinel-2.
+
+## 4. Which details change between runs?
+
+The CNN gives one prediction. The diffusion model can give many, because sampling starts with noise. In **Where does diffusion vary?**, change only the seed. Compute the standard deviation across predictions in each band, then average those four values. Compare this map with the absolute error of the **mean prediction** against NAIP.
+
+![Look at the junction near the lower left. The location of the track is stable across draws, yet the rightmost panel shows a bright error outline. Both lower heat maps use the same scale.](images/super-resolution/sr-seeds.png){fig-alt="Three reconstructions from seeds 42, 43 and 44 look alike at first glance. Spread is low in the field interior. A pronounced error follows the track even where spread is modest."}
+
+Across the example scene, the correlation between pixel spread and error was **0.40**. Some uncertain edges coincide with larger errors. But the model can produce a similar texture repeatedly in the wrong location. Treat the spread as a reason to inspect a region. Three draws on one scene cannot establish a calibrated confidence level.
+
+On GPU the notebook repeats this experiment with five seeds on three scenes. Compare the correlations. Would you use a single uncertainty threshold for all three landscapes?
+
+## 5. Would the vegetation decision change?
+
+Suppose a grower wants the fraction of land with a normalised difference vegetation index (NDVI) above 0.4. We’ll use that threshold to illustrate a decision. Its meaning depends on the crop, season and background.
+
+$$
+\mathrm{NDVI}=\frac{\mathrm{NIR}-\mathrm{red}}{\mathrm{NIR}+\mathrm{red}}
+$$
+
+In **Would the vegetation decision change?**, compute the index from each reconstruction and from the aerial reference. Require nonnegative red and NIR and a positive denominator in every method. All pixels in the scored regions passed this check on the CPU run.
+
+![Compare the narrow strip of vegetation in the upper left. The fine grid traces it more sharply. Check how the surrounding field texture compares with NAIP.](images/super-resolution/sr-ndvi.png){fig-alt="Native, bicubic, OpenSR and aerial NDVI show the same broad pattern, with differences at the edges of green strips and along tracks."}
+
+We use the strongest quarter of reference NDVI gradients as a proxy for boundaries. These pixels include tree lines and roads as well as field edges. Bias is predicted NDVI minus reference NDVI, averaged over pixels. Absolute error prevents positive and negative differences from cancelling.
+
+| Method | NDVI bias | NDVI MAE | Boundary MAE | Area above 0.4 |
+|:--|--:|--:|--:|--:|
+| Native Sentinel-2 | −0.0018 | 0.0324 | 0.0535 | 54.27% |
+| Bilinear | −0.0022 | 0.0307 | 0.0492 | 54.43% |
+| Bicubic | −0.0018 | 0.0294 | 0.0477 | 54.19% |
+| SEN2SR Lite | −0.0016 | **0.0283** | **0.0461** | 54.24% |
+| OpenSR | −0.0013 | 0.0307 | 0.0489 | 54.27% |
+| NAIP reference | — | — | — | 54.15% |
+
+For the native comparison, repeat each 10 m index value over its 16 fine cells. This preserves the native area fraction. Native and OpenSR agree on the total to two decimal places, yet their boundary errors differ. If the farm manager only wants total area, the native result is already close here. A boundary map needs a separate spatial check.
+
+![This example has many pixels just above NDVI 0.2. The dotted line marks the decision threshold. The histograms summarise counts and discard location.](images/super-resolution/sr-distribution.png){fig-alt="The four NDVI histograms have similar peaks and cross the decision threshold at similar heights."}
+
+### Why does back-projection leave an NDVI error?
+
+OpenSR returned the original band averages almost exactly. But the mean of the fine NDVI values differed from the native index by 0.00072 on average in absolute terms. A ratio of averages and an average of ratios answer different questions.
+
+::: {.callout-note}
+## Try it with two equal areas
+
+One half has NIR 0.50 and red 0.10. The other has NIR 0.10 and red 0.10. Calculate the average of the two NDVI values. Now average the bands first and calculate one NDVI. Which result would a sensor that averages reflectance report?
+:::
+
+::: {.callout-tip collapse="true"}
+## Check your answer
+
+The individual indices are 0.667 and 0, giving an average of 0.333. The averaged bands are 0.30 and 0.10, giving an index of 0.50. The simplified sensor reports the latter after converting the averaged reflectances to NDVI. Only the second calculation gives more weight to the brighter half.
+:::
+
+## What would you put on a map?
+
+Return to the track. The diffusion image is useful for suggesting where to look. Verify a mapped feature against another observation before relying on its exact position or counting individual trees. If you need a classification or detection product, evaluate that task directly with independent labels at the intended scale.
+
+The lab saves a four-band GeoTIFF in red, green, blue and NIR order. Its metadata records the source, method, seed and sampling. For a larger scene, process overlapping tiles and discard unreliable margins. Keep the upper-left corner fixed and divide both pixel dimensions by four. Check seams and the exported bounds against the source.
+
+**A 2.5 m grid describes the spacing of the output.** What you can reliably map depends on the sensor, the model and the evidence you have for that particular feature.
+
+## Further reading
+
+- [ESA OpenSR’s diffusion model](https://github.com/ESAOpenSR/opensr-model) documents conditioning, sampling and back-projection. The canonical V1 weights allow direct inference on the four native 10 m bands.
+- [OpenSR-Test](https://github.com/ESAOpenSR/opensr-test) describes the benchmark’s consistency, synthesis and correctness measures. Its other datasets allow checks on different sensors and landscapes.
+- [SEN2SR](https://github.com/ESAOpenSR/SEN2SR) extends the workflow to 20 m bands. [OpenSR SRGAN](https://github.com/ESAOpenSR/SRGAN) offers a different way to encourage realistic textures. A discriminator learns to distinguish generated examples from real ones during training.
+- [Building segmentation at different resolutions](https://github.com/ESAOpenSR/Segmentation-Models-Benchmark) offers a way to test downstream utility. Check that methods share test footprints before comparing scores.
+
+## Run notes and credits
+
+The eight-scene lab took 159 seconds on an Apple M1 Pro CPU with cached assets, including 125 seconds after imports. Mean inference time per scene was 0.089 s for Lite and 11.46 s for diffusion. The three interpolation methods each averaged under 0.002 s. The timings include the first call and exclude model loading. We used Python 3.12, PyTorch 2.16.0, opensr-model 1.2.3, sen2sr 0.8.5 and opensr-test 1.3.3. The full GPU run targets a few minutes on Colab. Independent Colab verification and GPU timing are pending.
+
+The notebook writes `sr-opensr.tif` for the first scene at seed 42, `sr-scores.csv` for the paired comparisons and `sr-seeds.csv` for the repeats. We used pretrained models without fitting or tuning them here. Overlap between their training imagery and the benchmark has not been independently ruled out. The scores describe this exercise and should not be presented as an independent leaderboard.
+
+Contains modified Copernicus Sentinel data (2019–2021) and USDA NAIP imagery via [OpenSR-Test](https://huggingface.co/datasets/isp-uv-es/opensr-test) [@aybar2024opensr]. See the [benchmark licence](images/super-resolution/OpenSR-Test-LICENSE.txt), [LDSR-S2 licence](images/super-resolution/OpenSR-Model-LICENSE.txt) and [SEN2SR Lite weights](https://huggingface.co/tacofoundation/SEN2SR) (CC0). AI assisted with the text, code, plots and tests.
+
+## References

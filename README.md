@@ -2,7 +2,7 @@
 
 [Course website](https://satellite-image-deep-learning.github.io/course/) · [Classification lesson](classification.qmd) · [EuroSAT notebook](notebooks/classification.ipynb)
 
-The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. The [data fusion lesson](data-fusion.qmd) combines Sentinel-1 and Sentinel-2 to test what happens when optical observations go missing. The [clouds lesson](clouds.qmd) compares four approaches on CloudSEN12+ and measures the impact on NDVI. Other chapters are works in progress.
+The [Quarto](https://quarto.org/) website publishes static lessons. Notebooks run separately in Colab. The first CPU lab teaches the PyTorch training loop. The [second lab](notebooks/classification-torchgeo.ipynb) uses TorchGeo and Lightning to compare RGB and multispectral inputs. The [segmentation lesson](segmentation.qmd) uses a U-Net to map buildings. The [change detection lesson](change-detection.qmd) uses a shared encoder to find changes between two dates. The [object detection lesson](object-detection.qmd) fine-tunes Faster R-CNN to count aircraft. The [instance segmentation lesson](instance-segmentation.qmd) maps individual fields with U-Net and watershed. The [time-series lesson](time-series.qmd) compares an MLP, LSTM and U-TAE on PASTIS100. The [pixelwise regression lesson](regression.qmd) estimates canopy height using Open-Canopy. The [foundation models lesson](foundation-models.qmd) explores how many labelled fields a frozen OlmoEarth encoder needs. The [SAR lesson](sar.qmd) maps water with Sentinel-1 VV and VH. The [data fusion lesson](data-fusion.qmd) combines Sentinel-1 and Sentinel-2 to test what happens when optical observations go missing. The [clouds lesson](clouds.qmd) compares four approaches on CloudSEN12+ and measures the impact on NDVI. The [super-resolution lesson](super-resolution.qmd) evaluates Sentinel-2 reconstructions against NAIP aerial imagery with ESA OpenSR. Other chapters are works in progress.
 
 ## Build and check
 
@@ -124,6 +124,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Reserve 1 GB of disk space plus packages and about 8 GB of available RAM. The lab caches 700 MB of CloudSEN12+ TIFF pairs and a 27 MB V2 checkpoint in data/cloudsen12. The ImageNet encoder downloads separately. Keep cloud-course.pt for inference and cloud-ndvi.tif for GIS. See [clouds evidence](sources/README.md#clouds-evidence).
+
+## Run the super-resolution lab
+
+Open [super-resolution.ipynb](notebooks/super-resolution.ipynb) in a fresh Colab GPU runtime or use the local CPU setup above.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/super-resolution.ipynb
+```
+
+Allow 2 GB of disk space plus packages. The lab caches OpenSR-Test NAIP pairs and two pretrained models in data/opensr. CUDA downloads 1.27 GB for 62 scenes. CPU downloads 1.15 GB for eight. Set full to False in the notebook for the same small selection on GPU. Save sr-opensr.tif, sr-scores.csv and sr-seeds.csv. See [super-resolution evidence](sources/README.md#super-resolution-evidence).
 
 ## Prepare chapter sources
 
