@@ -193,3 +193,8 @@ sar-*.pt
 sar-water.tif
 /sar-*.png
 /notebooks/sar-*.png
+
+# Paired Sentinel lab
+fusion-*.pt
+/fusion-*.png
+/notebooks/fusion-*.png
