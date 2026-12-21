@@ -1,40 +1,51 @@
 ---
-title: "Welcome"
+title: "Deep learning with satellite and aerial imagery"
+pagetitle: "Welcome"
 aliases: [welcome.html]
+toc: false
 ---
 
-![](images/banner.png){fig-alt="Deep learning with satellite and aerial imagery course banner" width=500}
+**Learn by example with 12 chapters and 13 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
 
-Can you recognise a motorway from a single tile? Could you trace it pixel by pixel, or tell when it was built? Each question calls for a different kind of prediction.
+[Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
-## Start here
+## How to use the course
 
-[**Classify a satellite image**](classification.qmd) with a small convolutional network, then compare RGB and all 13 Sentinel-2 bands using TorchGeo and Lightning. The lesson assumes basic Python and familiarity with tensors. You can follow the worked example without running code, or run the full experiment in a CPU notebook.
+**Working through the course in order?** You’ll need basic Python and some familiarity with tensors. The first notebook walks through a training loop in plain PyTorch. The second introduces TorchGeo and Lightning so you can reuse that workflow to compare colour and multispectral images. Later chapters build on these ideas to handle longer time series, combine sensors and evaluate pretrained models.
 
-[**Map buildings pixel by pixel**](segmentation.qmd) with a U-Net. Check that images and masks line up, fine-tune a model and compare its errors with the reference buildings on held-out aerial photographs.
+**Already have a project in mind?** Pick a question below. Each chapter stands on its own, with a worked example, a notebook and an exercise. You can follow the figures and results without installing anything.
 
-[**Find buildings that changed**](change-detection.qmd) between two dates. Compare a simple colour difference with a shared image encoder, then shift one image to see how misalignment affects the map.
+**Ready to experiment?** Open the notebook in Colab from the chapter page. A CPU is enough for the first lab. Run the example once, then change one thing, such as the input bands or the number of labelled examples. Which mistakes become less common? Keep the [glossary](glossary.qmd) handy as you go.
 
-[**Count aircraft with bounding boxes**](object-detection.qmd) using Faster R-CNN. See why one aircraft can attract several boxes and when suppressing duplicates can hide a neighbour.
+## Find a question {#course-guide}
 
-[**Separate neighbouring fields**](instance-segmentation.qmd) using two seasons of Sentinel-2 imagery. Train a U-Net, grow individual regions with watershed and open the resulting polygons in a GIS.
+### From images to maps
 
-[**Map crops through the seasons**](time-series.qmd) with PASTIS100. Compare a July snapshot, a pixel’s seasonal history and a model that also sees neighbouring pixels.
+1. [**What kind of land does this image show?**](classification.qmd) Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.
+2. [**Where are the buildings?**](segmentation.qmd) Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.
+3. [**Which buildings changed?**](change-detection.qmd) Align two dates and use the same network to extract features from both images.
 
-[**Estimate canopy height**](regression.qmd) in metres from four optical bands. Compare two baselines with a U-Net and use airborne lidar to find where the model misses tall trees.
+### Counting and measuring
 
-[**Classify crops with fewer labels**](foundation-models.qmd) using OlmoEarth. Search for similar fields and compare frozen embeddings with spectral measurements as the label budget grows.
+4. [**How many aircraft are parked here?**](object-detection.qmd) Detect aircraft with bounding boxes and learn how to avoid counting the same one twice.
+5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
+6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
-[**Map water with radar**](sar.qmd) using Sentinel-1. Read VV and VH in decibels, then compare two thresholds and three U-Nets on Sen1Floods11.
+### Crops through time
 
-[**Combine radar and optical imagery**](data-fusion.qmd) to map water with Sentinel-1 and Sentinel-2. Compare early and late fusion, then hide progressively more optical pixels.
+7. [**Which crop is growing here?**](time-series.qmd) Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.
+8. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.
 
-[**Detect clouds and shadows**](clouds.qmd) in Sentinel-2 imagery. Compare four masks and measure how much of a vegetation map survives each filtering decision.
+### Radar and optical imagery
 
-[**Evaluate super-resolution**](super-resolution.qmd) by comparing five ways to map Sentinel-2 onto a 2.5 m grid. Check new detail against aerial imagery and test whether it changes a vegetation map.
+9. [**Where is the water when clouds hide the ground?**](sar.qmd) Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.
+10. [**Are two satellites better than one?**](data-fusion.qmd) Combine radar and optical imagery, then test what happens as optical observations disappear.
 
-Keep the [glossary](glossary.qmd) handy as you work. The remaining chapters are drafts or planned topics. Each lesson will stand on its own.
+### Image quality
 
-## Contribute
+11. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
+12. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
 
-Robin Cole started this open course. Visit the [course repository](https://github.com/satellite-image-deep-learning/course) to suggest a correction or help develop a chapter. The classification, segmentation, change detection, object detection, instance segmentation, time series, pixelwise regression, foundation model, SAR, data fusion, clouds and super-resolution lessons used AI assistance for drafting and code. See each chapter for its testing status.
+## About the course
+
+Robin Cole created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.

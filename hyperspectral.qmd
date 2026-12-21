@@ -1,5 +1,6 @@
-# Hyperspectral
+---
+title: "Hyperspectral imagery"
+search: false
+---
 
-
-
-
+This page is a draft. For a worked example, see [the RGB and multispectral comparison](classification.qmd).

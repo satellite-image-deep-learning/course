@@ -1,4 +1,6 @@
-# Image preprocessing
+---
+title: "Image preprocessing"
+search: false
+---
 
-
-
+This page is a draft. For a worked example, see [the cloud and shadow masking example](clouds.qmd).

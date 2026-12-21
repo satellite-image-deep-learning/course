@@ -1,12 +1,17 @@
-# Glossary
+---
+title: "Glossary"
+toc: true
+---
+
+## Imagery and evaluation
 
 **Band**
 
 Measurements from one range of wavelengths. An RGB image uses three colour channels.
 
-**Ground sampling distance**
+**Ground sampling distance (GSD)**
 
-The ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.
+The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.
 
 **Scene and tile**
 
@@ -32,6 +37,8 @@ Correct predictions divided by all predictions. Overall accuracy gives frequent 
 
 Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.
 
+## From images to maps
+
 **Mask**
 
 A grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).
@@ -51,6 +58,8 @@ Aligning images so that pixels at the same grid location refer to the same place
 **Siamese network**
 
 A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.
+
+## Counting and measuring
 
 **Bounding box**
 
@@ -72,38 +81,6 @@ A group of pixels reachable from one another within a mask. The field lab connec
 
 A way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.
 
-**Phenology**
-
-The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.
-
-**Normalised difference vegetation index (NDVI)**
-
-Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.
-
-**Scene classification layer (SCL)**
-
-A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.
-
-**Ground sampling distance (GSD)**
-
-The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.
-
-**Super-resolution**
-
-Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.
-
-**Spectral angle**
-
-The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.
-
-**Top-of-atmosphere reflectance**
-
-Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.
-
-**Temporal attention**
-
-Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.
-
 **Pixelwise regression**
 
 Estimating a continuous quantity at each pixel, such as canopy height in metres.
@@ -119,6 +96,20 @@ A grid of canopy heights above local ground level. The ground elevation can vary
 **Residual**
 
 A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.
+
+## Crops through time
+
+**Phenology**
+
+The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.
+
+**Normalised difference vegetation index (NDVI)**
+
+Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.
+
+**Temporal attention**
+
+Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.
 
 **Foundation model**
 
@@ -139,6 +130,8 @@ A linear classifier or regressor trained on features from a frozen encoder. Free
 **Label efficiency**
 
 How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.
+
+## Radar and optical imagery
 
 **Synthetic aperture radar (SAR)**
 
@@ -175,3 +168,21 @@ Green reflectance minus shortwave infrared reflectance, divided by their sum. Th
 **Modality dropout**
 
 Deliberately hiding an entire input modality on some training examples to teach a model to work when that input is unavailable.
+
+## Image quality
+
+**Scene classification layer (SCL)**
+
+A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.
+
+**Top-of-atmosphere reflectance**
+
+Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.
+
+**Super-resolution**
+
+Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.
+
+**Spectral angle**
+
+The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.

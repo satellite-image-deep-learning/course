@@ -1,4 +1,6 @@
-# Crop-monitoring
+---
+title: "Crop monitoring"
+search: false
+---
 
-
-
+This page is a draft. For a worked example, see [the crop time series example](time-series.qmd).

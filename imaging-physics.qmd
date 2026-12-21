@@ -1,1 +1,6 @@
-## Imaging-physics
+---
+title: "Imaging physics"
+search: false
+---
+
+This page is a draft. For a worked example, see [the explanation of radar backscatter](sar.qmd).

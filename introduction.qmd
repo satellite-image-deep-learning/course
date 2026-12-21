@@ -1,4 +1,10 @@
-# Introduction
+---
+title: "Introduction"
+search: false
+---
+
+This page is a draft. For a worked example, see [the course guide](index.qmd).
+
 Deep learning with satellite imagery is a rapidly growing field that combines the power of artificial intelligence with satellite imagery to tackle complex problems. Satellite imagery has become an important source of information for a variety of industries, including agriculture, climate monitoring, and urban planning. Deep learning algorithms can be applied to satellite imagery to perform tasks such as image classification, object detection, and segmentation. In this chapter, we will explore the fundamental concepts of deep learning and its applications in the context of satellite imagery. We will also discuss some of the challenges and limitations of using deep learning with satellite imagery and explore some of the recent advancements in this field.
 
 # What is satellite imagery?
@@ -31,6 +37,3 @@ Compared to working with regular images found on the interet, working with satel
 - Large range of object sizes
 - Non standard file formats
 - Wide range of imaging modalities including SAR, multispectral, hyperspectral, thermal, etc
-
-
-
