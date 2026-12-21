@@ -152,3 +152,6 @@ building-unet.pt
 levir-change.pt
 /notebooks/change-mask.png
 /change-mask.png
+
+# Aircraft detection lab
+aircraft.pt

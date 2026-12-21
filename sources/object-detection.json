@@ -1,0 +1,53 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Object detection",
+  "pattern": "Airplane-Detection-for-Satellites|pytorch-remote-sensing",
+  "items": [
+    {
+      "line": 1387,
+      "entry": "🟡 [Faster RCNN to detect airplanes](https://github.com/ShubhankarRawat/Airplane-Detection-for-Satellites) · *Aircraft test labels and postprocessing thresholds unclear.*",
+      "links": [
+        "https://github.com/ShubhankarRawat/Airplane-Detection-for-Satellites"
+      ],
+      "assessments": [
+        {
+          "Repository": "shubhankarrawat/airplane-detection-for-satellites",
+          "Rating": "Yellow",
+          "Experiment": "Faster R-CNN aircraft detection",
+          "Reason": "Identify the held-out aircraft annotations and postprocessing thresholds for the comparison.",
+          "Date": "2026-12-15",
+          "Revision": "53ec15cece574d2479de99662f33fa7026feab51",
+          "Source": "https://github.com/shubhankarrawat/airplane-detection-for-satellites/blob/53ec15cece574d2479de99662f33fa7026feab51/README.md",
+          "Related passage": "https://github.com/shubhankarrawat/airplane-detection-for-satellites/blob/53ec15cece574d2479de99662f33fa7026feab51/README.md",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1401,
+      "entry": "🟡 [pytorch-remote-sensing](https://github.com/miko7879/pytorch-remote-sensing) -> Aircraft detection using the 'Airbus Aircraft Detection' dataset and Faster-RCNN with ResNet-50 backbone using pytorch · *Test annotations and scoring thresholds unclear.*",
+      "links": [
+        "https://github.com/miko7879/pytorch-remote-sensing"
+      ],
+      "assessments": [
+        {
+          "Repository": "miko7879/pytorch-remote-sensing",
+          "Rating": "Yellow",
+          "Experiment": "pytorch-remote-sensing — Aircraft detection using the 'Airbus Aircraft Detection' dataset and Faster-RCNN with ResNet-50 backbone using pytorch",
+          "Reason": "Confirm the test annotations and scoring thresholds for the detector.",
+          "Date": "2026-12-15",
+          "Revision": "ccc28ba70ee5d7ca12ef6463fb66b0281bae58fc",
+          "Source": "https://github.com/miko7879/pytorch-remote-sensing/blob/ccc28ba70ee5d7ca12ef6463fb66b0281bae58fc/README.md",
+          "Related passage": "https://github.com/miko7879/pytorch-remote-sensing/blob/ccc28ba70ee5d7ca12ef6463fb66b0281bae58fc/README.md#L6",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Check separate terms in the linked source.",
+          "Terms source": "https://github.com/miko7879/pytorch-remote-sensing/blob/ccc28ba70ee5d7ca12ef6463fb66b0281bae58fc/data/README.md#L25"
+        }
+      ]
+    }
+  ]
+}

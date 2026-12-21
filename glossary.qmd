@@ -38,7 +38,7 @@ A grid of labels aligned to an image. In the building lab each pixel is either b
 
 **Intersection over union (IoU)**
 
-For a target class, divide the number of pixels shared by the prediction and reference by the number in either one. Also called the Jaccard index.
+For a target class, divide the number of pixels shared by the prediction and reference by the number in either one. For boxes, divide the area of overlap by the area of the union. Also called the Jaccard index.
 
 **Dice score**
 
@@ -51,3 +51,11 @@ Aligning images so that pixels at the same grid location refer to the same place
 **Siamese network**
 
 A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.
+
+**Bounding box**
+
+A rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.
+
+**Non-maximum suppression (NMS)**
+
+A rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.
