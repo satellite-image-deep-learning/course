@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" font-family="system-ui, sans-serif" fill="#163349">
+  <title>Three routes from Sentinel-2 observations to a crop map</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#587281"/></marker>
+    <path id="link" marker-end="url(#arrow)" d="M0 0H40" stroke="#587281" stroke-width="2"/>
+    <g id="row"><rect x="14" y="0" width="214" height="78" rx="8" fill="#edf3f6"/><use href="#link" x="234" y="39"/><rect x="282" width="248" height="78" rx="8" fill="#d9f2e9"/><use href="#link" x="536" y="39"/><rect x="584" width="222" height="78" rx="8" fill="#fff0d9"/></g>
+  </defs>
+  <rect width="820" height="342" fill="#fff"/>
+  <g text-anchor="middle" font-size="17">
+    <g font-weight="600" font-size="19"><text x="121" y="27">Input</text><text x="406" y="27">Model</text><text x="695" y="27">Output per example</text></g>
+    <use href="#row" y="43"/><use href="#row" y="142"/><use href="#row" y="241"/>
+    <g font-weight="600">
+      <text x="121" y="77">One pixel</text><text x="406" y="77">MLP</text><text x="695" y="77">One label</text>
+      <text x="121" y="176">One pixel</text><text x="406" y="176">LSTM</text><text x="695" y="176">One label</text>
+      <text x="121" y="275">Whole patch</text><text x="406" y="275">U-TAE</text><text x="695" y="275">A map of labels</text>
+    </g>
+    <g fill="#365265">
+      <text x="121" y="102">10 bands on 16 July</text><text x="406" y="102">Mix spectral bands</text><text x="695" y="102">Repeat for every pixel</text>
+      <text x="121" y="201">10 bands × 16 dates</text><text x="406" y="201">Update memory over time</text><text x="695" y="201">Repeat for every pixel</text>
+      <text x="121" y="300">10 bands × 16 dates</text><text x="406" y="300">Combine space and time</text><text x="695" y="300">128 × 128 pixels</text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,153 @@
-# Time-series
+---
+title: "Which crop is growing here?"
+subtitle: "A year of Sentinel-2 imagery with PASTIS100, LSTM and U-TAE"
+toc: true
+---
 
+A crop survey team wants to map wheat and maize. Follow the fields near the centre of this patch from February to July. Some green up while others turn brown. If two fields look alike in July, could their earlier growth tell them apart?
 
+![One training patch across six dates. Look at how much of the ground disappears behind cloud on 15 August.](images/time-series/season.png){fig-alt="Six natural-colour Sentinel-2 images of the same fields. Several brown plots in April become green by July. Bright cloud obscures most of the last view."}
 
+The [field delineation lesson](instance-segmentation.qmd) asks where one field ends. Here we predict **one crop or background class per pixel for the season**. You will plot seasonal vegetation patterns, compare three ways of making a crop map and examine which dates a temporal attention model emphasises.
 
+[Open the time-series lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/time-series.ipynb){.btn .btn-primary}
+
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Choose a fresh GPU runtime if available. The notebook also runs on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.
+
+## Read the calendar before the images
+
+PASTIS pairs satellite image sequences from France with agricultural parcel labels [@garnot2021]. Its extension PASTIS-R adds Sentinel-1 radar [@garnot2022]. The lab uses the optical Sentinel-2 observations from [TorchGeo's 100-patch subset](https://huggingface.co/datasets/torchgeo/PASTIS-R-100). The archive includes radar data, which you can leave aside.
+
+In section 1, TorchGeo returns an image tensor of shape `[43, 10, 128, 128]` and a label grid of shape `[128, 128]`. The 43 observations run from 24 September 2018 to 19 October 2019. Ten bands, including red edge, near-infrared and shortwave infrared, share a 10 m grid.
+
+**A step is not a fixed amount of time.** The first two observations are five days apart. The gap between 23 November and 17 January is 55 days. We look up acquisition dates by patch ID and check that all 100 calendars agree. That convenient property holds for this subset from one Sentinel-2 tile. For mixed calendars you could pad the sequences, mask the padded dates and pass each patch's dates separately.
+
+The authors' first split configuration assigns whole patches to folds. Within this subset the split looks like this.
+
+| Split | Folds | Patches | Crop classes present |
+|:--|:--|--:|--:|
+| Training | 1, 2, 3 | 48 | 15 |
+| Validation | 4 | 27 | 15 |
+| Test | 5 | 25 | 13 |
+
+Class 0 is background. Classes 1–18 describe agricultural cover, including meadow. Class 19 marks void pixels, which we exclude from losses and metrics. A random pixel split could place adjacent pixels from one field in training and testing. Holding out patches reduces this problem, but one tile and one season cannot establish performance in another region or year.
+
+## What changes through the season?
+
+The timing of growth, flowering and senescence is called **phenology**. To explore it, section 3 calculates the normalised difference vegetation index (NDVI) from the original near-infrared and red values.
+
+$$
+\mathrm{NDVI} = \frac{B08 - B04}{B08 + B04}
+$$
+
+For example, near-infrared of 4,500 and red of 500 give 4,000 / 5,000 = 0.8. We skip negative reflectances and zero denominators in this plot. Calculating the ratio after subtracting a separate mean from each band would change its meaning.
+
+![Seasonal NDVI on sampled training pixels. Lines connect medians. Shading shows the middle half of values at each date.](images/time-series/phenology.png){fig-alt="The winter wheat line rises above 0.8 in spring when corn is below 0.3. In late summer corn reaches about 0.9 while wheat falls near 0.2. Meadow remains comparatively green."}
+
+In early June, the median winter wheat pixel has much higher NDVI than the median maize pixel, labelled *corn* here. By late August the order reverses. Follow the lines back to the previous autumn with care. The label describes the target season. Earlier vegetation at that location could be a previous crop.
+
+### Choose a fair snapshot
+
+A cloudy snapshot would give the single-date model a poor start. Section 2 samples the blue band on a grid in the **training** patches. About 55% of sampled values exceed 1,800 on 1 July, compared with 5% on 16 July and 82% on 15 August. Bright surfaces can also exceed this threshold. Use it to flag dates for inspection, not to identify clouds pixel by pixel.
+
+We choose 16 July as the snapshot and include it in a set of 16 relatively clear observations spanning the season. Both time-series models receive the same dates. All three learn from the ten bands. NDVI is just for exploring the data.
+
+## Three routes to a crop map
+
+![The two pixel models repeat the same operation at every location. U-TAE makes a whole map in one pass.](images/time-series/models.svg){fig-alt="The MLP mixes ten values from one date. The LSTM reads sixteen dates for one pixel. U-TAE uses sixteen dates across a whole patch to predict a grid of labels."}
+
+### One date with an MLP
+
+A multilayer perceptron (MLP) maps ten band values to 64 hidden units and then to 19 class scores. It can use the spectral differences between green vegetation and exposed soil. It has no way to tell whether a field was greener last month.
+
+### One pixel through time with an LSTM
+
+A long short-term memory network (LSTM) updates a memory as it reads a sequence [@hochreiter1997]. At each step, gates control how much information to keep, how much to write and what to expose as the hidden state.
+
+Section 5 appends elapsed days since 1 September 2018 divided by 365 to each ten-band observation. One pixel becomes a sequence of shape `[16, 11]`. In the following lines, the LSTM returns 64 features per date. We average those states over time and classify the resulting vector.
+
+```python
+sequence, _ = self.lstm(x)          # [pixels, 16, 64]
+return self.head(sequence.mean(1))  # [pixels, 19]
+```
+
+Averaging the hidden states still preserves information about the order. Each state has already processed the observations that precede it. The network never sees the pixels next door.
+
+### Neighbouring pixels through time with U-TAE
+
+The [authors' U-Net with Temporal Attention Encoder](https://github.com/VSainteuf/utae-paps/tree/987874e27a98bb399277f2d55eb010744d26f881) combines a spatial encoder with temporal attention [@garnot2021].
+
+1. A shared convolutional encoder extracts features from each date at four spatial scales.
+2. At the coarsest scale, eight attention heads combine observations using their features and acquisition dates. Each location gets its own weights over time.
+3. The decoder upsamples the features. At each resolution, it combines groups of skip-connection channels over time using the attention weights, then merges the result with the decoder features.
+
+A full patch goes in as `[1, 16, 10, 128, 128]`. Three downsampling steps give a 16 × 16 attention grid. The output is `[1, 19, 128, 128]`, one score per class at each original pixel.
+
+## Train and compare
+
+Sections 6–8 standardise inputs using training statistics, give extra weight to rare classes and save each model at its lowest validation loss. Lightning runs the training loops. The notebook reloads the weights in regular PyTorch for prediction.
+
+The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Crops are 64 × 64 on GPU and 48 × 48 on CPU. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.
+
+## How much did the extra dates help?
+
+The local CPU run produced these scores on the 25 test patches. Fit time includes validation during training. It excludes data preparation and final prediction.
+
+| Model | Parameters | Fit time | Accuracy | Mean IoU | Crop mean IoU | Crop macro F1 |
+|:--|--:|--:|--:|--:|--:|--:|
+| July MLP | 1,939 | 5 s | 0.644 | 0.357 | 0.354 | 0.463 |
+| Pixel LSTM | 20,947 | 32 s | 0.748 | 0.494 | 0.490 | 0.602 |
+| U-TAE | 813,817 | 167 s | 0.752 | 0.510 | 0.511 | 0.622 |
+
+Section 8 pools pixel counts across all test patches, excluding void. **Accuracy** divides correct predictions by all scored pixels. For each class, **intersection over union** (IoU) divides correct pixels by the number labelled or predicted as that class. **F1** divides twice the correct count by the sum of the labelled and predicted counts.
+
+Mean IoU gives equal weight to the 14 classes present in the reference, including background. The two crop averages give equal weight to the 13 observed crops. Background pixels incorrectly called maize still count as false positives for maize.
+
+The LSTM gained 0.136 in crop mean IoU over the snapshot. U-TAE gained a further 0.021 over the LSTM and took about five times as long to fit. If the goal is a first map on a tight training budget, the LSTM is a good starting point here. For a survey of a particular crop, check the corresponding row of the notebook's class table.
+
+| Class IoU | July MLP | Pixel LSTM | U-TAE |
+|:--|--:|--:|--:|
+| Soft winter wheat | 0.694 | 0.821 | 0.854 |
+| Maize | 0.634 | 0.731 | 0.822 |
+| Winter rapeseed | 0.313 | 0.843 | 0.730 |
+| Orchard | 0.051 | 0.002 | 0.052 |
+
+U-TAE did best on maize. The LSTM did best on winter rapeseed. All three struggled with orchard. Only 2,148 test pixels are labelled orchard, so a good overall accuracy can hide that failure.
+
+### Look for errors inside fields
+
+![The first test patch. Orange is soft winter wheat, pale pink is potatoes, black is background and white is void. Predictions are hidden wherever the reference is void.](images/time-series/maps.png){fig-alt="A July photograph, reference map and three predictions. The MLP leaves darker pink streaks inside a pale pink field in the upper right. The sequence models produce more uniform predictions there. Some thin black gaps disappear."}
+
+Look at the large pale pink field in the upper right. The snapshot prediction contains streaks of another class. On this patch U-TAE correctly identifies 1,421 of the 1,558 potato pixels. The LSTM finds 1,262 and the MLP finds 1,223. These fractions measure potato recall. To measure IoU, we also need to count how many pixels outside the potato label each model calls potatoes.
+
+Smoother predictions can hide mistakes too. Compare the thin black strip below the pale pink field with the U-TAE map. Predicted crop pixels fill much of that gap.
+
+## Which dates receive attention?
+
+![U-TAE attention for the same patch, averaged over heads and coarse grid locations. The dashed line marks equal weight for all 16 dates.](images/time-series/attention.png){fig-alt="A strip of observations above a bar chart. The highest mean weights occur on 1 June, 19 September and 16 July. Most autumn 2018 observations receive little weight."}
+
+Section 10 requests attention alongside the prediction. On this patch, 1 June has mean weight 0.158, compared with 1 / 16 = 0.0625 for uniform weighting. Some parts of the patch may use that date much more than others. The average hides those differences.
+
+A high attention weight does not establish how much accuracy depends on a date. To investigate that question, remove the observation, retrain with the same split and compare validation scores over several seeds.
+
+::: {.callout-tip collapse="true"}
+## Could we issue this map on 1 June?
+
+The model uses observations through September. Hiding the late images in the figure would still leave future information in the predictions.
+
+For an early-season experiment, keep only dates available by 1 June, choose an available snapshot and recompute band statistics on those training observations. Retrain all three models and select checkpoints on validation patches. Compare winter wheat and maize separately. Which crop suffers more when the model can no longer observe the late rise in maize greenness?
+:::
+
+## Further experiments
+
+- [NASA Harvest's Togo crop mask](https://github.com/nasaharvest/togo-crop-mask) uses a pixel-level time series for a different decision, whether a location is cropland.
+- [PASTIS-R](https://arxiv.org/abs/2112.07558) adds radar observations. Could radar help when clouds obscure the optical sequence? Start by comparing the acquisition calendars.
+- [Published U-TAE weights](https://zenodo.org/records/5172293) accompany the [authors' evaluation code](https://github.com/VSainteuf/utae-paps#inference-with-pre-trained-models). The full model has a different training set, architecture and output head. Our PyTorch version rejected the legacy checkpoint in weights-only mode. The lab uses the authors' architecture code and trains its own weights.
+
+## Run notes and credits
+
+The notebook took 3 minutes 54 seconds on an Apple silicon CPU with data and source code already downloaded. This is one run on a small teaching subset. Independent Colab review and GPU timing are pending. The [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#time-series-evidence) includes versions and split details. Drafting and implementation used AI assistance.
+
+Contains modified Copernicus Sentinel data (2018–2019). [PASTIS-R](https://doi.org/10.5281/zenodo.5735646) by Vivien Sainte Fare Garnot and Loic Landrieu, via TorchGeo's PASTIS-R-100 subset, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/time-series/ATTRIBUTION.md) for transformations and code attribution.
+
+## References

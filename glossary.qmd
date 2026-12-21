@@ -71,3 +71,15 @@ A group of pixels reachable from one another within a mask. The field lab connec
 **Marker-controlled watershed**
 
 A way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.
+
+**Phenology**
+
+The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.
+
+**Normalised difference vegetation index (NDVI)**
+
+Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation.
+
+**Temporal attention**
+
+Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.

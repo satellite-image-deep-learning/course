@@ -31,6 +31,7 @@ website:
       - change-detection.qmd
       - object-detection.qmd
       - instance-segmentation.qmd
+      - time-series.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
@@ -42,7 +43,6 @@ website:
           - hyperspectral.qmd
           - super-resolution.qmd
           - data-fusion.qmd
-          - time-series.qmd
           - clouds.qmd
       - section: "Planned applications"
         contents:

@@ -1,0 +1,76 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Segmentation",
+  "pattern": "VSainteuf/utae-paps|VSainteuf/pastis-benchmark|nasaharvest/togo-crop-mask",
+  "items": [
+    {
+      "line": 243,
+      "entry": "🟡 [An LSTM to generate a crop mask for Togo](https://github.com/nasaharvest/togo-crop-mask) · *Label versions and regional holdout unclear.*",
+      "links": [
+        "https://github.com/nasaharvest/togo-crop-mask"
+      ],
+      "assessments": [
+        {
+          "Repository": "nasaharvest/togo-crop-mask",
+          "Rating": "Yellow",
+          "Experiment": "Togo crop map",
+          "Reason": "The training sources combine hand labels and crowdsourced examples. Match their vintages and regional holdout before evaluating the resulting map.",
+          "Date": "2026-12-15",
+          "Revision": "61da13504faf085b99ddea3d38aadd0b7baecee4",
+          "Source": "https://github.com/nasaharvest/togo-crop-mask/blob/61da13504faf085b99ddea3d38aadd0b7baecee4/README.md",
+          "Related passage": "https://github.com/nasaharvest/togo-crop-mask/blob/61da13504faf085b99ddea3d38aadd0b7baecee4/README.md#L12",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 888,
+      "entry": "🟢 [utae-paps](https://github.com/VSainteuf/utae-paps) -> PyTorch implementation of U-TAE and PaPs for satellite image time series panoptic segmentation",
+      "links": [
+        "https://github.com/VSainteuf/utae-paps"
+      ],
+      "assessments": [
+        {
+          "Repository": "vsainteuf/utae-paps",
+          "Rating": "Green",
+          "Experiment": "U-TAE plus PAPS on PASTIS",
+          "Reason": "The dataset, requirements, pretrained weights and dedicated panoptic training and testing commands are provided together.",
+          "Date": "2026-12-15",
+          "Revision": "987874e27a98bb399277f2d55eb010744d26f881",
+          "Source": "https://github.com/vsainteuf/utae-paps/blob/987874e27a98bb399277f2d55eb010744d26f881/README.md",
+          "Related passage": "https://github.com/vsainteuf/utae-paps/blob/987874e27a98bb399277f2d55eb010744d26f881/README.md#L33",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/vsainteuf/utae-paps/blob/987874e27a98bb399277f2d55eb010744d26f881/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 890,
+      "entry": "🟡 [pastis-benchmark](https://github.com/VSainteuf/pastis-benchmark) · *Corrected loader revision and five-fold runs unclear.*",
+      "links": [
+        "https://github.com/VSainteuf/pastis-benchmark"
+      ],
+      "assessments": [
+        {
+          "Repository": "vsainteuf/pastis-benchmark",
+          "Rating": "Yellow",
+          "Experiment": "PASTIS U-TAE segmentation",
+          "Reason": "Confirm which loader revision and five-fold runs produced the reported score after the bug fix.",
+          "Date": "2026-12-15",
+          "Revision": "43a0eceb9f40a6e6b0863b1a591407877812efcc",
+          "Source": "https://github.com/vsainteuf/pastis-benchmark/blob/43a0eceb9f40a6e6b0863b1a591407877812efcc/README.md",
+          "Related passage": "https://github.com/vsainteuf/pastis-benchmark/blob/43a0eceb9f40a6e6b0863b1a591407877812efcc/README.md#L12",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/vsainteuf/pastis-benchmark/blob/43a0eceb9f40a6e6b0863b1a591407877812efcc/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
