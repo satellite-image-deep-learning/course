@@ -84,6 +84,18 @@ Near-infrared minus red reflectance, divided by their sum. The time-series lab u
 
 A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.
 
+**Ground sampling distance (GSD)**
+
+The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.
+
+**Super-resolution**
+
+Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.
+
+**Spectral angle**
+
+The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.
+
 **Top-of-atmosphere reflectance**
 
 Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.

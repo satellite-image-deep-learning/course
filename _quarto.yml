@@ -4,6 +4,8 @@ project:
     - "*.qmd"
   resources:
     - images/classification/EuroSAT-LICENSE.txt
+    - images/super-resolution/OpenSR-Test-LICENSE.txt
+    - images/super-resolution/OpenSR-Model-LICENSE.txt
     - images/foundation-models/OlmoEarth-Artifact-License.txt
 
 bibliography: references.bib
@@ -38,6 +40,7 @@ website:
       - sar.qmd
       - data-fusion.qmd
       - clouds.qmd
+      - super-resolution.qmd
       - glossary.qmd
       - section: "Course drafts"
         contents:
@@ -45,7 +48,6 @@ website:
       - section: "Planned advanced techniques"
         contents:
           - hyperspectral.qmd
-          - super-resolution.qmd
       - section: "Planned applications"
         contents:
           - urban-mapping.qmd

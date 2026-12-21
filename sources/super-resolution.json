@@ -1,0 +1,122 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Super-resolution",
+  "pattern": "ESAOpenSR|SYNAPSE-SR",
+  "items": [
+    {
+      "line": 2544,
+      "entry": "🟡 [SEN2SR](https://github.com/ESAOpenSR/SEN2SR) -> A Python package to super-resolve Sentinel-2 satellite imagery up to 2.5 meters. · *Radiometric evaluation scenes and reference images unclear.*",
+      "links": [
+        "https://github.com/ESAOpenSR/SEN2SR"
+      ],
+      "assessments": [
+        {
+          "Repository": "esaopensr/sen2sr",
+          "Rating": "Yellow",
+          "Experiment": "SEN2SR Sentinel-2 reconstruction at 2.5 m",
+          "Reason": "Identify the evaluation scenes and reference imagery for the paper’s radiometric comparison.",
+          "Date": "2026-12-15",
+          "Revision": "ffb97ea32e4f1596843eb44215a2fc4e164fa718",
+          "Source": "https://github.com/esaopensr/sen2sr/blob/ffb97ea32e4f1596843eb44215a2fc4e164fa718/README.md",
+          "Related passage": "https://github.com/esaopensr/sen2sr/blob/ffb97ea32e4f1596843eb44215a2fc4e164fa718/README.md#L2",
+          "Code licence indicator": "CC terms",
+          "Licence source": "https://github.com/esaopensr/sen2sr/blob/ffb97ea32e4f1596843eb44215a2fc4e164fa718/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 2546,
+      "entry": "🟡 [Latent-Diffusion Super-Resolution: Sentinel-2](https://github.com/ESAOpenSR/opensr-model) -> Latent diffusion model to SR RGB-NIR of Sentinel-2 by a factor of 4. Features Interactive Colab demo, run the model on your own coordinates immediately. Can be used together with SEN2SR to SR all 10 & 20m bands of S2 to 2.5m. · *Separation of training and evaluation scenes unconfirmed.*",
+      "links": [
+        "https://github.com/ESAOpenSR/opensr-model"
+      ],
+      "assessments": [
+        {
+          "Repository": "esaopensr/opensr-model",
+          "Rating": "Yellow",
+          "Experiment": "OpenSR latent diffusion preview",
+          "Reason": "Confirm that the evaluation scenes were excluded from training before interpreting the preview scores.",
+          "Date": "2026-12-15",
+          "Revision": "47c42f46b442aae8349bdc6cd54a8ddc3cd6c565",
+          "Source": "https://github.com/esaopensr/opensr-model/blob/47c42f46b442aae8349bdc6cd54a8ddc3cd6c565/README.md",
+          "Related passage": "https://github.com/esaopensr/opensr-model/blob/47c42f46b442aae8349bdc6cd54a8ddc3cd6c565/docs/training.md#L196",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/esaopensr/opensr-model/blob/47c42f46b442aae8349bdc6cd54a8ddc3cd6c565/LICENSE",
+          "Reuse notes": "Check separate terms in the linked source.",
+          "Terms source": "https://github.com/esaopensr/opensr-model/blob/47c42f46b442aae8349bdc6cd54a8ddc3cd6c565/docs/training.md#L290"
+        }
+      ]
+    },
+    {
+      "line": 2552,
+      "entry": "🟡 [Remote-Sensing-SRGAN](https://github.com/ESAOpenSR/SRGAN) -> GAN framework for super-resolution of Sentinel-2 and other remote-sensing imagery. It supports arbitrary band counts, configurable generator/discriminator designs, scalable depth/width, and a modular loss system designed for stable GAN training on EO data. · *Full spatial training split unclear.*",
+      "links": [
+        "https://github.com/ESAOpenSR/SRGAN"
+      ],
+      "assessments": [
+        {
+          "Repository": "esaopensr/srgan",
+          "Rating": "Yellow",
+          "Experiment": "SEN2-SR reconstruction",
+          "Reason": "Example inputs and an EMA checkpoint support inference. Establish the complete spatial training partition behind the full reference result.",
+          "Date": "2026-12-15",
+          "Revision": "ee197d911eea339b09ee3d97fffc667a59f854bf",
+          "Source": "https://github.com/esaopensr/srgan/blob/ee197d911eea339b09ee3d97fffc667a59f854bf/README.md",
+          "Related passage": "https://github.com/esaopensr/srgan/blob/ee197d911eea339b09ee3d97fffc667a59f854bf/README.md#L13",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/esaopensr/srgan/blob/ee197d911eea339b09ee3d97fffc667a59f854bf/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 2554,
+      "entry": "🟡 [OpenSR Test](https://github.com/ESAOpenSR/opensr-test) -> A comprehensive benchmark for real-world Sentinel-2 imagery super-resolution · *Distance metrics for original version 020 unclear.*",
+      "links": [
+        "https://github.com/ESAOpenSR/opensr-test"
+      ],
+      "assessments": [
+        {
+          "Repository": "esaopensr/opensr-test",
+          "Rating": "Yellow",
+          "Experiment": "OpenSR-Test Sentinel-2 super-resolution comparison",
+          "Reason": "The published comparison uses dataset version 020. Match its distance metrics to the original table before using the revised benchmark.",
+          "Date": "2026-12-15",
+          "Revision": "b42b1cba8a04b32341044f1f29474e5448499158",
+          "Source": "https://github.com/esaopensr/opensr-test/blob/b42b1cba8a04b32341044f1f29474e5448499158/README.md",
+          "Related passage": "https://github.com/esaopensr/opensr-test/blob/b42b1cba8a04b32341044f1f29474e5448499158/README.md#L89",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/esaopensr/opensr-test/blob/b42b1cba8a04b32341044f1f29474e5448499158/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 2560,
+      "entry": "🟡 [SYNAPSE-SR](https://github.com/SharadhNaidu/synapse-sr) -> physics-consistent single-image super-resolution of Sentinel-2 imagery from 10 m to 2 m, with per-pixel trust maps and calibrated uncertainty · *OpenSR-Test acquisition dates and reference tiles unclear.*",
+      "links": [
+        "https://github.com/SharadhNaidu/synapse-sr"
+      ],
+      "assessments": [
+        {
+          "Repository": "sharadhnaidu/synapse-sr",
+          "Rating": "Yellow",
+          "Experiment": "SYNAPSE-SR reconstruction",
+          "Reason": "Match the fetched imagery dates and reference tiles to the OpenSR-Test evaluation.",
+          "Date": "2026-12-15",
+          "Revision": "6830b8ed055b9a8db1a1fef3a1fdd2ee51a392f7",
+          "Source": "https://github.com/sharadhnaidu/synapse-sr/blob/6830b8ed055b9a8db1a1fef3a1fdd2ee51a392f7/README.md",
+          "Related passage": "https://github.com/sharadhnaidu/synapse-sr/blob/6830b8ed055b9a8db1a1fef3a1fdd2ee51a392f7/README.md#L50",
+          "Code licence indicator": "CC terms",
+          "Licence source": "https://github.com/sharadhnaidu/synapse-sr/blob/6830b8ed055b9a8db1a1fef3a1fdd2ee51a392f7/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
