@@ -165,3 +165,14 @@ fields.geojson
 /instances.png
 /seasons.png
 /labels.png
+
+# PASTIS time-series lab
+pastis-*.pt
+/season.png
+/phenology.png
+/maps.png
+/attention.png
+/notebooks/season.png
+/notebooks/phenology.png
+/notebooks/maps.png
+/notebooks/attention.png
