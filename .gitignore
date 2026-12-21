@@ -147,3 +147,8 @@ building-split.csv
 building-unet.pt
 /notebooks/buildings.png
 /buildings.png
+
+# LEVIR-CD lab outputs
+levir-change.pt
+/notebooks/change-mask.png
+/change-mask.png
