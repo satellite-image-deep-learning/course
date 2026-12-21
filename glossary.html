@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>glossary – Deep learning with satellite &amp; aerial imagery</title>
+<title>Glossary – Deep learning with satellite &amp; aerial imagery</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -36,6 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
+<link href="./super-resolution.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -48,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-8008bdd17be4273e3894980ae290712a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-4413bf5d0499e8b3322954853859711d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-89e0f715be9a5e9779847328c149e9b7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a168979f24ce78ee7aaa17f40f2b709c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,7 +83,7 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-sidebar docked fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -313,94 +314,28 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Welcome</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Classifying satellite images</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Mapping buildings with semantic segmentation</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Which buildings changed?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">How many aircraft are parked here?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Where does one field end and another begin?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Which crop is growing here?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">How tall is the canopy?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">How many labelled fields do we need?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Where is the water?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Are two satellites better than one?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Which Sentinel-2 pixels can we trust?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Can we trust the extra detail?</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./glossary.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Glossary</span></a>
-  </div>
-</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Course drafts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-1-label">From images to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./introduction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Introduction</span></a>
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Classification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Semantic segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -408,13 +343,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Planned advanced techniques</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Counting and measuring</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./hyperspectral.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Hyperspectral</span></a>
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Object detection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Instance segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -422,25 +369,19 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Planned applications</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Crops through time</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./urban-mapping.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Urban mapping</span></a>
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./crop-monitoring.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Crop-monitoring</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./disaster-response.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Disaster-response</span></a>
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -448,54 +389,97 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">Planned appendix</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Radar and optical imagery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Image preprocessing</span></a>
+  <a href="./sar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./dataset-preparation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dataset preparation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./imaging-physics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Imaging-physics</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./mlops.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">MLOps</span></a>
+  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Data fusion</span></a>
   </div>
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Image quality</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Clouds and shadows</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Super-resolution</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glossary.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#imagery-and-evaluation" id="toc-imagery-and-evaluation" class="nav-link active" data-scroll-target="#imagery-and-evaluation">Imagery and evaluation</a></li>
+  <li><a href="#from-images-to-maps" id="toc-from-images-to-maps" class="nav-link" data-scroll-target="#from-images-to-maps">From images to maps</a></li>
+  <li><a href="#counting-and-measuring" id="toc-counting-and-measuring" class="nav-link" data-scroll-target="#counting-and-measuring">Counting and measuring</a></li>
+  <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Crops through time</a></li>
+  <li><a href="#radar-and-optical-imagery" id="toc-radar-and-optical-imagery" class="nav-link" data-scroll-target="#radar-and-optical-imagery">Radar and optical imagery</a></li>
+  <li><a href="#image-quality" id="toc-image-quality" class="nav-link" data-scroll-target="#image-quality">Image quality</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Glossary</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
-<section id="glossary" class="level1">
-<h1>Glossary</h1>
+</header>
+
+
+<section id="imagery-and-evaluation" class="level2">
+<h2 class="anchored" data-anchor-id="imagery-and-evaluation">Imagery and evaluation</h2>
 <p><strong>Band</strong></p>
 <p>Measurements from one range of wavelengths. An RGB image uses three colour channels.</p>
-<p><strong>Ground sampling distance</strong></p>
-<p>The ground spacing between neighbouring pixel centres. This alone does not tell you which objects a sensor can resolve.</p>
+<p><strong>Ground sampling distance (GSD)</strong></p>
+<p>The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.</p>
 <p><strong>Scene and tile</strong></p>
 <p>A scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.</p>
 <p><strong>Label</strong></p>
@@ -508,6 +492,9 @@ ul.task-list li input[type="checkbox"] {
 <p>Correct predictions divided by all predictions. Overall accuracy gives frequent classes more influence.</p>
 <p><strong>Confusion matrix</strong></p>
 <p>Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.</p>
+</section>
+<section id="from-images-to-maps" class="level2">
+<h2 class="anchored" data-anchor-id="from-images-to-maps">From images to maps</h2>
 <p><strong>Mask</strong></p>
 <p>A grid of labels aligned to an image. In the building lab each pixel is either building (1) or background (0).</p>
 <p><strong>Intersection over union (IoU)</strong></p>
@@ -518,6 +505,9 @@ ul.task-list li input[type="checkbox"] {
 <p>Aligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.</p>
 <p><strong>Siamese network</strong></p>
 <p>A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.</p>
+</section>
+<section id="counting-and-measuring" class="level2">
+<h2 class="anchored" data-anchor-id="counting-and-measuring">Counting and measuring</h2>
 <p><strong>Bounding box</strong></p>
 <p>A rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.</p>
 <p><strong>Non-maximum suppression (NMS)</strong></p>
@@ -528,22 +518,6 @@ ul.task-list li input[type="checkbox"] {
 <p>A group of pixels reachable from one another within a mask. The field lab connects pixels through shared edges, excluding diagonal contact.</p>
 <p><strong>Marker-controlled watershed</strong></p>
 <p>A way of dividing an image into regions. Each numbered seed grows across low values first. High values, such as a strong predicted boundary, can separate competing regions.</p>
-<p><strong>Phenology</strong></p>
-<p>The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.</p>
-<p><strong>Normalised difference vegetation index (NDVI)</strong></p>
-<p>Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.</p>
-<p><strong>Scene classification layer (SCL)</strong></p>
-<p>A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.</p>
-<p><strong>Ground sampling distance (GSD)</strong></p>
-<p>The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.</p>
-<p><strong>Super-resolution</strong></p>
-<p>Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.</p>
-<p><strong>Spectral angle</strong></p>
-<p>The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.</p>
-<p><strong>Top-of-atmosphere reflectance</strong></p>
-<p>Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.</p>
-<p><strong>Temporal attention</strong></p>
-<p>Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.</p>
 <p><strong>Pixelwise regression</strong></p>
 <p>Estimating a continuous quantity at each pixel, such as canopy height in metres.</p>
 <p><strong>Lidar (light detection and ranging)</strong></p>
@@ -552,6 +526,15 @@ ul.task-list li input[type="checkbox"] {
 <p>A grid of canopy heights above local ground level. The ground elevation can vary across the grid.</p>
 <p><strong>Residual</strong></p>
 <p>A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.</p>
+</section>
+<section id="crops-through-time" class="level2">
+<h2 class="anchored" data-anchor-id="crops-through-time">Crops through time</h2>
+<p><strong>Phenology</strong></p>
+<p>The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.</p>
+<p><strong>Normalised difference vegetation index (NDVI)</strong></p>
+<p>Near-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.</p>
+<p><strong>Temporal attention</strong></p>
+<p>Learned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.</p>
 <p><strong>Foundation model</strong></p>
 <p>A model pretrained on broad data that can be adapted to several tasks. The OlmoEarth lab uses the same encoder for similarity search and crop classification.</p>
 <p><strong>Token</strong></p>
@@ -562,6 +545,9 @@ ul.task-list li input[type="checkbox"] {
 <p>A linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.</p>
 <p><strong>Label efficiency</strong></p>
 <p>How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.</p>
+</section>
+<section id="radar-and-optical-imagery" class="level2">
+<h2 class="anchored" data-anchor-id="radar-and-optical-imagery">Radar and optical imagery</h2>
 <p><strong>Synthetic aperture radar (SAR)</strong></p>
 <p>A side-looking instrument that combines radar echoes from different positions along its flight path to form a detailed image.</p>
 <p><strong>Backscatter</strong></p>
@@ -580,6 +566,17 @@ ul.task-list li input[type="checkbox"] {
 <p>Green reflectance minus shortwave infrared reflectance, divided by their sum. The lab uses Sentinel-2 B03 and B11. Water often has higher values than surrounding land.</p>
 <p><strong>Modality dropout</strong></p>
 <p>Deliberately hiding an entire input modality on some training examples to teach a model to work when that input is unavailable.</p>
+</section>
+<section id="image-quality" class="level2">
+<h2 class="anchored" data-anchor-id="image-quality">Image quality</h2>
+<p><strong>Scene classification layer (SCL)</strong></p>
+<p>A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.</p>
+<p><strong>Top-of-atmosphere reflectance</strong></p>
+<p>Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.</p>
+<p><strong>Super-resolution</strong></p>
+<p>Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.</p>
+<p><strong>Spectral angle</strong></p>
+<p>The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.</p>
 
 
 </section>
@@ -1109,6 +1106,15 @@ ul.task-list li input[type="checkbox"] {
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./super-resolution.html" class="pagination-link" aria-label="12. Super-resolution">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">12. Super-resolution</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
 </div> <!-- /content -->
 
 
