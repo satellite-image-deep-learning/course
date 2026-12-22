@@ -39,44 +39,44 @@ website:
         contents:
           - text: "1. Classification"
             href: classification.qmd
-          - text: "2. Image preprocessing"
-            href: image-preprocessing.qmd
-          - text: "3. Semantic segmentation"
+          - text: "2. Semantic segmentation"
             href: segmentation.qmd
-          - text: "4. Change detection"
+          - text: "3. Change detection"
             href: change-detection.qmd
       - section: "Counting and measuring"
         contents:
-          - text: "5. Object detection"
+          - text: "4. Object detection"
             href: object-detection.qmd
-          - text: "6. Instance segmentation"
+          - text: "5. Instance segmentation"
             href: instance-segmentation.qmd
-          - text: "7. Pixelwise regression"
+          - text: "6. Pixelwise regression"
             href: regression.qmd
       - section: "Crops through time"
         contents:
-          - text: "8. Time series"
+          - text: "7. Time series"
             href: time-series.qmd
-          - text: "9. Foundation models"
+          - text: "8. Foundation models"
             href: foundation-models.qmd
       - section: "Radar and optical imagery"
         contents:
-          - text: "10. Radar (SAR)"
+          - text: "9. Radar (SAR)"
             href: sar.qmd
-          - text: "11. Data fusion"
+          - text: "10. Data fusion"
             href: data-fusion.qmd
       - section: "Image quality"
         contents:
-          - text: "12. Clouds and shadows"
+          - text: "11. Clouds and shadows"
             href: clouds.qmd
-          - text: "13. Super-resolution"
+          - text: "12. Super-resolution"
             href: super-resolution.qmd
       - section: "Working on your own project"
         contents:
-          - text: "14. Prediction and post-processing"
-            href: prediction.qmd
-          - text: "15. Dataset creation"
+          - text: "13. Dataset creation"
             href: dataset-creation.qmd
+          - text: "14. Image preprocessing"
+            href: image-preprocessing.qmd
+          - text: "15. Prediction and post-processing"
+            href: prediction.qmd
       - glossary.qmd
 
 format:

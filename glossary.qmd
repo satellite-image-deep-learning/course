@@ -79,7 +79,7 @@ A model that applies the same encoder, with shared weights, to two inputs. The c
 
 **Bounding box**
 
-A rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.
+A rectangle around an object. The [aircraft detector](object-detection.qmd) uses the left, top, right and bottom edges in pixels. The [COCO export](dataset-creation.qmd#rotated-box) uses the left edge, top edge, width and height. The same box is `[20, 60, 40, 100]` in the first format and `[20, 60, 20, 40]` in the second.
 
 **Non-maximum suppression (NMS)**
 
@@ -203,25 +203,9 @@ Estimating a finer image from one or more coarse observations. A learned model c
 
 The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.
 
-## Prediction and post-processing
+## Working on your own project
 
-**Stride and overlap**
-
-The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.
-
-**Intersection over smaller area (IoS)**
-
-The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.
-
-**Stitching**
-
-Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.
-
-**Polygonisation**
-
-Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.
-
-## Dataset creation
+### Dataset creation
 
 **Annotation**
 
@@ -238,3 +222,35 @@ Assigning entire locations or geographic groups to different splits to test perf
 **Temporal split**
 
 Separating observations by time. A forward test trains on earlier observations and evaluates on later ones. A combined spatial and temporal split also holds out locations.
+
+### Image preprocessing
+
+**Coordinate reference system (CRS)**
+
+The rules for interpreting coordinates on Earth. The [Oregon example](image-preprocessing.qmd#reference-grid) uses metres in UTM zone 10 north. GeoJSON uses longitude and latitude in degrees.
+
+**Affine transform**
+
+A rule that converts pixel columns and rows into map coordinates. When you crop an image, update the transform so the new top-left corner still lands on the right patch of ground.
+
+**Resampling**
+
+Calculating values on a new pixel grid. Nearest-neighbour sampling preserves class IDs. Bilinear interpolation combines nearby values and can be useful for continuous measurements.
+
+### Prediction and post-processing
+
+**Stride and overlap**
+
+The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.
+
+**Intersection over smaller area (IoS)**
+
+The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.
+
+**Stitching**
+
+Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.
+
+**Polygonisation**
+
+Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.

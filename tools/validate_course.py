@@ -1,6 +1,7 @@
 """Check the rendered course, citation targets and published Colab links."""
 import ast
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -13,6 +14,10 @@ errors = []
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
+        self.path = path
+        self.neighbours = {}
+        self.in_paragraph = False
+        self.in_code = False
         self.links = []
         self.ids = set()
         self.citations = set()
@@ -20,12 +25,46 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") in ("prev", "next"):
+            self.neighbours[attrs["rel"]] = Path(attrs["href"]).name
+        if tag == "p":
+            self.in_paragraph = True
+        if tag == "code":
+            self.in_code = True
         if "id" in attrs:
             self.ids.add(attrs["id"])
         self.citations.update(attrs.get("data-cites", "").split())
         for key in ("src", "href"):
             if attrs.get(key):
                 self.links.append(attrs[key])
+
+    def handle_endtag(self, tag):
+        if tag == "p":
+            self.in_paragraph = False
+        if tag == "code":
+            self.in_code = False
+
+    def handle_data(self, data):
+        if self.in_paragraph and not self.in_code:
+            heading = re.search(r"(?<!\S)#{2,6}\s+[^\n]+", data)
+            if heading:
+                errors.append(f"{self.path.name}: unrendered heading {heading[0][:80]}")
+
+
+def check_reading_order():
+    # Quarto builds the previous/next links from the sidebar. Compare them
+    # with the independently maintained numbered questions on Welcome.
+    guide = re.findall(r"^(\d+)\. \[.+?\]\(([-\w]+)\.qmd\)", Path("index.qmd").read_text(), re.M)
+    if [int(number) for number, _ in guide] != list(range(1, len(lessons) + 1)):
+        errors.append("index.qmd: number the course guide consecutively from 1")
+    if sorted(name for _, name in guide) != sorted(lessons):
+        errors.append("index.qmd: include each lesson once in the course guide")
+    order = ["index.html", *(f"{name}.html" for _, name in guide), "glossary.html"]
+    for left, right in zip(order, order[1:]):
+        for name, rel, expected in ((left, "next", right), (right, "prev", left)):
+            page = pages.get(SITE / name)
+            if page and page.neighbours.get(rel) != expected:
+                errors.append(f"{name}: expected {rel} link to {expected} in course guide order")
 
 
 def check_lab(path):
@@ -79,6 +118,7 @@ lessons = {
     "image-preprocessing": (["image-preprocessing"], ["aybar2024"]),
     "segmentation": (["segmentation"], ["boguszewski2021", "ronneberger2015"]),
 }
+check_reading_order()
 for lesson, (labs, sources) in lessons.items():
     chapter = pages.get(SITE / f"{lesson}.html")
     for name in labs:

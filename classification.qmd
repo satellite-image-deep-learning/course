@@ -1,7 +1,7 @@
 ---
 title: "What kind of land does this image show?"
 subtitle: "Classify EuroSAT tiles with PyTorch, then compare RGB and multispectral inputs"
-aliases: [dataset-preparation.html, hyperspectral.html]
+aliases: [hyperspectral.html]
 toc: true
 ---
 
@@ -42,7 +42,7 @@ Start with a constant classifier. Every training class occurs equally often, so 
 ::: {.callout-important}
 ## What can this split establish?
 
-The three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See the [glossary](glossary.qmd) for spatial leakage.
+The three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See [spatial leakage in the glossary](glossary.qmd#imagery-and-evaluation) and [compare four ways to split a survey](dataset-creation.qmd#splits).
 :::
 
 ### Follow one batch
@@ -51,7 +51,7 @@ The notebook decodes the selected JPEGs and scales pixel values to the interval 
 
 A convolution slides a small learned filter over each image. Early filters can respond to edges and colour contrasts. Later layers combine these responses over larger areas. After two rounds of max pooling, the 64 by 64 grid has shrunk to 16 by 16. A third convolution produces 64 feature maps. Global average pooling reduces each map to one value, and a linear layer turns those 64 values into ten class scores.
 
-The output has shape `[32, 10]`. Each row contains raw scores called **logits**. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalization twice.
+The output has shape `[32, 10]`. Each row contains raw scores called **logits**. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalisation twice.
 
 #### The training loop
 
@@ -73,13 +73,13 @@ for x, y in loader:
 4. Backpropagate to compute a gradient for each trainable parameter.
 5. Let Adam update those parameters.
 
-For validation, call `model.eval()` and use `torch.no_grad()`. They solve different problems. Evaluation mode tells batch normalization to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to `model.train()` before the next epoch.
+For validation, call `model.eval()` and use `torch.no_grad()`. They solve different problems. Evaluation mode tells batch normalisation to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to `model.train()` before the next epoch.
 
-The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.
+The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimiser live.
 
 ### Choose a checkpoint
 
-An epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalization statistics.
+An epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalisation statistics.
 
 ```python
 if accuracy.item() > best_accuracy:
@@ -155,17 +155,17 @@ trainer.test(task, datamodule=data, ckpt_path="best")
 
 | In the first lab | In the second lab |
 |:--|:--|
-| Select filenames, decode images and make batches | TorchGeo's data module loads fixed splits and normalizes each band |
-| Define the network, loss and optimizer | TorchGeo's classification task configures them and calculates metrics |
+| Select filenames, decode images and make batches | TorchGeo's data module loads fixed splits and normalises each band |
+| Define the network, loss and optimiser | TorchGeo's classification task configures them and calculates metrics |
 | Write the epoch loop and switch modes | Lightning's trainer runs the updates, validation and final test |
 
 ### Change one thing at a time
 
-Both runs start from the same multispectral TIFFs. For the **RGB condition** we keep B04, B03 and B02 and zero the ten other channels after normalization. For the **multispectral condition** we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.
+Both runs start from the same multispectral TIFFs. For the **RGB condition** we keep B04, B03 and B02 and zero the ten other channels after normalisation. For the **multispectral condition** we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.
 
 ![The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.](images/classification/bands.png){fig-alt="Side-by-side views of the same EuroSAT tile with channels B04, B03, B02 and B08, B04, B03."}
 
-Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalized measurements.
+Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalised measurements.
 
 ### Compare the runs
 
@@ -192,7 +192,7 @@ The first notebook scored 71.7% on the same tile IDs. The JPEG processing, netwo
 
 ## Run notes and credits
 
-AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
+AI assisted with writing and code. Both notebooks ran locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.
 
 Images are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt).
 

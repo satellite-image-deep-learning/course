@@ -11,47 +11,49 @@ toc: false
 
 ## How to use the course
 
-**Working through the course in order?** You’ll need basic Python and some familiarity with tensors. The first notebook walks through a training loop in plain PyTorch. The second introduces TorchGeo and Lightning so you can reuse that workflow to compare colour and multispectral images. Later chapters build on these ideas to handle longer time series, combine sensors and evaluate pretrained models.
+**Working through the course in order?** You’ll need basic Python and some familiarity with tensors. Start with a single land-cover label for each image. Then map individual building pixels and compare two dates to see which buildings changed. Later chapters build on these skills to follow crops through a season and combine radar and optical imagery.
 
-**Already have a project in mind?** Pick a question below. Each chapter stands on its own, with a worked example, a notebook and an exercise. You can follow the figures and results without installing anything.
+**Already have a project in mind?** The [final three chapters](#working-on-your-own-project) cover dataset design, image preprocessing and making a map from predictions. Each chapter stands on its own, with a worked example, a notebook and an exercise.
 
-**Ready to experiment?** Open the notebook in Colab from the chapter page. A CPU is enough for the first lab. Run the example once, then change one thing, such as the input bands or the number of labelled examples. Which mistakes become less common? Keep the [glossary](glossary.qmd) handy as you go.
+**Ready to experiment?** The [first lab](classification.qmd) walks through a plain PyTorch training loop on CPU with a 95 MB download. The [second lab](classification.qmd#torchgeo) introduces TorchGeo and Lightning and downloads 2.07 GB. You’ll compare RGB with all 13 Sentinel-2 bands on the same tiles. You can follow the figures and results without installing anything. Keep the [glossary](glossary.qmd) handy as you go.
 
 ## Find a question {#course-guide}
 
 ### From images to maps
 
 1. [**What kind of land does this image show?**](classification.qmd) Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.
-2. [**Can I stack these images?**](image-preprocessing.qmd) Align two image windows, normalise the bands and handle missing observations in a Sentinel-2 time series.
-3. [**Where are the buildings?**](segmentation.qmd) Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.
-4. [**Which buildings changed?**](change-detection.qmd) Compare paired images with a shared network and measure how a small shift affects the change map.
+2. [**Where are the buildings?**](segmentation.qmd) Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.
+3. [**Which buildings changed?**](change-detection.qmd) Compare paired images with a shared network and measure how a small shift affects the change map.
 
 ### Counting and measuring
 
-5. [**How many aircraft are parked here?**](object-detection.qmd) Detect aircraft with bounding boxes and learn how to avoid counting the same one twice.
-6. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
-7. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
+4. [**How many aircraft are parked here?**](object-detection.qmd) Detect aircraft with bounding boxes and learn how to avoid counting the same one twice.
+5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
+6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
 ### Crops through time
 
-8. [**Which crop is growing here?**](time-series.qmd) Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.
-9. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.
+7. [**Which crop is growing here?**](time-series.qmd) Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.
+8. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.
 
 ### Radar and optical imagery
 
-10. [**Where is the water when clouds hide the ground?**](sar.qmd) Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.
-11. [**Are two satellites better than one?**](data-fusion.qmd) Combine radar and optical imagery, then test what happens as optical observations disappear.
+9. [**Where is the water when clouds hide the ground?**](sar.qmd) Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.
+10. [**Are two satellites better than one?**](data-fusion.qmd) Combine radar and optical imagery, then test what happens as optical observations disappear.
 
 ### Image quality
 
-12. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
-13. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
+11. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
+12. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
 
-### Working on your own project
+### Working on your own project {#working-on-your-own-project}
 
-14. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
-15. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, trace a shoreline in RustGIS and choose a test split for new places or later dates.
+Each lab uses a different example. Follow all three to see how the decisions you make when collecting data affect the map you deliver.
+
+13. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.
+14. [**Can I stack these images?**](image-preprocessing.qmd) Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.
+15. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
 
 ## About the course
 
-Robin Cole created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.
+[Robin Cole](https://www.linkedin.com/in/robmarkcole/) created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.

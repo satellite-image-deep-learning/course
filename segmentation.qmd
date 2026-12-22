@@ -28,7 +28,7 @@ The same distinction applies to other targets. A flood extent map can be one bin
 
 ### Annotating your own images
 
-You can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, [rasterize the polygons](https://gdal.org/programs/gdal_rasterize.html) onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.
+You can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, [rasterise the polygons](https://gdal.org/programs/gdal_rasterize.html) onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.
 
 Decide whether to trace a visible roof or the footprint at ground level. They can be displaced in an off-nadir view. Write down how to treat shadows, trees covering roofs and partially visible buildings. If an area has not been labelled, give it an ignore value and exclude it from the loss and metrics. Otherwise the model learns that missing annotations mean background.
 
@@ -52,7 +52,7 @@ Grouping by photograph reduces one source of leakage. Nearby photographs can sti
 
 ## Prepare a batch
 
-We resize both inputs to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.
+These chips and masks already share a pixel grid. We resize both to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.
 
 The notebook uses different interpolation rules for the two grids.
 
@@ -63,6 +63,12 @@ target = (mask == 1).long()
 ```
 
 Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.
+
+::: {.callout-tip}
+## Before you stack your own images
+
+Check the [coordinate system, transform and shape](image-preprocessing.qmd#reference-grid) before resizing. Overlay the labels to check that roofs and mask edges line up. Use nearest-neighbour sampling for class IDs, convert unsigned bands to floating point before subtracting them and [keep a mask for missing observations](image-preprocessing.qmd#missing-dates).
+:::
 
 ## How the U-Net makes a map
 
@@ -120,7 +126,7 @@ These examples were selected to show the extremes. A separate check on 320 unuse
 
 ## Use the model on another chip
 
-The notebook exports `building-unet.pt` with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes `buildings.png`. To try your own image, change `path` to an RGB aerial chip covering a similar ground area.
+The notebook exports `building-unet.pt` with the selected weights, input size, normalisation constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes `buildings.png`. To try your own image, change `path` to an RGB aerial chip covering a similar ground area.
 
 The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, [process large images in overlapping windows and merge scores](prediction.qmd#blend) before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.
 

@@ -80,7 +80,7 @@ A **Siamese network** applies one encoder with shared weights to both dates. Ear
 
 ### Follow one pair
 
-1. Stack the dates into a tensor with shape `[2, 3, 384, 384]`. Normalize both with the same ImageNet channel statistics.
+1. Stack the dates into a tensor with shape `[2, 3, 384, 384]`. Normalise both with the same ImageNet channel statistics.
 2. Run both through a pretrained ResNet-18. Save the outputs from three stages. Each stage sees the same pair at a different spatial scale.
 3. At each stage, subtract corresponding feature maps and take the absolute value. A large response means the encoder sees a difference at that location. The decoder learns which combinations predict building change.
 4. Project each set of differences to 16 channels and resize to 96 × 96. Stack the three scales to obtain 48 channels. A small convolutional network combines them and upsamples one score per working pixel.
@@ -95,9 +95,9 @@ The spacing in the table is the distance between feature locations. It is differ
 
 ### Why cache the features?
 
-The ResNet stays frozen and in evaluation mode. This keeps batch normalization statistics fixed. The notebook computes the differences once for training and validation, stores them in half precision in host memory, then trains only the decoder. That saves two encoder passes per pair on every subsequent epoch. If you decide to fine-tune the encoder, remove the cache and recompute the features as its weights change.
+The ResNet stays frozen and in evaluation mode. This keeps batch normalisation statistics fixed. The notebook computes the differences once for training and validation, stores them in half precision in host memory, then trains only the decoder. That saves two encoder passes per pair on every subsequent epoch. If you decide to fine-tune the encoder, remove the cache and recompute the features as its weights change.
 
-The Lightning module uses binary cross entropy and a soft Dice loss. The first penalizes wrong pixel predictions and the second rewards overlap with changed areas. Lightning trains the decoder for 15 epochs and keeps the highest validation IoU at a fixed probability cutoff of 0.5.
+The Lightning module uses binary cross entropy and a soft Dice loss. The first penalises wrong pixel predictions and the second rewards overlap with changed areas. Lightning trains the decoder for 15 epochs and keeps the highest validation IoU at a fixed probability cutoff of 0.5.
 
 ### What happens if we swap dates?
 

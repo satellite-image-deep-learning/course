@@ -38,7 +38,7 @@ We use one French scene from 2022 [@fogel2024]. The SPOT image from 15 June has 
 
 Follow **Align imagery and lidar** in the notebook. Three details can change the result before any training begins.
 
-1. **Location.** Both grids use Lambert-93 and 1.5 m pixels, but the lidar grid starts one metre farther north. Rasterio finds the lidar pixel containing each optical pixel centre. Here we read one row farther down the lidar file, leaving a half-metre difference between centres. Equal array shapes alone would have missed this.
+1. **Location.** Both grids use Lambert-93 and 1.5 m pixels, but the lidar grid starts one metre farther north. Rasterio finds the lidar pixel containing each optical pixel centre. Here we read one row farther down the lidar file, leaving a half-metre difference between centres. Equal array shapes alone would have missed this. For grids with different pixel sizes or orientations, [choose a reference grid and reproject](image-preprocessing.qmd#reference-grid).
 2. **Units.** A stored height of 173 means 17.3 m. Divide by ten before computing the loss.
 3. **Validity.** Keep ground and vegetation classes 2–5 where at least one optical band is nonzero. Ignore other classes, including buildings and unclassified points. The class is the most frequent point class in a cell. Its tallest return may belong to a different class.
 
