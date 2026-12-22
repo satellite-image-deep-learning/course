@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./super-resolution.html" rel="prev">
+<link href="./prediction.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -433,6 +433,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link active">
@@ -455,6 +469,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Crops through time</a></li>
   <li><a href="#radar-and-optical-imagery" id="toc-radar-and-optical-imagery" class="nav-link" data-scroll-target="#radar-and-optical-imagery">Radar and optical imagery</a></li>
   <li><a href="#image-quality" id="toc-image-quality" class="nav-link" data-scroll-target="#image-quality">Image quality</a></li>
+  <li><a href="#prediction-and-post-processing" id="toc-prediction-and-post-processing" class="nav-link" data-scroll-target="#prediction-and-post-processing">Prediction and post-processing</a></li>
   </ul>
 </nav>
     </div>
@@ -592,6 +607,17 @@ ul.task-list li input[type="checkbox"] {
 <p>Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.</p>
 <p><strong>Spectral angle</strong></p>
 <p>The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.</p>
+</section>
+<section id="prediction-and-post-processing" class="level2">
+<h2 class="anchored" data-anchor-id="prediction-and-post-processing">Prediction and post-processing</h2>
+<p><strong>Stride and overlap</strong></p>
+<p>The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.</p>
+<p><strong>Intersection over smaller area (IoS)</strong></p>
+<p>The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.</p>
+<p><strong>Stitching</strong></p>
+<p>Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.</p>
+<p><strong>Polygonisation</strong></p>
+<p>Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.</p>
 
 
 </section>
@@ -1123,8 +1149,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./super-resolution.html" class="pagination-link" aria-label="13. Super-resolution">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">13. Super-resolution</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="14. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">14. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

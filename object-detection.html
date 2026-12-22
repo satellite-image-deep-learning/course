@@ -453,6 +453,20 @@ div.csl-indent {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
@@ -707,7 +721,7 @@ div.csl-indent {
 <section id="can-we-skip-nms" class="level3">
 <h3 class="anchored" data-anchor-id="can-we-skip-nms">Can we skip NMS?</h3>
 <p><a href="https://github.com/roboflow/rf-detr">RF-DETR</a> is a modern detection transformer <span class="citation" data-cites="carion2020 robinson2025">(<a href="#ref-carion2020" role="doc-biblioref">Carion et al. 2020</a>; <a href="#ref-robinson2025" role="doc-biblioref">Robinson et al. 2025</a>)</span>. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard <a href="https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py">single-image postprocessor</a> selects high-scoring outputs <strong>without NMS</strong>.</p>
-<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
+<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The <a href="./prediction.html#aircraft">tiled aircraft example</a> shows how to reconcile those boxes across windows. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
 </section>
 </section>
 <section id="references" class="level2">

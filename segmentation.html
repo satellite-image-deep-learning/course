@@ -488,6 +488,20 @@ div.csl-indent {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
@@ -745,7 +759,7 @@ div.csl-indent {
 <section id="use-the-model-on-another-chip" class="level2">
 <h2 class="anchored" data-anchor-id="use-the-model-on-another-chip">Use the model on another chip</h2>
 <p>The notebook exports <code>building-unet.pt</code> with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes <code>buildings.png</code>. To try your own image, change <code>path</code> to an RGB aerial chip covering a similar ground area.</p>
-<p>The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, process large images in overlapping windows and merge scores before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.</p>
+<p>The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, <a href="./prediction.html#blend">process large images in overlapping windows and merge scores</a> before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.</p>
 <section id="try-it-yourself" class="level3">
 <h3 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h3>
 <ol type="1">

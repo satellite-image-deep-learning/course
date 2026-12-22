@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="944" height="300" viewBox="0 0 944 300" role="img" aria-labelledby="title desc">
+  <title id="title">A fragment in two coordinate systems</title>
+  <desc id="desc">Two 224 pixel windows overlap by 64 pixels. The right window starts at column 160. A box from 20 to 40 in that window lands between columns 180 and 200 inside a larger detection.</desc>
+  <rect width="944" height="300" rx="12" fill="#122638"/>
+  <g font-family="system-ui,sans-serif" font-size="17" fill="#f1f6fc">
+    <text x="32" y="38" font-size="20" font-weight="600">Two windows, one row of pixels</text>
+    <text x="32" y="95">Left window</text>
+    <text x="32" y="155">Right window</text>
+    <text x="32" y="215">Scene</text>
+    <g transform="translate(186 0)">
+      <rect y="68" width="420" height="42" rx="4" fill="#1d4551" stroke="#65d6cd"/>
+      <rect x="300" y="128" width="420" height="42" rx="4" fill="#49354b" stroke="#ff9cac"/>
+      <rect y="188" width="720" height="42" rx="4" fill="#253b50" stroke="#9cb1c6"/>
+      <rect x="300" y="53" width="120" height="177" fill="#fff" opacity=".09"/>
+      <path d="M300 54V243 M420 54V243" stroke="#bbd2e1" stroke-dasharray="4 4"/>
+      <text x="360" y="38" text-anchor="middle" fill="#c3d8e6">64 px overlap</text>
+      <path d="M262.5 76h112.5v26H262.5z M262.5 196h112.5v26H262.5z" fill="#73e0cc"/>
+      <path d="M337.5 136H375v26h-37.5z M337.5 196H375v26h-37.5z" fill="#ff8d9c"/>
+      <text x="244" y="95" fill="#abf3e6" text-anchor="end">140–200</text>
+      <text x="444" y="155" fill="#ffc0c9">20–40 in this window</text>
+      <text x="444" y="215" fill="#ffc0c9">180–200 in the scene</text>
+      <g text-anchor="middle" fill="#c3d8e6">
+        <text x="0" y="264">0</text><text x="300" y="264">160</text>
+        <text x="420" y="264">224</text><text x="720" y="264">384</text>
+      </g>
+    </g>
+    <text x="32" y="264" fill="#c3d8e6">Column</text>
+  </g>
+</svg>

@@ -488,6 +488,20 @@ div.csl-indent {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
@@ -713,7 +727,7 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="from-a-numbered-grid-to-geojson">From a numbered grid to GeoJSON</h2>
 <p>Section 8 turns the first test prediction into polygons with <a href="https://rasterio.readthedocs.io/en/stable/topics/features.html">Rasterio</a>. The source transform places the corners of the pixels on the map. This matters because the example tile’s row numbers increase northwards. A plotting library normally draws row zero at the top. Flipping the array for display and exporting it with the original transform would put fields on the wrong side of the tile.</p>
 <p>Open <code>fields.geojson</code> in QGIS. Coordinates are longitude and latitude. Each feature carries the tile name and a local field ID. The notebook rasterises the exported geometries onto the original grid and checks that every pixel recovers its predicted ID. This checks the export, while the reference comparison checks the model.</p>
-<p>To compute field areas, reproject into a suitable projected coordinate system first. To map a whole farm, you would also need to reconcile fields cut by neighbouring tile edges. These model outlines are unsuitable for establishing legal parcel boundaries.</p>
+<p>To compute field areas, reproject into a suitable projected coordinate system first. To map a whole farm, <a href="./prediction.html#fields">blend the predictions before running watershed</a> so that fields can cross tile edges. These model outlines are unsuitable for establishing legal parcel boundaries.</p>
 </section>
 <section id="try-another-experiment" class="level2">
 <h2 class="anchored" data-anchor-id="try-another-experiment">Try another experiment</h2>
