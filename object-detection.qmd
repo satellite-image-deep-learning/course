@@ -110,6 +110,8 @@ The [aircraft examples in techniques](https://github.com/satellite-image-deep-le
 
 [RF-DETR](https://github.com/roboflow/rf-detr) is a modern detection transformer [@carion2020; @robinson2025]. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard [single-image postprocessor](https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py) selects high-scoring outputs **without NMS**.
 
-You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The [tiled aircraft example](prediction.qmd#aircraft) shows how to reconcile those boxes across windows. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.
+You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The [tiled aircraft example](prediction.qmd#aircraft) shows how to reconcile those boxes across windows. To prepare your own labels, [draw a rotated aircraft box in RustGIS and export it to COCO](dataset-creation.qmd#rotated-box).
+
+For a follow-up, train RF-DETR on the same images as the Faster R-CNN lab, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.
 
 ## References

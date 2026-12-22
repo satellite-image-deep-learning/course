@@ -4,6 +4,7 @@ project:
     - "*.qmd"
   resources:
     - images/dataset-creation/lake.zip
+    - images/dataset-creation/aircraft.zip
     - images/prediction/prediction-map.zip
     - images/classification/EuroSAT-LICENSE.txt
     - images/super-resolution/OpenSR-Test-LICENSE.txt

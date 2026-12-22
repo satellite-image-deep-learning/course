@@ -18,7 +18,7 @@ Read the worked examples on the [course website](https://satellite-image-deep-le
 
 The [prediction notebook](notebooks/prediction.ipynb) reuses saved model outputs on CPU. Download the [example map](images/prediction/prediction-map.zip) to follow the GIS walkthrough without running Python.
 
-The [dataset creation lab](notebooks/dataset-creation.ipynb) runs on CPU with the [Folsom Lake example](images/dataset-creation/lake.zip). The ZIP includes a sample annotation, catalogue records and an optional [rslearn acquisition script](sources/dataset-creation/acquire.py).
+The [dataset creation lab](notebooks/dataset-creation.ipynb) runs on CPU with the [Folsom Lake example](images/dataset-creation/lake.zip). The ZIP includes a sample annotation, catalogue records and an optional [rslearn acquisition script](sources/dataset-creation/acquire.py). A second [aircraft example](images/dataset-creation/aircraft.zip) converts RustGIS rotated boxes into COCO annotations for RF-DETR.
 
 ## Contributing
 

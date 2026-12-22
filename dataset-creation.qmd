@@ -10,7 +10,7 @@ A water manager wants to map open water at reservoirs in a new region next summe
 
 Try the tip of the headland. A pixel just south of the yellow line shows water in June and bare ground in September. A perfectly aligned label can still be months out of date.
 
-You’ll build one labelled Sentinel-2 example, check it against a second date and compare four ways to split a survey across six reservoirs. You can catch some expensive mistakes before you draw the second polygon.
+You’ll build one labelled Sentinel-2 example, check it against a second date and compare four ways to split a survey across six reservoirs. A short [aircraft example](#rotated-box) shows how the labelling rule changes for object detection and how to export boxes for RF-DETR.
 
 [Open the dataset lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/dataset-creation.ipynb){.btn .btn-primary .mb-2 .me-1} [Download the Folsom Lake example](images/dataset-creation/lake.zip){.btn .btn-outline-primary .mb-2 download="lake.zip"}
 
@@ -100,6 +100,30 @@ Of the same 1,626 retained water pixels, **none** triggered the check in June an
 
 For a larger project, have two people independently trace a small sample. Compare the disputed edges, refine the rules and record the label version. Keep examples of mistakes alongside the written instructions.
 
+## Draw a rotated box for object detection {#rotated-box}
+
+What if you need to [count parked aircraft](object-detection.qmd)? Two planes can touch in a mask. Give each aircraft its own box so you can count them separately.
+
+[Download the aircraft example](images/dataset-creation/aircraft.zip){.btn .btn-outline-primary .mb-2 download="aircraft.zip"}
+
+1. Open `hayward.tif` in a fresh RustGIS map. Under **Analyze → Annotate**, select the image and keep **Grid → Original image pixels**. Create a new **Polygon** layer with **Add class field** checked and enable editing.
+2. Enter `aircraft` under **New class** and click **Use class**. Choose [**Rotated Box**](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#rotated-boxes) and drag a rectangle over the plane.
+3. Drag the round handle above the box until one side runs parallel to the fuselage. Adjust the edges to include the nose, both wingtips and the tail. Leave out as much of the shadow as you can.
+4. Choose **Export GeoJSON…** and save as `my-aircraft.geojson`. Upload it to Colab and set `hayward_label = Path("my-aircraft.geojson")` in section 3b, or run with the supplied drawing.
+
+![The yellow rectangle follows the aircraft. The dashed box encloses all four yellow corners. Look at the gap between the nose and the dashed line.](images/dataset-creation/dataset-aircraft.png){fig-alt="Three views of a parked aircraft at Hayward. Its fuselage slopes down to the right. The rotated yellow label fits the wings and tail. An upright cyan rectangle includes extra pavement and grass."}
+
+### Export COCO boxes for RF-DETR
+
+RustGIS saves the rotated rectangle as a polygon in longitude and latitude. Keep it with the GeoTIFF. For standard [RF-DETR detection](https://github.com/roboflow/rf-detr/blob/1.13.2/docs/learn/train/dataset-formats.md), the notebook writes an **axis-aligned** COCO box. The angle is lost.
+
+First project all four corners into the image CRS. Apply the inverse GeoTIFF transform to get pixel coordinates, with the origin at the upper left. Take the smallest and largest column and row. COCO stores `[left, top, width, height]` in pixels, so subtract the left edge from the right and the top from the bottom. For Hayward the result is approximately `[21.64, 22.53, 69.72, 68.94]`.
+
+**Would you use that box?** It covers 85% more area than the rotated label. At a busy airport it might include part of the next plane. If you only need axis-aligned detections, draw a tight upright box around the aircraft itself. If orientation matters, keep the original corners and choose a detector that predicts rotated boxes.
+
+The lab exports `aircraft-coco.zip` with one airport in each of `train/`, `valid/` and `test/`. Each directory contains an RGB PNG at the original size and an `_annotations.coco.json` file. The annotation links the image ID to category `1` (`aircraft`) and records the box, its area and `iscrowd: 0`. The lab reads the files back and draws the dashed box on the exported PNG.
+
+Use these three images to check the pipeline. Training needs many more examples, including empty stands. Keep all crops from a held-out airport together. Once you have a full dataset, pass the folder containing the three directories to `model.train(dataset_dir="aircraft-coco")` in RF-DETR.
 
 ## Design the survey before cutting chips
 
@@ -165,8 +189,8 @@ Download `lake-training.zip` from the Colab Files panel. Open `target.tif` over 
 
 ## Run notes and credits
 
-The CPU notebook took 11 seconds locally on an Apple M1 Pro. Repeating acquisition with rslearn 0.1.20 took the full notebook run to 65 seconds with dependencies installed. The three live arrays and grids matched the download. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#dataset-creation-evidence). Independent Colab review is pending.
+The CPU notebook took 13 seconds locally on an Apple M1 Pro with dependencies installed. The optional live acquisition was tested separately with rslearn 0.1.20. We checked all three aircraft splits with RF-DETR 1.13.2’s COCO loader without training a model. The three live arrays and grids matched the download. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#dataset-creation-evidence). Independent Colab review is pending.
 
-The screenshot shows the official [RustGIS 0.12.0 release](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0) on macOS during tracing. The supplied polygon is an instructional interpretation of the aerial image. USDA Farm Service Agency NAIP imagery and modified Copernicus Sentinel data (2024) were accessed through Microsoft Planetary Computer. The split exercise uses catalogue metadata from 2022–24. AI assisted with writing, visual interpretation, code and figures.
+The screenshot shows the official [RustGIS 0.12.0 release](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0) on macOS during tracing. The supplied shoreline and aircraft boxes are visual estimates. The boxes were created with RustGIS 0.12.0’s Python interface. USDA Farm Service Agency NAIP imagery and modified Copernicus Sentinel data (2024) were accessed through Microsoft Planetary Computer. The split exercise uses catalogue metadata from 2022–24. AI assisted with writing, visual interpretation, code and figures.
 
 ## References
