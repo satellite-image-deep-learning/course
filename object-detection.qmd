@@ -4,15 +4,21 @@ subtitle: "Object detection with Faster R-CNN, TorchGeo and Lightning"
 toc: true
 ---
 
-An airport analyst wants a list of occupied parking stands. A classifier can tell us that aircraft are present. A [segmentation map](segmentation.qmd) can trace their outlines. To count them and mark their locations, try predicting **one bounding box per aircraft**.
+Count the aircraft in the left panel before looking at the detector’s answer. Would you send that count to an airport planner?
 
-![Three guesses for two aircraft. The orange box B scores higher than C, yet B is the one we discard. Original course illustration with invented scores.](images/object-detection/nms.svg){fig-alt="Two aircraft viewed from above. Blue A and orange B almost coincide over the left aircraft. Green C covers the right aircraft. Only A and C survive suppression."}
+![Hayward, California, 20 May 2024. The detector drew five boxes. Each number is the model’s score for that box. Can you find the aircraft it counted twice? [View full size](images/object-detection/hayward.png)](images/object-detection/hayward.png){fig-alt="Two views of the same apron. Four aircraft are visible on the left. On the right the jet beside the grass has two overlapping boxes scored 0.990 and 0.838. The other three aircraft have one box each."}
 
-By the end of the lab you can fine-tune a detector, explain why B disappears and check whether the surviving boxes actually match aircraft. To assign them to stands you would also need a map of the stands.
+I count **four aircraft**. Look at the jet beside the grass. One box surrounds most of it and a second covers its tail. Both scored highly enough to keep. [Why did both survive?](#why-the-second-best-box-disappears)
+
+The aim of **object detection** is to put one bounding box around each aircraft. A classifier could tell us whether an image contains aircraft. A [segmentation map](segmentation.qmd) could outline them. A detector gives us locations and a count we can check. To establish which stands are occupied, we would also need stand locations and a way to distinguish parked aircraft from moving ones.
+
+You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft.
 
 [Open the aircraft lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb){.btn .btn-primary}
 
 Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses [NWPU VHR-10](https://gcheng-nwpu.github.io/) **for research only**. Read the dataset terms before running.
+
+The opening photograph comes from USDA’s National Agriculture Imagery Program (NAIP). We ran the trained detector on this image to show how it behaves at a new airport. The count is a visual check. All validation and test scores below use NWPU VHR-10.
 
 ## What counts as an aircraft?
 
@@ -45,11 +51,21 @@ Faster R-CNN shares a feature map between two stages [@ren2015]. In the lab a Re
 
 In section 3, TorchGeo builds the [Faster R-CNN model](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/detection.py). We freeze the backbone and feature pyramid. Lightning trains the proposal network and region heads for four epochs. Section 6 reloads the weights for prediction without a trainer.
 
-## Why the second-best box disappears
+## Why did the jet get two boxes? {#why-the-second-best-box-disappears}
 
 **Non-maximum suppression (NMS)** keeps the highest scoring remaining box, removes lower scoring boxes of the same class that overlap it too much, then repeats. Measure overlap by **intersection over union (IoU)**, the area shared by two rectangles divided by the area covered by either.
 
-In the opening drawing the three squares each have area 100. Section 7 uses exactly these coordinates.
+Return to the jet at Hayward. Keep the score cutoff at **0.70** and change only the final NMS threshold. The detector sees the full image each time. We zoom in afterwards to inspect one aircraft.
+
+![The same jet with final NMS off, at the lab setting of 0.50 and at 0.25. Many edges are almost identical, so the 14 boxes on the left look like a few thick lines. [View full size](images/object-detection/hayward-nms.png)](images/object-detection/hayward-nms.png){fig-alt="Fourteen overlapping boxes on the same jet reduce to two at IoU 0.50. At 0.25 only the box scored 0.990 remains. The smaller box scored 0.838 around the tail has disappeared."}
+
+The highest score here is 0.990. Twelve other boxes overlap that box by more than 0.50 IoU. The tail box scores 0.838 but shares only **0.273 IoU** with the winner. At 0.50 it stays. At 0.25 it goes. Across the whole photograph, the count falls from 44 boxes to five to four.
+
+Even the last box cuts off part of a wing. Getting the count right and locating the aircraft accurately are different tests.
+
+### When could a lower threshold hurt?
+
+Suppose two aircraft are parked close together. A and B are competing guesses for the first aircraft, while C belongs to its neighbour. Section 7 uses three invented squares of area 100 to make the arithmetic easy to check.
 
 | Box | Corners | Score | IoU with A |
 |:--|:--|--:|--:|
@@ -57,12 +73,12 @@ In the opening drawing the three squares each have area 100. Section 7 uses exac
 | B | `[1, 0, 11, 10]` | 0.86 | 90 / 110 ≈ 0.82 |
 | C | `[5, 0, 15, 10]` | 0.78 | 50 / 150 ≈ 0.33 |
 
-Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the left aircraft twice and missed the right one.
+Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the first aircraft twice and missed its neighbour.
 
 ::: {.callout-tip collapse="true"}
 ## Predict the result at 0.25 and 0.90
 
-At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A **lower** NMS threshold is more aggressive. Try [torchvision.ops.nms](https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html) in section 7. A removed box never takes a turn suppressing its neighbours.
+At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A **lower** NMS threshold is more aggressive. At Hayward it removed a duplicate. Here it removes the neighbour too. Try [torchvision.ops.nms](https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html) in section 7. A removed box never takes a turn suppressing its neighbours.
 :::
 
 ## Three thresholds, three questions
@@ -79,7 +95,7 @@ For evaluation, process predictions in descending score order. Match each to the
 
 At a fixed score cutoff of 0.50, the starting detector matched just 1 of 117 validation aircraft. After four epochs it matched 112, with 20 false alarms. We then tried five score cutoffs on validation images and selected 0.70. This gave the highest **F1**, which balances finding aircraft with limiting false alarms.
 
-Now hold that score cutoff fixed. In validation scene 6, the notebook shows **73 boxes for 12 aircraft** when final NMS is off. Turn it back on and 12 boxes remain. Here is what happened across all 20 validation images.
+Now hold that score cutoff fixed. In validation scene 6, the notebook shows **73 boxes for 12 aircraft** when final NMS is off. Turn it back on and 12 boxes remain. All 12 match separate reference aircraft at the evaluation IoU of 0.50. Here is what happened across all 20 validation images.
 
 | Final NMS | Hits | False alarms | Misses | F1 |
 |:--|--:|--:|--:|--:|
@@ -87,6 +103,8 @@ Now hold that score cutoff fixed. In validation scene 6, the notebook shows **73
 | On (threshold 0.50) | 109 | 6 | 8 | 0.940 |
 
 The head was often confident several times about the same aircraft. Suppression removed 531 false alarms without reducing the total hits in this run. The proposal stage still used NMS in both cases. In a tightly packed row of aircraft, axis-aligned boxes can overlap even when the wings do not touch. Check for missing neighbours before lowering the threshold.
+
+In a separate check on the same 20 validation images, lowering the final NMS threshold to 0.25 left 109 hits and 8 misses, with 3 false alarms. The notebook keeps its original 0.50 setting for the test run.
 
 With both thresholds fixed, the model found 79 of 88 aircraft on the **test** split. It reported 96 boxes, including 17 false alarms, and missed 9 aircraft.
 
@@ -98,7 +116,9 @@ This is a single operating point at one matching IoU. Average precision instead 
 
 ## Run notes and credits
 
-The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagram is an original schematic. The lab downloads the imagery separately.
+The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The lab downloads those images separately.
+
+The two figures show the saved lab model on [USDA Farm Service Agency NAIP imagery](https://planetarycomputer.microsoft.com/dataset/naip) from Hayward. See the [imagery terms](https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use). The [dataset creation chapter](dataset-creation.qmd#rotated-box) uses a smaller crop of the same aircraft to teach annotation.
 
 A local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#aircraft-detection-evidence) for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.
 
