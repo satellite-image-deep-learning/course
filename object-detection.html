@@ -485,6 +485,7 @@ div.csl-indent {
   <li><a href="#where-to-go-next" id="toc-where-to-go-next" class="nav-link" data-scroll-target="#where-to-go-next">Where to go next</a>
   <ul class="collapse">
   <li><a href="#can-we-skip-nms" id="toc-can-we-skip-nms" class="nav-link" data-scroll-target="#can-we-skip-nms">Can we skip NMS?</a></li>
+  <li><a href="#rotated-boxes" id="toc-rotated-boxes" class="nav-link" data-scroll-target="#rotated-boxes">Does a tighter box follow the aircraft?</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
@@ -523,7 +524,7 @@ div.csl-indent {
 </div>
 <p>I count <strong>four aircraft</strong>. Look at the jet beside the grass. One box surrounds most of it and a second covers its tail. Both scored highly enough to keep. <a href="#why-the-second-best-box-disappears">Why did both survive?</a></p>
 <p>The aim of <strong>object detection</strong> is to put one bounding box around each aircraft. A classifier could tell us whether an image contains aircraft. A <a href="./segmentation.html">segmentation map</a> could outline them. A detector gives us locations and a count we can check. To establish which stands are occupied, we would also need stand locations and a way to distinguish parked aircraft from moving ones.</p>
-<p>You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft.</p>
+<p>You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft. An optional <a href="#rotated-boxes">second lab</a> uses RF-DETR-Seg to fit a rotated box to the same jet.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb" class="btn btn-primary">Open the aircraft lab in Colab</a></p>
 <p>Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses <a href="https://gcheng-nwpu.github.io/">NWPU VHR-10</a> <strong>for research only</strong>. Read the dataset terms before running.</p>
 <p>The opening photograph comes from USDA’s National Agriculture Imagery Program (NAIP). We ran the trained detector on this image to show how it behaves at a new airport. The count is a visual check. All validation and test scores below use NWPU VHR-10.</p>
@@ -721,7 +722,7 @@ div.csl-indent {
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
 <p>The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The lab downloads those images separately.</p>
-<p>The two figures show the saved lab model on <a href="https://planetarycomputer.microsoft.com/dataset/naip">USDA Farm Service Agency NAIP imagery</a> from Hayward. See the <a href="https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use">imagery terms</a>. The <a href="./dataset-creation.html#rotated-box">dataset creation chapter</a> uses a smaller crop of the same aircraft to teach annotation.</p>
+<p>The first two figures show the saved Faster R-CNN model on <a href="https://planetarycomputer.microsoft.com/dataset/naip">USDA Farm Service Agency NAIP imagery</a> from Hayward. See the <a href="https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use">imagery terms</a>. The <a href="./dataset-creation.html#rotated-box">dataset creation chapter</a> uses a smaller crop of the same aircraft to teach annotation.</p>
 <p>A local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#aircraft-detection-evidence">run record</a> for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.</p>
 </section>
 <section id="where-to-go-next" class="level2">
@@ -730,8 +731,22 @@ div.csl-indent {
 <section id="can-we-skip-nms" class="level3">
 <h3 class="anchored" data-anchor-id="can-we-skip-nms">Can we skip NMS?</h3>
 <p><a href="https://github.com/roboflow/rf-detr">RF-DETR</a> is a modern detection transformer <span class="citation" data-cites="carion2020 robinson2025">(<a href="#ref-carion2020" role="doc-biblioref">Carion et al. 2020</a>; <a href="#ref-robinson2025" role="doc-biblioref">Robinson et al. 2025</a>)</span>. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard <a href="https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py">single-image postprocessor</a> selects high-scoring outputs <strong>without NMS</strong>.</p>
-<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The <a href="./prediction.html#aircraft">tiled aircraft example</a> shows how to reconcile those boxes across windows. To prepare your own labels, <a href="./dataset-creation.html#rotated-box">draw a rotated aircraft box in RustGIS and export it to COCO</a>.</p>
-<p>For a follow-up, train RF-DETR on the same images as the Faster R-CNN lab, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
+<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The <a href="./prediction.html#aircraft">tiled aircraft example</a> shows how to reconcile those boxes across windows.</p>
+</section>
+<section id="rotated-boxes" class="level3">
+<h3 class="anchored" data-anchor-id="rotated-boxes">Does a tighter box follow the aircraft?</h3>
+<p>Look again at the jet beside the grass. If we let its box turn, will the sides line up with the fuselage?</p>
+<p><a href="https://github.com/roboflow/rf-detr/tree/1.13.2">RF-DETR-Seg</a> uses <strong>instance segmentation</strong> to predict a separate mask for each aircraft it detects. We fit two rectangles to the same mask. One follows the image edges. The other, an <strong>oriented bounding box (OBB)</strong>, can turn to enclose every selected pixel in the smallest possible area.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/object-detection/hayward-rotated.png" class="img-fluid figure-img" alt="Three views of the Hayward jet. The first box is upright. The top of the minimum-area box slopes up to the right, while the RustGIS label slopes down to the right along the fuselage." loading="lazy" width="1517" height="557"></p>
+<figcaption>The turquoise pixels are the model’s prediction in all three views. Compare the slope of the middle box with the gold label drawn along the jet. <a href="images/object-detection/hayward-rotated.png">View full size</a></figcaption>
+</figure>
+</div>
+<p>At Hayward the box shrank from 2,058 to 1,838 square pixels, <strong>10.7% less area</strong>. Yet its IoU with the <a href="./dataset-creation.html#rotated-box">illustrative RustGIS label</a> fell from 0.67 to 0.63. The wingtips and tail constrain the fit. If you need to know which way the jet faces, label the nose and tail separately.</p>
+<p>Here the angle comes from fitting the rectangle. For a model that learns the angle directly, see the <a href="https://github.com/roboflow/rf-detr/pull/921#issuecomment-5013908180">DOTA examples in RF-DETR’s proposed OBB extension</a>.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/rotated-boxes.ipynb" class="btn btn-primary">Open the rotated box lab in Colab</a></p>
+<p>This standalone CPU lab downloads about 135 MB of pretrained weights and NAIP imagery plus packages. Try adding one stray pixel to the mask. How much does the box grow? See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#rotated-box-evidence">run record</a>.</p>
 </section>
 </section>
 <section id="references" class="level2">
