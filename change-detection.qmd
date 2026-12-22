@@ -4,9 +4,11 @@ subtitle: "Compare two dates with TorchGeo, Lightning and LEVIR-CD"
 toc: true
 ---
 
-A neighbourhood has three buildings in each photograph. Did anything change? Look at the bottom row in the example below. One building disappeared and a different one appeared across the road. A count would miss both events. A colour comparison would also flag the repainted roof at the top left.
+A planner has time to check just one side of this neighbourhood near Folsom, California. Which side would you send them to? Compare the two photographs first, then check where the model predicts a change.
 
-![In this simplified example, teal marks the two places where a building appeared or disappeared.](images/change-detection/target.png){fig-alt="The earlier grid has three blue roofs. In the later grid one turns orange, one disappears and one appears. Only the two changes in building presence are labelled."}
+![The first two panels are the RGB inputs. White pixels in the third panel mark predicted changes in building presence. Follow the rows of new roofs on the right. [View full size](images/change-detection/folsom-pair.png)](images/change-detection/folsom-pair.png){fig-alt="In 2018, houses line the left side of a strip of dry grass and bare earth lies to the right. In 2024, new streets and houses fill the right side. The predicted mask shows white clusters along those new streets and almost none over the older houses."}
+
+We trained the model on LEVIR-CD in Texas and applied it to these [USDA aerial photographs](https://planetarycomputer.microsoft.com/dataset/naip) from California. [Look closer at two streets](#apply-the-model-to-another-pair) to see where the prediction breaks down.
 
 This chapter teaches you to make a **binary building change map**. You will compare a simple colour threshold with a model that uses the same image encoder twice, measure the difference on held-out pairs and test how a small alignment error affects the result.
 
@@ -15,9 +17,9 @@ This chapter teaches you to make a **binary building change map**. You will comp
 Use a GPU runtime if available. The notebook also runs on CPU. Allow about 6 GB of disk for the archives and extracted data, plus the Python environment. The three downloads total 2.46 GB, with a further 45 MB for ResNet-18 weights. The lab is self-contained. Familiarity with tensors and [semantic segmentation](segmentation.qmd) helps.
 
 ::: {.callout-important}
-## Academic use only
+## LEVIR-CD is for academic use only
 
-The [LEVIR-CD authors](https://justchenhao.github.io/LEVIR/) restrict the images and annotations to academic use, prohibit commercial use and point to Google Earth terms for the imagery. Check those conditions before downloading or sharing results. The illustrations here are synthetic. The notebook loads real pairs from the dataset.
+The [LEVIR-CD authors](https://justchenhao.github.io/LEVIR/) restrict the images and annotations to academic use, prohibit commercial use and point to Google Earth terms for the imagery. Check those conditions before downloading or sharing results. The notebook shows the original LEVIR-CD pairs and reference masks. The photographs on this page come from the separate USDA National Agriculture Imagery Program (NAIP).
 :::
 
 ## Define change before choosing a model
@@ -32,6 +34,10 @@ A segmentation model asks whether a building occupies a pixel in one image. A ch
 | Building | Background | 1 | Building disappeared |
 
 An unchanged building is a negative example, even if it is the most prominent feature in the scene. The last two rows have the same target. To produce a separate demolition map you would need labels that distinguish the direction of change.
+
+A neighbourhood has three buildings in each photograph. Did anything change? Look at the bottom row in the example below. One building disappeared and a different one appeared across the road. A count would miss both events. A colour comparison would also flag the repainted roof at the top left.
+
+![In this simplified example, teal marks the two places where a building appeared or disappeared.](images/change-detection/target.png){fig-alt="The earlier grid has three blue roofs. In the later grid one turns orange, one disappears and one appears. Only the two changes in building presence are labelled."}
 
 You could run a building segmenter on each date and compare the two masks. This is useful if you need both building inventories. A boundary error on either date can create a false change, however. Here we learn the change mask directly from paired images.
 
@@ -135,6 +141,15 @@ At eight pixels the model produces more than twice as many false-positive pixels
 
 ## Apply the model to another pair
 
+Return to the opening photographs. We used the saved model and the same thresholds on the full 384 × 384 pair, then cropped the inputs and outputs for a closer look. Cover the last two columns. Which street would you expect each method to flag?
+
+![Each row shows the same 144 × 144 pixels across both dates and both predictions. White means the method flagged a change. [View full size](images/change-detection/folsom-crops.png)](images/change-detection/folsom-crops.png){fig-alt="Top row, existing houses look brighter in 2024. The RGB mask has scattered white specks and the learned mask is black. Bottom row, bare ground gives way to houses. The RGB mask picks out a few bright roofs and the learned mask joins several adjacent roofs into a white strip."}
+
+- **Top row, established street.** Many roofs look brighter in 2024. The RGB rule flags 362 pixels. The trained model flags none.
+- **Bottom row, new street.** The RGB rule flags 226 pixels. The trained model flags 2,972. Look at the bright roofs on the left. Several separate houses form one long white patch in the prediction. Counting the white patches would undercount those houses.
+
+We have no reference mask for this pair. The counts show how much area each method flags. To measure accuracy we need labelled pairs, as we did for the [LEVIR-CD test scores](#read-the-results).
+
 The lab saves `levir-change.pt` with both the frozen encoder and the trained decoder. The final cells recreate the model from those weights, load a pair of RGB files and save a binary PNG. Download the checkpoint before closing Colab.
 
 For another area, check the projection, orientation, ground scale and acquisition conditions. Two 1,024-pixel images can cover different places. Align them to the same grid before cutting matching windows. For a larger map, blend overlapping probability maps before applying the threshold. Preserve the geospatial transform and adjust it for the output resolution. The example PNG has no coordinates.
@@ -161,6 +176,8 @@ A shadow can change all three channels together. A shared encoder can use the su
 
 This AI-assisted lab ran locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1 and Lightning 2.6.6. Caching the training and validation features took 53 seconds and fitting the decoder took 47 seconds. The complete notebook took 3 minutes 30 seconds with some downloads already cached. Colab GPU timing and independent review are pending.
 
-The worked example uses LEVIR-CD by Hao Chen and Zhenwei Shi. The data originate from Google Earth. Follow the [authors’ conditions of use](https://justchenhao.github.io/LEVIR/) for all imagery and annotations.
+The notebook uses LEVIR-CD by Hao Chen and Zhenwei Shi. Its images originate from Google Earth. Follow the [authors’ conditions of use](https://justchenhao.github.io/LEVIR/) for LEVIR-CD imagery and annotations.
+
+The Folsom photographs are RGB windows from USDA Farm Service Agency NAIP imagery, acquired on 14 July 2018 and 14 June 2024. See the [imagery terms](https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use) and [source windows and prediction settings](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#folsom-change-example).
 
 ## References
