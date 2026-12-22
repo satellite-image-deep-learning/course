@@ -21,17 +21,6 @@ website:
     style: "floating"
     search: true
     logo: "images/logo.png"
-    tools:
-      - icon: display
-        href: https://www.satellite-image-deep-learning.com/
-      - icon: github
-        menu:
-          - text: Source Code
-            url:  https://github.com/satellite-image-deep-learning/course
-          - text: Report an issue
-            url:  https://github.com/satellite-image-deep-learning/course/issues
-      - icon: youtube
-        href: https://www.youtube.com/playlist?list=PLHifi5Wnkifd5ZndO2ichD_7nnB26eDBj
     contents:
       - text: "Welcome"
         href: index.qmd
@@ -85,6 +74,7 @@ format:
       - quarto
       - tools/lazy-media.lua
     css: styles.css
+    include-after-body: tools/theme-toggle.html
     grid:
       body-width: 1000px
       sidebar-width: 200px

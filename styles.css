@@ -7,3 +7,58 @@
     overflow-x: auto;
   }
 }
+
+/* Keep the theme switch out of the sidebar while Quarto builds the page. */
+#quarto-sidebar .sidebar-tools-main {
+  display: none;
+}
+
+#quarto-header .quarto-color-scheme-toggle {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  color: var(--bs-body-color);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+#quarto-header .quarto-color-scheme-toggle:hover {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+#quarto-header .quarto-color-scheme-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.quarto-light .quarto-color-scheme-toggle .bi-sun,
+.quarto-dark .quarto-color-scheme-toggle .bi-moon {
+  display: none;
+}
+
+/* Leave space after Search in the narrow-screen toolbar. */
+@media (max-width: 991.98px) {
+  #quarto-header .quarto-color-scheme-toggle {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .quarto-secondary-nav .container-fluid {
+    padding-right: 2.5rem;
+  }
+
+  #quarto-header .breadcrumb {
+    padding: 0;
+    background: transparent;
+    font-size: 0.875rem;
+  }
+
+  #quarto-header button.quarto-search-button {
+    padding-inline: 0.7rem;
+  }
+}
