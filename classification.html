@@ -582,7 +582,7 @@ div.csl-indent {
 <p>The <a href="https://github.com/phelber/EuroSAT">EuroSAT dataset</a> contains 27,000 Sentinel-2 image patches in ten land use and land cover classes <span class="citation" data-cites="helber2019">(<a href="#ref-helber2019" role="doc-biblioref">Helber et al. 2019</a>)</span>. We use the RGB version. Each tile is 64 by 64 pixels. The full multispectral version offers additional bands, but the JPEGs here contain only red, green and blue.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/tiles.png" class="img-fluid figure-img" alt="Ten labelled EuroSAT examples covering crops, forest, vegetation, highway, industry, pasture, homes and water."></p>
+<p><img src="images/classification/tiles.png" class="img-fluid figure-img" alt="Ten labelled EuroSAT examples covering crops, forest, vegetation, highway, industry, pasture, homes and water." width="1200" height="511"></p>
 <figcaption>One training tile from each class. Cover the labels and see which pairs you find hardest to separate.</figcaption>
 </figure>
 </div>
@@ -672,7 +672,7 @@ div.csl-indent {
 <p>Without the deep copy, later updates could change the values we meant to keep. At the end we restore this checkpoint before evaluating the test set. The lab saves it with the class names in <code>eurosat-rgb.pt</code> so you can classify more tiles without retraining.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/validation.png" class="img-fluid figure-img" alt="Validation accuracy across 30 epochs with the earliest maximum highlighted." width="650"></p>
+<p><img src="images/classification/validation.png" class="img-fluid figure-img" style="aspect-ratio: auto 711 / 311" alt="Validation accuracy across 30 epochs with the earliest maximum highlighted." loading="lazy" width="650"></p>
 <figcaption>Validation accuracy after each pass through the training set. The orange point marks the selected checkpoint.</figcaption>
 </figure>
 </div>
@@ -682,7 +682,7 @@ div.csl-indent {
 <p>Validation accuracy reached 81% at epoch 18 and finished at 79.5%. The selected model correctly classified <strong>215 of 300 test tiles (71.7%)</strong>. The earlier six-epoch version scored 41% on those same tiles. We changed the learning rate schedule and the checkpoint rule as well as the training budget, so the difference reflects all three changes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/confusion.png" class="img-fluid figure-img" alt="The model finds 29 residential tiles and labels only three other tiles residential. It finds 11 of 30 highways." width="690"></p>
+<p><img src="images/classification/confusion.png" class="img-fluid figure-img" style="aspect-ratio: auto 732 / 711" alt="The model finds 29 residential tiles and labels only three other tiles residential. It finds 11 of 30 highways." loading="lazy" width="690"></p>
 <figcaption>Each row contains 30 test tiles. Correct predictions lie on the diagonal.</figcaption>
 </figure>
 </div>
@@ -720,7 +720,7 @@ div.csl-indent {
 <h3 class="anchored" data-anchor-id="inspect-mistakes">Inspect mistakes</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/mistakes.png" class="img-fluid figure-img" alt="An annual crop predicted as herbaceous vegetation, forest as river, vegetation and highway both as permanent crop."></p>
+<p><img src="images/classification/mistakes.png" class="img-fluid figure-img" alt="An annual crop predicted as herbaceous vegetation, forest as river, vegetation and highway both as permanent crop." loading="lazy" width="1173" height="311"></p>
 <figcaption>Four errors from the same run. The first line gives the dataset label and the second gives the model prediction.</figcaption>
 </figure>
 </div>
@@ -801,7 +801,7 @@ div.csl-indent {
 <p>Both runs start from the same multispectral TIFFs. For the <strong>RGB condition</strong> we keep B04, B03 and B02 and zero the ten other channels after normalisation. For the <strong>multispectral condition</strong> we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/bands.png" class="img-fluid figure-img" alt="Side-by-side views of the same EuroSAT tile with channels B04, B03, B02 and B08, B04, B03."></p>
+<p><img src="images/classification/bands.png" class="img-fluid figure-img" alt="Side-by-side views of the same EuroSAT tile with channels B04, B03, B02 and B08, B04, B03." loading="lazy" width="690" height="361"></p>
 <figcaption>The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.</figcaption>
 </figure>
 </div>
@@ -833,7 +833,7 @@ div.csl-indent {
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/classification/paired.png" class="img-fluid figure-img" alt="With seed 42, RGB gave 208 correct predictions and all 13 bands gave 240." width="560"></p>
+<p><img src="images/classification/paired.png" class="img-fluid figure-img" style="aspect-ratio: auto 611 / 361" alt="With seed 42, RGB gave 208 correct predictions and all 13 bands gave 240." loading="lazy" width="560"></p>
 <figcaption>The same 300 tiles, evaluated with two different sets of bands.</figcaption>
 </figure>
 </div>

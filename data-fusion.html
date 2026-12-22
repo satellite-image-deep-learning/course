@@ -608,7 +608,7 @@ window.Quarto = {
 <p>A mapping team has an optical image of a swollen river and a radar image of the same valley. Should it wait for both images before publishing a water map? What if half of the optical image is missing?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/data-fusion/paths.svg" class="img-fluid figure-img" alt="Early fusion stacks radar and optical channels before one U-Net. Intermediate fusion joins features from separate encoders. Late fusion averages scores from two complete U-Nets."></p>
+<p><img src="images/data-fusion/paths.svg" class="img-fluid figure-img" style="aspect-ratio: auto 900 / 444;width:100.0%" alt="Early fusion stacks radar and optical channels before one U-Net. Intermediate fusion joins features from separate encoders. Late fusion averages scores from two complete U-Nets."></p>
 <figcaption>Follow the green box. It marks the stage at which information from the two sensors meets. We’ll train the top and bottom designs.</figcaption>
 </figure>
 </div>
@@ -721,7 +721,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="keep-the-units-straight">Keep the units straight</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/data-fusion/fusion-bands.png" class="img-fluid figure-img" alt="Radar histograms peak at negative dB values. Optical channels have positive reflectances, with the near-infrared distribution extending farther right than the visible bands."></p>
+<p><img src="images/data-fusion/fusion-bands.png" class="img-fluid figure-img" alt="Radar histograms peak at negative dB values. Optical channels have positive reflectances, with the near-infrared distribution extending farther right than the visible bands." loading="lazy" width="1321" height="466"></p>
 <figcaption>A training sample before standardisation. The two panels use different units. The plot limits omit some extreme values.</figcaption>
 </figure>
 </div>
@@ -926,7 +926,7 @@ window.Quarto = {
 <p>If the radar U-Net scores 0.60, the optical U-Net scores 0.70 and early fusion scores 0.72, the gain over the stronger single network is <span class="math inline">\(0.72 - 0.70 = 0.02\)</span>. Repeat that calculation in each row, because the stronger network can change. This is a diagnostic comparison. In a new location we would need validation data to know which network to use.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/data-fusion/fusion-events.png" class="img-fluid figure-img" alt="Early fusion gains about 0.07 in Paraguay but loses 0.08 in Pakistan. Late fusion loses about 0.28 in Pakistan. The index outperforms both fusion models in several rows."></p>
+<p><img src="images/data-fusion/fusion-events.png" class="img-fluid figure-img" alt="Early fusion gains about 0.07 in Paraguay but loses 0.08 in Pakistan. Late fusion loses about 0.28 in Pakistan. The index outperforms both fusion models in several rows." loading="lazy" width="1328" height="814"></p>
 <figcaption>Water IoU by event on the left. The two columns on the right subtract the higher of the S1 and S2 network scores. The orange line separates the held-out Bolivia event.</figcaption>
 </figure>
 </div>
@@ -945,7 +945,7 @@ window.Quarto = {
 <p>This is a controlled loss of information. Clouds have brightness, texture and shadows. These chips lack a dedicated cloud quality band, and filling them with means does not reproduce those effects.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/data-fusion/fusion-loss.png" class="img-fluid figure-img" alt="All four methods start above 0.58 water IoU. Late fusion leads at 25 percent loss. Radar alone leads at 50, 75 and 100 percent loss, while optical and early fusion both approach zero."></p>
+<p><img src="images/data-fusion/fusion-loss.png" class="img-fluid figure-img" alt="All four methods start above 0.58 water IoU. Late fusion leads at 25 percent loss. Radar alone leads at 50, 75 and 100 percent loss, while optical and early fusion both approach zero." loading="lazy" width="1176" height="640"></p>
 <figcaption>As optical coverage falls, the early fusion curve closely follows the optical-only curve. The radar network sees exactly the same inputs throughout.</figcaption>
 </figure>
 </div>
@@ -1007,19 +1007,19 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">0% hidden</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">25% hidden</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">50% hidden</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">75% hidden</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">100% hidden</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<p><img src="images/data-fusion/fusion-strip-0.png" class="img-fluid" style="width:100.0%" alt="No optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.86, early fusion 0.93, late fusion 0.92."></p>
+<p><img src="images/data-fusion/fusion-strip-0.png" class="img-fluid" style="aspect-ratio: auto 1466 / 409;width:100.0%" alt="No optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.86, early fusion 0.93, late fusion 0.92." loading="lazy"></p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<p><img src="images/data-fusion/fusion-strip-25.png" class="img-fluid" style="width:100.0%" alt="Bottom quarter hidden. Water IoU for this river bend is radar 0.86, optical 0.61, early fusion 0.66, late fusion 0.84."></p>
+<p><img src="images/data-fusion/fusion-strip-25.png" class="img-fluid" style="aspect-ratio: auto 1466 / 409;width:100.0%" alt="Bottom quarter hidden. Water IoU for this river bend is radar 0.86, optical 0.61, early fusion 0.66, late fusion 0.84." loading="lazy"></p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<p><img src="images/data-fusion/fusion-strip-50.png" class="img-fluid" style="width:100.0%" alt="Lower half hidden. Water IoU for this river bend is radar 0.86, optical 0.52, early fusion 0.56, late fusion 0.81."></p>
+<p><img src="images/data-fusion/fusion-strip-50.png" class="img-fluid" style="aspect-ratio: auto 1466 / 409;width:100.0%" alt="Lower half hidden. Water IoU for this river bend is radar 0.86, optical 0.52, early fusion 0.56, late fusion 0.81." loading="lazy"></p>
 </div>
 <div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
-<p><img src="images/data-fusion/fusion-strip-75.png" class="img-fluid" style="width:100.0%" alt="Bottom three quarters hidden. Water IoU for this river bend is radar 0.86, optical 0.16, early fusion 0.19, late fusion 0.76."></p>
+<p><img src="images/data-fusion/fusion-strip-75.png" class="img-fluid" style="aspect-ratio: auto 1466 / 409;width:100.0%" alt="Bottom three quarters hidden. Water IoU for this river bend is radar 0.86, optical 0.16, early fusion 0.19, late fusion 0.76." loading="lazy"></p>
 </div>
 <div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
-<p><img src="images/data-fusion/fusion-strip-100.png" class="img-fluid" style="width:100.0%" alt="All optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.00, early fusion 0.00, late fusion 0.70."></p>
+<p><img src="images/data-fusion/fusion-strip-100.png" class="img-fluid" style="aspect-ratio: auto 1466 / 409;width:100.0%" alt="All optical pixels hidden. Water IoU for this river bend is radar 0.86, optical 0.00, early fusion 0.00, late fusion 0.70." loading="lazy"></p>
 </div>
 </div>
 </div>

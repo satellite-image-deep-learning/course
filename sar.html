@@ -608,7 +608,7 @@ window.Quarto = {
 <p>A river has risen and cloud covers the valley. A radar image arrives with a dark ribbon along the river, a dark patch behind a hill and bright returns beside flooded buildings. Which pixels would you mark as water?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/sar/scattering.svg" class="img-fluid figure-img" alt="On smooth water an incoming pulse reflects away. A canopy scatters energy along multiple paths. The combination of water and a wall redirects energy back towards the sensor."></p>
+<p><img src="images/sar/scattering.svg" class="img-fluid figure-img" style="aspect-ratio: auto 900 / 290;width:100.0%" alt="On smooth water an incoming pulse reflects away. A canopy scatters energy along multiple paths. The combination of water and a wall redirects energy back towards the sensor."></p>
 <figcaption>Follow the radar pulse from the sensor at the upper left of each panel. Water can produce a weak return in the open and a strong one beside a vertical surface.</figcaption>
 </figure>
 </div>
@@ -719,7 +719,7 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <h2 class="anchored" data-anchor-id="prepare-the-two-channels-for-training">Prepare the two channels for training</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/sar/sar-scales.png" class="img-fluid figure-img" alt="VH power clusters near zero. In dB the VH peak is left of the VV peak. After separate clipping and standardisation the two peaks lie close together."></p>
+<p><img src="images/sar/sar-scales.png" class="img-fluid figure-img" alt="VH power clusters near zero. In dB the VH peak is left of the VV peak. After separate clipping and standardisation the two peaks lie close together." loading="lazy" width="1611" height="495"></p>
 <figcaption>The same sampled training pixels on three scales. The first panel shows only the lower part of the long power tail. The small spikes in the last panel are clipped observations.</figcaption>
 </figure>
 </div>
@@ -765,7 +765,7 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <h2 class="anchored" data-anchor-id="can-one-threshold-do-the-job">Can one threshold do the job?</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/sar/sar-scatter.png" class="img-fluid figure-img" alt="Water points tend towards lower VV and VH in the lower left. The orange non-water cloud overlaps the blue water observations around the middle of the graph."></p>
+<p><img src="images/sar/sar-scatter.png" class="img-fluid figure-img" alt="Water points tend towards lower VV and VH in the lower left. The orange non-water cloud overlaps the blue water observations around the middle of the graph." loading="lazy" width="959" height="625"></p>
 <figcaption>A sample of valid training observations. The two colours overlap, so any single vertical or horizontal boundary will make mistakes.</figcaption>
 </figure>
 </div>
@@ -968,7 +968,7 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <p>The VH U-Net again has the highest IoU. In fact its score is higher here than on the standard test. A new event can be easier than some of the familiar ones.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/sar/sar-events.png" class="img-fluid figure-img" alt="VH U-Net scores 0.83 on Mekong and 0.18 on Pakistan. The two-channel network leads in Ghana and Somalia while VV U-Net leads in Nigeria."></p>
+<p><img src="images/sar/sar-events.png" class="img-fluid figure-img" alt="VH U-Net scores 0.83 on Mekong and 0.18 on Pakistan. The two-channel network leads in Ghana and Somalia while VV U-Net leads in Nigeria." loading="lazy" width="1031" height="814"></p>
 <figcaption>The orange line separates standard test events from Bolivia. Read across each row to compare methods on the same pixels.</figcaption>
 </figure>
 </div>
@@ -976,7 +976,7 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <p><strong>Try a different operating point.</strong> Keep the two-channel weights frozen and raise the score threshold on validation chips. How much precision can you gain before recall falls below 0.8? Decide what a missed channel and a false alarm cost before choosing a threshold for a new survey.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/sar/sar-predictions.png" class="img-fluid figure-img" alt="A large diagonal grey wedge covers the left side. The thresholds show speckled water edges on the right. The U-Nets give more continuous water regions and the two-channel map has the most blue."></p>
+<p><img src="images/sar/sar-predictions.png" class="img-fluid figure-img" alt="A large diagonal grey wedge covers the left side. The thresholds show speckled water edges on the right. The U-Nets give more continuous water regions and the two-channel map has the most blue." loading="lazy" width="2180" height="490"></p>
 <figcaption>Five predictions for Bolivia chip 103757. Blue shows predicted water, cream shows other land cover and grey marks missing radar. This is the chip exported by the lab.</figcaption>
 </figure>
 </div>
@@ -1023,7 +1023,7 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <li><a href="https://github.com/taylor-millin-reade/Flood-Mapping">Flood-Mapping</a> compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.</li>
 </ul>
 <p>For a longer introduction to interpreting radar imagery, watch Iain Woodhouse on <em>Minds Behind Maps</em>.</p>
-<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/WaY8e7YqaWI" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=WaY8e7YqaWI">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/WaY8e7YqaWI" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 </section>
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
@@ -1582,6 +1582,25 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   </div>
 </nav>
 </div> <!-- /content -->
+<script>
+(() => {
+  const videos = document.querySelectorAll(".quarto-video > template.youtube-player");
+  const load = wrapper => wrapper.replaceChildren(wrapper.querySelector("template").content);
+  if (!("IntersectionObserver" in window)) {
+    videos.forEach(video => load(video.parentElement));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        load(entry.target);
+      }
+    }
+  }, {rootMargin: "500px 0px"});
+  videos.forEach(video => observer.observe(video.parentElement));
+})();
+</script>
 
 
 

@@ -564,7 +564,7 @@ div.csl-indent {
 <p>Suppose you want to measure greenness separately for each field. Look at the broad strip of farmland on the right of the photograph. If you average all those pixels together, a change in one field could disappear in the average. Where would you draw the dividing lines?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/instance-segmentation/labels.png" class="img-fluid figure-img" alt="Several neighbouring plots on the right look like a continuous green strip. Thin gold lines cross the strip in the class map. The ID map gives the upper and lower plots separate colours."></p>
+<p><img src="images/instance-segmentation/labels.png" class="img-fluid figure-img" alt="Several neighbouring plots on the right look like a continuous green strip. Thin gold lines cross the strip in the class map. The ID map gives the upper and lower plots separate colours." width="1626" height="585"></p>
 <figcaption>One Luxembourg training tile, three views. Teal marks field interiors and gold marks boundaries in the middle panel. The right panel assigns a colour to each field ID.</figcaption>
 </figure>
 </div>
@@ -576,7 +576,7 @@ div.csl-indent {
 <p><a href="https://fieldsofthe.world/">Fields of The World</a> pairs satellite imagery with labelled agricultural parcels <span class="citation" data-cites="kerner2024">(<a href="#ref-kerner2024" role="doc-biblioref">Kerner et al. 2024</a>)</span>. We use the Luxembourg benchmark subset. Its 2022 configuration defines <strong>window B</strong> from June to August and <strong>window A</strong> from September to November. TorchGeo 0.10.1 stacks B first. Check that order before applying the model to new imagery.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/instance-segmentation/seasons.png" class="img-fluid figure-img" alt="Two views of the same fields and settlement. A light strip near the top changes colour between windows. Vegetation appears red in the false-colour composite."></p>
+<p><img src="images/instance-segmentation/seasons.png" class="img-fluid figure-img" alt="Two views of the same fields and settlement. A light strip near the top changes colour between windows. Vegetation appears red in the false-colour composite." loading="lazy" width="1626" height="585"></p>
 <figcaption>The pale patch near the top of the summer image turns dark green in the autumn view. The third panel displays near-infrared, red and green as red, green and blue.</figcaption>
 </figure>
 </div>
@@ -723,7 +723,7 @@ div.csl-indent {
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/instance-segmentation/instances.png" class="img-fluid figure-img" alt="A large continuous region near the upper left becomes several watershed regions. Below it a narrow curved reference field is split into multiple predicted pieces. Most of the lower half is background."></p>
+<p><img src="images/instance-segmentation/instances.png" class="img-fluid figure-img" alt="A large continuous region near the upper left becomes several watershed regions. Below it a narrow curved reference field is split into multiple predicted pieces. Most of the lower half is background." loading="lazy" width="2162" height="585"></p>
 <figcaption>The first test tile. Follow the outlines across panels. Colours are assigned separately in each panel.</figcaption>
 </figure>
 </div>

@@ -567,7 +567,7 @@ window.Quarto = {
 <p>A farm manager wants to trace the narrow track that joins the road at the bottom of this image. You have one Sentinel-2 observation and a model that promises four times finer sampling. Would you use the result to draw the track? Would you use it to count the trees beside it?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-comparison.png" class="img-fluid figure-img" alt="Nearest neighbour shows a blocky track between fields. OpenSR traces the bend sharply, but the clumps of trees look different in the NAIP aerial photograph."></p>
+<p><img src="images/super-resolution/sr-comparison.png" class="img-fluid figure-img" alt="Nearest neighbour shows a blocky track between fields. OpenSR traces the bend sharply, but the clumps of trees look different in the NAIP aerial photograph." width="1516" height="1071"></p>
 <figcaption>The same 480 m square in five reconstructions and an aerial reference. Cover the bottom right panel and pick the image you would use for mapping. Then check the trees in the upper right.</figcaption>
 </figure>
 </div>
@@ -640,25 +640,25 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Nearest</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Bilinear</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Bicubic</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">SEN2SR Lite</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">OpenSR</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<p><img src="images/super-resolution/detail-nearest.png" class="img-fluid" alt="Repeated square samples at the road junction, shown beside the aerial reference and the absolute error map."></p>
+<p><img src="images/super-resolution/detail-nearest.png" class="img-fluid" alt="Repeated square samples at the road junction, shown beside the aerial reference and the absolute error map." loading="lazy" width="1666" height="561"></p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<p><img src="images/super-resolution/detail-bilinear.png" class="img-fluid" alt="Blending neighbours softens the track and leaves errors along its edges."></p>
+<p><img src="images/super-resolution/detail-bilinear.png" class="img-fluid" alt="Blending neighbours softens the track and leaves errors along its edges." loading="lazy" width="1666" height="561"></p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<p><img src="images/super-resolution/detail-bicubic.png" class="img-fluid" alt="The curve is visible but the small trees on the right still form a blur."></p>
+<p><img src="images/super-resolution/detail-bicubic.png" class="img-fluid" alt="The curve is visible but the small trees on the right still form a blur." loading="lazy" width="1666" height="561"></p>
 </div>
 <div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
-<p><img src="images/super-resolution/detail-lite.png" class="img-fluid" alt="Lite sharpens the track while retaining smooth field interiors."></p>
+<p><img src="images/super-resolution/detail-lite.png" class="img-fluid" alt="Lite sharpens the track while retaining smooth field interiors." loading="lazy" width="1666" height="561"></p>
 </div>
 <div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
-<p><img src="images/super-resolution/detail-opensr.png" class="img-fluid" alt="The diffusion output adds texture to fields and sharpens the track. The error map still outlines the track and patches of trees."></p>
+<p><img src="images/super-resolution/detail-opensr.png" class="img-fluid" alt="The diffusion output adds texture to fields and sharpens the track. The error map still outlines the track and patches of trees." loading="lazy" width="1666" height="561"></p>
 </div>
 </div>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-infrared.png" class="img-fluid figure-img" alt="Three false-colour views show similar broad red patterns but much finer field texture in the aerial reference."></p>
+<p><img src="images/super-resolution/sr-infrared.png" class="img-fluid figure-img" alt="Three false-colour views show similar broad red patterns but much finer field texture in the aerial reference." loading="lazy" width="1667" height="597"></p>
 <figcaption>Zoom out and display NIR as red, red as green and green as blue. Look for the fine lines crossing the lower fields in the aerial image.</figcaption>
 </figure>
 </div>
@@ -755,14 +755,14 @@ window.Quarto = {
 <p><strong>Lite had the smallest average error.</strong> OpenSR produced a particularly crisp track, yet its whole-scene MAE exceeded bicubic on all eight scenes. This small selection covers several landscapes chosen from reference thumbnails. The ordering could change on other scenes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-spread.png" class="img-fluid figure-img" alt="The spread of scores across scenes is much larger than the differences between method averages."></p>
+<p><img src="images/super-resolution/sr-spread.png" class="img-fluid figure-img" alt="The spread of scores across scenes is much larger than the differences between method averages." loading="lazy" width="1517" height="557"></p>
 <figcaption>Each dot is a scene and each orange bar is the mean. Read the left chart downwards for lower error and the right chart upwards for higher structural similarity.</figcaption>
 </figure>
 </div>
 <p>Compare methods in pairs. Subtract bicubic MAE from OpenSR MAE <strong>on each scene</strong> before averaging. The difference was +0.00038 reflectance units. Resampling those eight differences 2,000 times gave a central 95% interval of +0.00024 to +0.00051. This illustrates how much the result depends on the selected scenes. Counting millions of neighbouring pixels as independent trials would give a misleading impression of certainty.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-extremes.png" class="img-fluid figure-img" alt="ROI 08872 has a road visible in all panels. In ROI 00006 a long diagonal line is distinct only in the reference."></p>
+<p><img src="images/super-resolution/sr-extremes.png" class="img-fluid figure-img" alt="ROI 08872 has a road visible in all panels. In ROI 00006 a long diagonal line is distinct only in the reference." loading="lazy" width="1362" height="964"></p>
 <figcaption>The smallest and largest gaps in whole-scene MAE. On the bottom row, follow the faint diagonal line from the top of the aerial image towards the bottom right. Can you trace it confidently in either estimate?</figcaption>
 </figure>
 </div>
@@ -778,7 +778,7 @@ window.Quarto = {
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-correctness.png" class="img-fluid figure-img" alt="Bicubic has mostly gold marks. Lite adds patches of teal and pink. OpenSR adds more of both along the field edges."></p>
+<p><img src="images/super-resolution/sr-correctness.png" class="img-fluid figure-img" alt="Bicubic has mostly gold marks. Lite adds patches of teal and pink. OpenSR adds more of both along the field edges." loading="lazy" width="1667" height="597"></p>
 <figcaption>Teal marks improvement, gold omission and pink potential hallucination. Navy pixels fall outside the comparison. Look at the long vertical boundary on the left of the OpenSR map.</figcaption>
 </figure>
 </div>
@@ -840,19 +840,19 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">0 pixels</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">1 pixel</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">2 pixels</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="">4 pixels</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<p><img src="images/super-resolution/sr-shift-0.png" class="img-fluid" alt="The original estimate and reference with an unshifted error map."></p>
+<p><img src="images/super-resolution/sr-shift-0.png" class="img-fluid" alt="The original estimate and reference with an unshifted error map." loading="lazy" width="1516" height="513"></p>
 <p><strong>0 m</strong> · PSNR 35.88 dB · SSIM 0.853</p>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<p><img src="images/super-resolution/sr-shift-1.png" class="img-fluid" alt="A 2.5 metre displacement increases errors near the track."></p>
+<p><img src="images/super-resolution/sr-shift-1.png" class="img-fluid" alt="A 2.5 metre displacement increases errors near the track." loading="lazy" width="1516" height="513"></p>
 <p><strong>2.5 m</strong> · PSNR 35.14 dB · SSIM 0.837</p>
 </div>
 <div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
-<p><img src="images/super-resolution/sr-shift-2.png" class="img-fluid" alt="A five metre displacement makes errors along the track more pronounced."></p>
+<p><img src="images/super-resolution/sr-shift-2.png" class="img-fluid" alt="A five metre displacement makes errors along the track more pronounced." loading="lazy" width="1516" height="513"></p>
 <p><strong>5 m</strong> · PSNR 34.05 dB · SSIM 0.811</p>
 </div>
 <div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
-<p><img src="images/super-resolution/sr-shift-4.png" class="img-fluid" alt="Two bright lines flank the displaced track after shifting ten metres."></p>
+<p><img src="images/super-resolution/sr-shift-4.png" class="img-fluid" alt="Two bright lines flank the displaced track after shifting ten metres." loading="lazy" width="1516" height="513"></p>
 <p><strong>10 m</strong> · PSNR 32.18 dB · SSIM 0.760</p>
 </div>
 </div>
@@ -865,7 +865,7 @@ window.Quarto = {
 <p>In <strong>Do the fine pixels reproduce the original?</strong>, average each 4 × 4 block of reflectance estimates and compare it with the native 10 m pixel. <strong>Back-projection</strong> computes this discrepancy and feeds a correction back into the fine image. With the chosen OpenSR settings the correction directly targets block averages.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-consistency.png" class="img-fluid figure-img" alt="Bicubic and Lite leave visible residuals at field boundaries. OpenSR has almost zero block-average residual."></p>
+<p><img src="images/super-resolution/sr-consistency.png" class="img-fluid figure-img" alt="Bicubic and Lite leave visible residuals at field boundaries. OpenSR has almost zero block-average residual." loading="lazy" width="1513" height="484"></p>
 <figcaption>The three maps use one scale. The OpenSR panel is almost black because the model explicitly corrects for this reduction.</figcaption>
 </figure>
 </div>
@@ -912,7 +912,7 @@ window.Quarto = {
 <p>The CNN gives one prediction. The diffusion model can give many, because sampling starts with noise. In <strong>Where does diffusion vary?</strong>, change only the seed. Compute the standard deviation across predictions in each band, then average those four values. Compare this map with the absolute error of the <strong>mean prediction</strong> against NAIP.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-seeds.png" class="img-fluid figure-img" alt="Three reconstructions from seeds 42, 43 and 44 look alike at first glance. Spread is low in the field interior. A pronounced error follows the track even where spread is modest."></p>
+<p><img src="images/super-resolution/sr-seeds.png" class="img-fluid figure-img" alt="Three reconstructions from seeds 42, 43 and 44 look alike at first glance. Spread is low in the field interior. A pronounced error follows the track even where spread is modest." loading="lazy" width="1515" height="1031"></p>
 <figcaption>Look at the junction near the lower left. The location of the track is stable across draws, yet the rightmost panel shows a bright error outline. Both lower heat maps use the same scale.</figcaption>
 </figure>
 </div>
@@ -928,7 +928,7 @@ window.Quarto = {
 <p>In <strong>Would the vegetation decision change?</strong>, compute the index from each reconstruction and from the aerial reference. Require nonnegative red and NIR and a positive denominator in every method. All pixels in the scored regions passed this check on the CPU run.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-ndvi.png" class="img-fluid figure-img" alt="Native, bicubic, OpenSR and aerial NDVI show the same broad pattern, with differences at the edges of green strips and along tracks."></p>
+<p><img src="images/super-resolution/sr-ndvi.png" class="img-fluid figure-img" alt="Native, bicubic, OpenSR and aerial NDVI show the same broad pattern, with differences at the edges of green strips and along tracks." loading="lazy" width="1962" height="483"></p>
 <figcaption>Compare the narrow strip of vegetation in the upper left. The fine grid traces it more sharply. Check how the surrounding field texture compares with NAIP.</figcaption>
 </figure>
 </div>
@@ -991,7 +991,7 @@ window.Quarto = {
 <p>For the native comparison, repeat each 10 m index value over its 16 fine cells. This preserves the native area fraction. Native and OpenSR agree on the total to two decimal places, yet their boundary errors differ. If the farm manager only wants total area, the native result is already close here. A boundary map needs a separate spatial check.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/super-resolution/sr-distribution.png" class="img-fluid figure-img" alt="The four NDVI histograms have similar peaks and cross the decision threshold at similar heights."></p>
+<p><img src="images/super-resolution/sr-distribution.png" class="img-fluid figure-img" alt="The four NDVI histograms have similar peaks and cross the decision threshold at similar heights." loading="lazy" width="1217" height="497"></p>
 <figcaption>This example has many pixels just above NDVI 0.2. The dotted line marks the decision threshold. The histograms summarise counts and discard location.</figcaption>
 </figure>
 </div>

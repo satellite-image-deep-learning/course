@@ -570,7 +570,7 @@ div.csl-indent {
 <p>A forest manager wants to know whether the vegetation in this part of Oregon became less green over winter. You have five satellite images. How many measurements of the forest do you actually have?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/image-preprocessing/preprocessing-dates.png" class="img-fluid figure-img" alt="Five views of forest and clearings. In the second row, clear coverage falls from 100% in July to 30% in September and zero in November, then recovers to 81% in June and 97% in July."></p>
+<p><img src="images/image-preprocessing/preprocessing-dates.png" class="img-fluid figure-img" alt="Five views of forest and clearings. In the second row, clear coverage falls from 100% in July to 30% in September and zero in November, then recovers to 81% in June and 97% in July." width="1705" height="744"></p>
 <figcaption>Follow the winding track on the right from July 2019 to July 2020. The top row shows the five acquisitions. The bottom row hides cloud and shadow in grey.</figcaption>
 </figure>
 </div>
@@ -630,7 +630,7 @@ div.csl-indent {
 <p>All five original images at each location already share a grid with their labels. To test our code against a known answer, we cut two different windows from the September scene. Both are 200 × 200 pixels. One starts <strong>120 m farther east</strong>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/image-preprocessing/preprocessing-alignment.png" class="img-fluid figure-img" alt="The middle overlay leaves a bright crescent of cloud uncovered. The overlay on the right matches the reference after the mask moves twelve pixels east."></p>
+<p><img src="images/image-preprocessing/preprocessing-alignment.png" class="img-fluid figure-img" alt="The middle overlay leaves a bright crescent of cloud uncovered. The overlay on the right matches the reference after the mask moves twelve pixels east." loading="lazy" width="1445" height="519"></p>
 <figcaption>Red covers pixels labelled cloud or shadow. Compare the right edge of the central cloud. Grey marks the strip excluded from all three panels.</figcaption>
 </figure>
 </div>
@@ -710,7 +710,7 @@ div.csl-indent {
 <p>Divide the sum by five and you get <strong>0.477</strong>. Divide it by the three usable observations and you get <strong>0.795</strong>. If the count is zero, leave the result missing. The lab checks that case using November alone.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/image-preprocessing/preprocessing-means.png" class="img-fluid figure-img" alt="Treating gaps as zero leaves pale streaks in forest that looks greener in the observed-only mean. The count map shows fewer usable dates in those streaks."></p>
+<p><img src="images/image-preprocessing/preprocessing-means.png" class="img-fluid figure-img" alt="Treating gaps as zero leaves pale streaks in forest that looks greener in the observed-only mean. The count map shows fewer usable dates in those streaks." loading="lazy" width="1573" height="496"></p>
 <figcaption>Compare the pale areas on the left with the observation counts on the right. Where did the clouds leave their shape in the average?</figcaption>
 </figure>
 </div>

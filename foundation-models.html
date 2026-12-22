@@ -602,7 +602,7 @@ window.Quarto = {
 <p>A survey team has field boundaries and a season of satellite images. It can afford to check ten examples of each crop. Should it spend more time collecting labels, or could a model that has already seen satellite imagery make those labels go further?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/olmo-season.png" class="img-fluid figure-img" alt="Four Sentinel-2 images between February and July. The outlined parcel stays mostly dark green while several fields to its right become pale brown."></p>
+<p><img src="images/foundation-models/olmo-season.png" class="img-fluid figure-img" alt="Four Sentinel-2 images between February and July. The outlined parcel stays mostly dark green while several fields to its right become pale brown." width="1466" height="409"></p>
 <figcaption>Follow the yellow outline in the lower left. Its neighbours change colour at different times. We want one crop prediction for the outlined area over the whole season.</figcaption>
 </figure>
 </div>
@@ -615,7 +615,7 @@ window.Quarto = {
 <p>Ai2 trained OlmoEarth using Sentinel-1, Sentinel-2 and Landsat observations, with additional targets from maps including elevation and land cover. During pretraining the model learns to predict representations of hidden patches. A second objective encourages two differently masked views of the same example to have similar representations <span class="citation" data-cites="olmoearth12">(<a href="#ref-olmoearth12" role="doc-biblioref">Team OlmoEarth 2026</a>)</span>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/transfer.svg" class="img-fluid figure-img" alt="Pretraining maps partially hidden observations through a trainable encoder to prediction and matching objectives. The frozen encoder then turns eight dates into features for retrieval and classification."></p>
+<p><img src="images/foundation-models/transfer.svg" class="img-fluid figure-img" style="aspect-ratio: auto 840 / 318;width:100.0%" alt="Pretraining maps partially hidden observations through a trainable encoder to prediction and matching objectives. The frozen encoder then turns eight dates into features for retrieval and classification." loading="lazy"></p>
 <figcaption>The expensive training happened before the lab. We keep the encoder weights fixed and reuse the same field vectors for two tasks.</figcaption>
 </figure>
 </div>
@@ -736,7 +736,7 @@ window.Quarto = {
 <p>Version 1.2 groups all twelve Sentinel-2 bands into one token per location and date. A 4 × 4 pixel cell spans 40 m on each side. There are <span class="math inline">\(8 × 8 × 8 = 512\)</span> tokens in each window. The window boundary limits how far the encoder can see.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/olmo-pca.png" class="img-fluid figure-img" alt="A yellow field outline encloses mostly dark green pixels in July and a purple region in the feature view. The weighting grid has a dark blue interior and lighter boundary cells."></p>
+<p><img src="images/foundation-models/olmo-pca.png" class="img-fluid figure-img" alt="A yellow field outline encloses mostly dark green pixels in July and a purple region in the feature view. The weighting grid has a dark blue interior and lighter boundary cells." loading="lazy" width="1466" height="530"></p>
 <figcaption>The same patch in July, a projection of its seasonal features and the fraction of each cell inside the outlined field. Dark blue cells carry the most weight.</figcaption>
 </figure>
 </div>
@@ -756,7 +756,7 @@ window.Quarto = {
 <p>Take the first validation field. Compare its embedding with each training embedding using <strong>cosine similarity</strong>, the dot product of the vectors divided by the product of their lengths. Identical directions score 1. We rank the fields first and reveal their labels afterwards.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/olmo-neighbours.png" class="img-fluid figure-img" alt="An outlined spring barley query and five matches. Three are spring barley and two are maize. The query is dark and a bright cloud obscures much of one maize field."></p>
+<p><img src="images/foundation-models/olmo-neighbours.png" class="img-fluid figure-img" alt="An outlined spring barley query and five matches. Three are spring barley and two are maize. The query is dark and a bright cloud obscures much of one maize field." loading="lazy" width="1708" height="379"></p>
 <figcaption>A spring barley query followed by the five closest training fields. The images show 16 July. The similarities above them use all eight dates.</figcaption>
 </figure>
 </div>
@@ -781,7 +781,7 @@ F_1 = \frac{2\,TP}{2\,TP+FP+FN}.
 <p>Take the mean of the six class scores. A perfect classifier gets 1.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/olmo-curve.png" class="img-fluid figure-img" alt="The OlmoEarth linear probe leads at all five budgets. The spectral classifier overtakes nearest neighbours between one and five labels per class."></p>
+<p><img src="images/foundation-models/olmo-curve.png" class="img-fluid figure-img" alt="The OlmoEarth linear probe leads at all five budgets. The spectral classifier overtakes nearest neighbours between one and five labels per class." loading="lazy" width="1176" height="596"></p>
 <figcaption>Each point is the mean test macro F1 across five training draws. Shading extends one standard deviation either side of the mean.</figcaption>
 </figure>
 </div>
@@ -847,7 +847,7 @@ F_1 = \frac{2\,TP}{2\,TP+FP+FN}.
 <h3 class="anchored" data-anchor-id="where-does-the-probe-fail">Where does the probe fail?</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/foundation-models/olmo-errors.png" class="img-fluid figure-img" alt="Confusion matrix for seed 42. Of 148 winter wheat fields, 132 are classified correctly and 12 are labelled winter barley. Only two winter barley fields are called wheat."></p>
+<p><img src="images/foundation-models/olmo-errors.png" class="img-fluid figure-img" alt="Confusion matrix for seed 42. Of 148 winter wheat fields, 132 are classified correctly and 12 are labelled winter barley. Only two winter barley fields are called wheat." loading="lazy" width="823" height="741"></p>
 <figcaption>One draw at 50 labels per crop. Read across a row to see where the classifier sent the fields of one true crop.</figcaption>
 </figure>
 </div>

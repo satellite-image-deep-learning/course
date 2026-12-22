@@ -596,7 +596,7 @@ window.Quarto = {
 <p>A woodland survey team can visit only a few sites this week. Where would you send them to find trees over 20 metres tall? Look at the image on the left. Compare the narrow rows of trees with the crowns in the lower left. How much height information can you get from their colour alone?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/canopy-input.png" class="img-fluid figure-img" alt="Green fields separated by rows of trees. Most pixels pass the mask. The lidar map shows elevated crowns along field edges and low ground between them."></p>
+<p><img src="images/regression/canopy-input.png" class="img-fluid figure-img" alt="Green fields separated by rows of trees. Most pixels pass the mask. The lidar map shows elevated crowns along field edges and low ground between them." width="1555" height="522"></p>
 <figcaption>The same 384 m square seen three ways. White in the middle panel marks pixels we can score. White on the right marks missing or excluded measurements.</figcaption>
 </figure>
 </div>
@@ -609,7 +609,7 @@ window.Quarto = {
 <p>Airborne <strong>lidar</strong> (light detection and ranging) sends laser pulses towards the ground. Multiply the round-trip travel time by the speed of light and divide by two to get range. Some light reflects from leaves. Some passes through gaps and returns from branches or the ground. Combined with the aircraft’s position and orientation, these returns form a cloud of points with coordinates and elevations.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/lidar.svg" class="img-fluid figure-img" alt="Cross-section of three trees on rising terrain. At the middle tree the top return is 152 metres and ground is 132 metres, giving 20 metres of canopy."></p>
+<p><img src="images/regression/lidar.svg" class="img-fluid figure-img" style="aspect-ratio: auto 820 / 334;width:100.0%" alt="Cross-section of three trees on rising terrain. At the middle tree the top return is 152 metres and ground is 132 metres, giving 20 metres of canopy." loading="lazy"></p>
 <figcaption>Subtract the ground elevation directly below the crown. Both elevations use the same vertical reference.</figcaption>
 </figure>
 </div>
@@ -636,7 +636,7 @@ h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
 <p>Each patch contains 256 × 256 pixels. We take 512 training, 128 validation and 128 test patches wholly within their assigned Open-Canopy split. We skip buffer areas and keep training patches away from validation neighbours. Randomly assigning individual pixels could put opposite sides of the very same crown in training and test.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/canopy-hist.png" class="img-fluid figure-img" alt="A large peak near zero dominates a log-scale histogram. The number of pixels drops off towards the tallest heights."></p>
+<p><img src="images/regression/canopy-hist.png" class="img-fluid figure-img" alt="A large peak near zero dominates a log-scale histogram. The number of pixels drops off towards the tallest heights." loading="lazy" width="1136" height="436"></p>
 <figcaption>Valid training heights in one-metre bins. Each major step up the vertical axis multiplies the count by ten.</figcaption>
 </figure>
 </div>
@@ -661,14 +661,14 @@ h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
 <h2 class="anchored" data-anchor-id="would-you-trust-the-map-for-tall-trees">Would you trust the map for tall trees?</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/canopy-maps.png" class="img-fluid figure-img" alt="A wooded patch between fields. The median gives a blank map. The MLP and U-Net pick out woodland, but the tall band in the south-west appears blue on the U-Net error map."></p>
+<p><img src="images/regression/canopy-maps.png" class="img-fluid figure-img" alt="A wooded patch between fields. The median gives a blank map. The MLP and U-Net pick out woodland, but the tall band in the south-west appears blue on the U-Net error map." loading="lazy" width="1494" height="1001"></p>
 <figcaption>One test patch chosen for its mix of open land and tall canopy. The dashed line locates the profile below. The height panels share a scale. Blue on the error map means too low and red means too high.</figcaption>
 </figure>
 </div>
 <p>Start at the left edge of the dashed line and walk east. At about 95 m both lidar and U-Net jump from near zero to roughly 15 m. The woodland edge is easy to locate. Keep going to 230 m.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/canopy-profile.png" class="img-fluid figure-img" alt="Lidar peaks at about 29 metres around 230 metres east, where the U-Net reaches only about 18 metres. Both curves drop to zero near 310 metres."></p>
+<p><img src="images/regression/canopy-profile.png" class="img-fluid figure-img" alt="Lidar peaks at about 29 metres around 230 metres east, where the U-Net reaches only about 18 metres. Both curves drop to zero near 310 metres." loading="lazy" width="1276" height="464"></p>
 <figcaption>Height along row 128. The network misses both a tall peak and the sharp dip immediately after it.</figcaption>
 </figure>
 </div>
@@ -756,7 +756,7 @@ h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/regression/canopy-density.png" class="img-fluid figure-img" alt="A dense cluster near the origin and a broad cloud of predictions below the diagonal for tall canopy. At 35 metres of measured height, many estimates are below 25 metres."></p>
+<p><img src="images/regression/canopy-density.png" class="img-fluid figure-img" alt="A dense cluster near the origin and a broad cloud of predictions below the diagonal for tall canopy. At 35 metres of measured height, many estimates are below 25 metres." loading="lazy" width="863" height="716"></p>
 <figcaption>Counts of measured and estimated height pairs. The dashed diagonal marks perfect agreement. The axes stop at 40 m for display only.</figcaption>
 </figure>
 </div>

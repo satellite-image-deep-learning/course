@@ -577,7 +577,7 @@ div.csl-indent {
 <p>A water manager wants to map open water at reservoirs in a new region next summer. You have a sharp aerial photograph and a season of satellite imagery. How many of those images could you label by tracing the shoreline just once?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/dataset-dates.png" class="img-fluid figure-img" alt="A narrow inlet separates two wooded banks. The yellow line follows the edge of dark water in both June images. By September a wide strip of pale exposed ground lies on the water side of the line."></p>
+<p><img src="images/dataset-creation/dataset-dates.png" class="img-fluid figure-img" alt="A narrow inlet separates two wooded banks. The yellow line follows the edge of dark water in both June images. By September a wide strip of pale exposed ground lies on the water side of the line." width="1705" height="620"></p>
 <figcaption>Follow the yellow outline around the central headland at Folsom Lake, California. All three images cover the same 600 m square in 2024. The line comes from the aerial photograph.</figcaption>
 </figure>
 </div>
@@ -672,7 +672,7 @@ div.csl-indent {
 </ol>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS 0.12.0 with a NAIP GeoTIFF in the centre, the Annotations layer selected and a green line following the water’s edge. The Annotate pane shows a 1000 by 1000 image in EPSG 32610."></p>
+<p><img src="images/dataset-creation/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS 0.12.0 with a NAIP GeoTIFF in the centre, the Annotations layer selected and a green line following the water’s edge. The Annotate pane shows a 1000 by 1000 image in EPSG 32610." loading="lazy" width="2960" height="1782"></p>
 <figcaption>The first six vertices follow the western bank. On the right, check that the active class is water and the selected tool is Polygon.</figcaption>
 </figure>
 </div>
@@ -686,7 +686,7 @@ div.csl-indent {
 <p>In the central 540 m square, the default pixel-centre rule marks <strong>1,747 pixels</strong> as water. Counting every pixel touched by the polygon marks <strong>1,820</strong>. That’s 73 extra pixels, or 0.73 hectares on this grid, before we exclude uncertain areas.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/dataset-mask.png" class="img-fluid figure-img" alt="The reviewed area stops short of the outer image boundary. The extra pixels are concentrated along the shoreline. The final mask shows blue water and brown land separated by a grey strip."></p>
+<p><img src="images/dataset-creation/dataset-mask.png" class="img-fluid figure-img" alt="The reviewed area stops short of the outer image boundary. The extra pixels are concentrated along the shoreline. The final mask shows blue water and brown land separated by a grey strip." loading="lazy" width="1550" height="589"></p>
 <figcaption>White outlines the reviewed region. Yellow shows where switching the rasterisation rule changes a label. Grey pixels in the last panel are excluded from training.</figcaption>
 </figure>
 </div>
@@ -715,7 +715,7 @@ div.csl-indent {
 </ol>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/dataset-aircraft.png" class="img-fluid figure-img" alt="Three views of a parked aircraft at Hayward. Its fuselage slopes down to the right. The rotated yellow label fits the wings and tail. An upright cyan rectangle includes extra pavement and grass."></p>
+<p><img src="images/dataset-creation/dataset-aircraft.png" class="img-fluid figure-img" alt="Three views of a parked aircraft at Hayward. Its fuselage slopes down to the right. The rotated yellow label fits the wings and tail. An upright cyan rectangle includes extra pavement and grass." loading="lazy" width="1667" height="598"></p>
 <figcaption>The yellow rectangle follows the aircraft. The dashed box encloses all four yellow corners. Look at the gap between the nose and the dashed line.</figcaption>
 </figure>
 </div>
@@ -736,7 +736,7 @@ div.csl-indent {
 <p>For each observation, plan four 960 m chips inside a 1,600 m square. The starts are 640 m apart, so neighbouring chips share a 320 m strip. At 10 m per pixel, that’s 32 columns or rows of identical input from the same image.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/dataset-footprints.png" class="img-fluid figure-img" alt="Six sites in projected coordinates. Three northern sites are teal for training, Berryessa is gold for validation and two southern sites are purple for test. An enlarged chip diagram shows intersecting train and test rectangles."></p>
+<p><img src="images/dataset-creation/dataset-footprints.png" class="img-fluid figure-img" alt="Six sites in projected coordinates. Three northern sites are teal for training, Berryessa is gold for validation and two southern sites are purple for test. An enlarged chip diagram shows intersecting train and test rectangles." loading="lazy" width="1350" height="675"></p>
 <figcaption>The left map assigns entire reservoirs to spatial groups. On the right, a random split at Shasta puts the upper-left chip in test. Its right and bottom edges overlap training chips.</figcaption>
 </figure>
 </div>
@@ -746,7 +746,7 @@ div.csl-indent {
 <p>Think about what will be new when the model goes into use <span class="citation" data-cites="roberts2017">(<a href="#ref-roberts2017" role="doc-biblioref">Roberts et al. 2017</a>)</span>. Decide the groups before extracting pixels. Use validation for choices such as an operating threshold. Reserve test for the final estimate.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dataset-creation/dataset-splits.png" class="img-fluid figure-img" alt="Random assignments mix colours within each site. Spatial groups form horizontal bands, dates form vertical bands and the combined split retains three separate blocks."></p>
+<p><img src="images/dataset-creation/dataset-splits.png" class="img-fluid figure-img" alt="Random assignments mix colours within each site. Spatial groups form horizontal bands, dates form vertical bands and the combined split retains three separate blocks." loading="lazy" width="1770" height="780"></p>
 <figcaption>Read across a row to follow one reservoir from 2022 to 2024. Each site and year has four small squares for the proposed chips. Grey marks observations left out of the combined experiment.</figcaption>
 </figure>
 </div>

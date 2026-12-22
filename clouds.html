@@ -562,7 +562,7 @@ window.Quarto = {
 <p>A patch of forest looks darker than its neighbours. Has the canopy changed, or is a cloud casting a shadow? Before you add this observation to a vegetation time series, decide which pixels you would keep.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/cloud-scene.png" class="img-fluid figure-img" alt="The same forest in visible light, infrared and a nearly black cirrus band. The reference shows thick clouds in cream, thin cloud in gold, shadow in purple and clear pixels in teal."></p>
+<p><img src="images/clouds/cloud-scene.png" class="img-fluid figure-img" alt="The same forest in visible light, infrared and a nearly black cirrus band. The reference shows thick clouds in cream, thin cloud in gold, shadow in purple and clear pixels in teal." width="1961" height="588"></p>
 <figcaption>Look just above and to the left of the white cloud in the upper right. The dark patch is easiest to see in the second panel. The last panel shows how an annotator interpreted the scene.</figcaption>
 </figure>
 </div>
@@ -574,7 +574,7 @@ window.Quarto = {
 <p>In <strong>Read the scene</strong>, follow the dark shapes beside the bright clouds. They mostly lie in the same direction. A shadow reduces direct sunlight reaching the ground, so its appearance depends on both the cloud and the surface beneath it. Water and terrain shadows can look just as dark.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/geometry.svg" class="img-fluid figure-img" alt="At 45 degrees from vertical, a cloud two kilometres above flat ground casts a shadow 200 pixels away. A 160-pixel crop can contain the shadow alone."></p>
+<p><img src="images/clouds/geometry.svg" class="img-fluid figure-img" style="aspect-ratio: auto 880 / 290;width:100.0%" alt="At 45 degrees from vertical, a cloud two kilometres above flat ground casts a shadow 200 pixels away. A 160-pixel crop can contain the shadow alone." loading="lazy"></p>
 <figcaption>A side view of the Sun, cloud and ground. The dashed box is as wide as a training crop in the CPU lab.</figcaption>
 </figure>
 </div>
@@ -622,7 +622,7 @@ window.Quarto = {
 <p>The archive puts all bands on the same 10 m grid. Resampling a 60 m band such as B10 leaves its effective detail coarser than the red band. A 12-band Level-2A surface reflectance stack omits B10 and cannot be passed directly to this model.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/cloud-spectra.png" class="img-fluid figure-img" alt="The shadow curve lies below the others in the near infrared. All four curves almost meet at zero in the cirrus band."></p>
+<p><img src="images/clouds/cloud-spectra.png" class="img-fluid figure-img" alt="The shadow curve lies below the others in the near infrared. All four curves almost meet at zero in the cirrus band." loading="lazy" width="1360" height="506"></p>
 <figcaption>Read down the B04 column, then B08. Lines give the median of each human-labelled class in this scene. Shading spans the middle half of its values.</figcaption>
 </figure>
 </div>
@@ -632,7 +632,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="give-each-detector-the-same-test">Give each detector the same test</h2>
 <p><a href="https://huggingface.co/datasets/tacofoundation/cloudsen12">CloudSEN12+</a> extends CloudSEN12 with expert annotations and existing cloud products <span class="citation" data-cites="aybar2022 aybar2024">(<a href="#ref-aybar2022" role="doc-biblioref">Aybar et al. 2022</a>, <a href="#ref-aybar2024" role="doc-biblioref">2024</a>)</span>. We use high-quality labels with four exclusive IDs. <strong>0</strong> means clear, <strong>1</strong> thick cloud, <strong>2</strong> thin cloud and <strong>3</strong> cloud shadow. Clear can include water or snow. The boundary between thin cloud and clear sky is a human judgement.</p>
 <p><a href="https://youtu.be/GhQwnVhJ1wo">Watch Robin Cole’s interview with Cesar Aybar about CloudSEN12</a>. As you watch, consider how you would decide where thin cloud ends and clear sky begins.</p>
-<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/GhQwnVhJ1wo" title="CloudSEN12 with Cesar Aybar" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=GhQwnVhJ1wo">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/GhQwnVhJ1wo" title="CloudSEN12 with Cesar Aybar" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 <p>Each region in this part of the collection has five dates. Randomly splitting images could put the same coastline in training and test. <strong>Fetch one date per region</strong> samples 256 training, 64 validation and 128 test regions from the official partitions, with one date each. The small sample gives us a practical exercise. Its class frequencies need not match your study area.</p>
 <p>Each array is 512 × 512. Inspect the last three rows and columns. All bands are zero but the target is labelled clear. We keep only the upper-left 509 × 509 for scoring. That gives <span class="math inline">\(128 \times 509^2 = 33{,}162{,}368\)</span> test pixels.</p>
 <table class="caption-top table">
@@ -683,7 +683,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="which-mistakes-matter">Which mistakes matter?</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/cloud-methods.png" class="img-fluid figure-img" alt="Six views of a forest scene. The course model leaves a large teal gap in the thin cloud at upper centre. V2 marks most of this gap in gold."></p>
+<p><img src="images/clouds/cloud-methods.png" class="img-fluid figure-img" alt="Six views of a forest scene. The course model leaves a large teal gap in the thin cloud at upper centre. V2 marks most of this gap in gold." loading="lazy" width="1481" height="1118"></p>
 <figcaption>Compare the upper left of each mask. Sen2Cor and s2cloudless pick out bright cloud cores. V2 also traces much of the surrounding veil.</figcaption>
 </figure>
 </div>
@@ -746,7 +746,7 @@ window.Quarto = {
 <p>Consider Sen2Cor shadows. Of the pixels it flagged, 91.8% were labelled shadow. Yet it found only 18.1% of the reference shadows. A team that relies on this layer alone will keep many shadowed observations. The course model detects 57.5% and V2 detects 78.3%.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/cloud-errors.png" class="img-fluid figure-img" alt="V2 calls 11.9 percent of shadow pixels clear compared with 22.4 percent for the course model. Both confuse thin clouds with clear sky."></p>
+<p><img src="images/clouds/cloud-errors.png" class="img-fluid figure-img" alt="V2 calls 11.9 percent of shadow pixels clear compared with 22.4 percent for the course model. Both confuse thin clouds with clear sky." loading="lazy" width="1306" height="609"></p>
 <figcaption>Read across each reference row. The bottom left cell counts shadows that would slip through a clear-pixel filter.</figcaption>
 </figure>
 </div>
@@ -761,7 +761,7 @@ window.Quarto = {
 <p>Suppose near-infrared reflectance is 0.40 and red is 0.10. NDVI is 0.60. Halve both values and the ratio stays at 0.60. Real shadows can change the balance of direct and diffuse light differently across bands. A plausible NDVI value alone cannot tell you whether illumination changed.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/clouds/cloud-ndvi.png" class="img-fluid figure-img" alt="Four NDVI maps show raw values, removal of clouds, removal of clouds and shadows, and expansion of excluded areas by three pixels. The remaining forest is mostly green."></p>
+<p><img src="images/clouds/cloud-ndvi.png" class="img-fluid figure-img" alt="Four NDVI maps show raw values, removal of clouds, removal of clouds and shadows, and expansion of excluded areas by three pixels. The remaining forest is mostly green." loading="lazy" width="1541" height="491"></p>
 <figcaption>Follow the yellow patches beside the clouds. Several survive cloud filtering and disappear when we also exclude shadows. Dark blue marks rejected pixels.</figcaption>
 </figure>
 </div>
@@ -832,19 +832,19 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">0.05</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">0.20</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">0.50</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">0.80</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<p><img src="images/clouds/cloud-limit-5.png" class="img-fluid" alt="At 0.05 the mask keeps a narrow strip of forest with small coral errors."></p>
+<p><img src="images/clouds/cloud-limit-5.png" class="img-fluid" alt="At 0.05 the mask keeps a narrow strip of forest with small coral errors." loading="lazy" width="1511" height="547"></p>
 <p>Keep 41.4% of the area. Contamination is 0.83% and clear recall is 79.0%.</p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<p><img src="images/clouds/cloud-limit-20.png" class="img-fluid" alt="At 0.20 the forest expands and small coral patches appear near the lower left."></p>
+<p><img src="images/clouds/cloud-limit-20.png" class="img-fluid" alt="At 0.20 the forest expands and small coral patches appear near the lower left." loading="lazy" width="1511" height="547"></p>
 <p>Keep 46.9% of the area. Contamination is 2.40% and clear recall is 87.8%.</p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<p><img src="images/clouds/cloud-limit-50.png" class="img-fluid" alt="At 0.50 more pixels at the boundary survive, including some shadow."></p>
+<p><img src="images/clouds/cloud-limit-50.png" class="img-fluid" alt="At 0.50 more pixels at the boundary survive, including some shadow." loading="lazy" width="1511" height="547"></p>
 <p>Keep 51.8% of the area. Contamination is 5.58% and clear recall is 93.9%.</p>
 </div>
 <div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
-<p><img src="images/clouds/cloud-limit-80.png" class="img-fluid" alt="At 0.80 nearly all clear forest remains with larger coral fringes."></p>
+<p><img src="images/clouds/cloud-limit-80.png" class="img-fluid" alt="At 0.80 nearly all clear forest remains with larger coral fringes." loading="lazy" width="1511" height="547"></p>
 <p>Keep 56.9% of the area. Contamination is 10.41% and clear recall is 97.9%.</p>
 </div>
 </div>
@@ -882,7 +882,7 @@ window.Quarto = {
 </ul>
 <section id="satellite-cloud-generator-with-mikolaj-czerkawski" class="level3">
 <h3 class="anchored" data-anchor-id="satellite-cloud-generator-with-mikolaj-czerkawski">Satellite Cloud Generator with Mikolaj Czerkawski</h3>
-<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/RgAF2Y4O9zA" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=RgAF2Y4O9zA">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/RgAF2Y4O9zA" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 </section>
 </section>
 <section id="run-notes-and-credits" class="level2">
@@ -1446,6 +1446,25 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   </div>
 </nav>
 </div> <!-- /content -->
+<script>
+(() => {
+  const videos = document.querySelectorAll(".quarto-video > template.youtube-player");
+  const load = wrapper => wrapper.replaceChildren(wrapper.querySelector("template").content);
+  if (!("IntersectionObserver" in window)) {
+    videos.forEach(video => load(video.parentElement));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        load(entry.target);
+      }
+    }
+  }, {rootMargin: "500px 0px"});
+  videos.forEach(video => observer.observe(video.parentElement));
+})();
+</script>
 
 
 

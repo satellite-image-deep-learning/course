@@ -580,7 +580,7 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="read-the-labels-before-training">Read the labels before training</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/segmentation/alignment.png" class="img-fluid figure-img" alt="One LandCover.ai training chip alongside its building mask and the same mask overlaid on the image."></p>
+<p><img src="images/segmentation/alignment.png" class="img-fluid figure-img" alt="One LandCover.ai training chip alongside its building mask and the same mask overlaid on the image." width="890" height="311"></p>
 <figcaption>From left to right, an RGB chip, the binary reference mask and an overlay. Compare the corners of the roofs with the highlighted area.</figcaption>
 </figure>
 </div>
@@ -768,7 +768,7 @@ div.csl-indent {
 <p>The two accuracy values differ by less than half a percentage point. Yet the U-Net found <strong>31,891 of the 51,209 building pixels</strong>. It missed 19,318 and marked 16,296 background pixels as building. If you were using this map to guide a survey, where would you send a human reviewer first?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/segmentation/predictions.png" class="img-fluid figure-img" alt="Rows show the RGB input, reference mask, probability map and errors. Several houses are detected in the first example. The second shows long buildings with large missing sections."></p>
+<p><img src="images/segmentation/predictions.png" class="img-fluid figure-img" alt="Rows show the RGB input, reference mask, probability map and errors. Several houses are detected in the first example. The second shows long buildings with large missing sections." loading="lazy" width="1188" height="611"></p>
 <figcaption>Two test chips. Teal shows correctly detected buildings, orange shows false alarms and purple shows missed building pixels.</figcaption>
 </figure>
 </div>
@@ -807,7 +807,7 @@ div.csl-indent {
 </section>
 <section id="further-viewing-and-code" class="level2">
 <h2 class="anchored" data-anchor-id="further-viewing-and-code">Further viewing and code</h2>
-<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/0I1TOOGfdZ0" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=0I1TOOGfdZ0">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/0I1TOOGfdZ0" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 <ul>
 <li>The <a href="https://github.com/satellite-image-deep-learning/techniques#segmentation">segmentation collection</a> groups examples by target. Compare a road network with a compact building. A small break can disconnect a road with little effect on IoU.</li>
 <li><a href="https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/README.md">BuildingExtraction</a> documents a transformer approach on WHU. Inspect how it prepares a separate benchmark and reports IoU and F1. Its scores use different data.</li>
@@ -1371,6 +1371,25 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   </div>
 </nav>
 </div> <!-- /content -->
+<script>
+(() => {
+  const videos = document.querySelectorAll(".quarto-video > template.youtube-player");
+  const load = wrapper => wrapper.replaceChildren(wrapper.querySelector("template").content);
+  if (!("IntersectionObserver" in window)) {
+    videos.forEach(video => load(video.parentElement));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        load(entry.target);
+      }
+    }
+  }, {rootMargin: "500px 0px"});
+  videos.forEach(video => observer.observe(video.parentElement));
+})();
+</script>
 
 
 

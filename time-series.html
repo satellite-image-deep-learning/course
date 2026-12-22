@@ -603,7 +603,7 @@ window.Quarto = {
 <p>A crop survey team wants to map wheat and maize. Follow the fields near the centre of this patch from February to July. Some green up while others turn brown. If two fields look alike in July, could their earlier growth tell them apart?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/time-series/season.png" class="img-fluid figure-img" alt="Six natural-colour Sentinel-2 images of the same fields. Several brown plots in April become green by July. Bright cloud obscures most of the last view."></p>
+<p><img src="images/time-series/season.png" class="img-fluid figure-img" alt="Six natural-colour Sentinel-2 images of the same fields. Several brown plots in April become green by July. Bright cloud obscures most of the last view." width="1321" height="946"></p>
 <figcaption>One training patch across six dates. Look at how much of the ground disappears behind cloud on 15 August.</figcaption>
 </figure>
 </div>
@@ -659,7 +659,7 @@ window.Quarto = {
 <p>For example, near-infrared of 4,500 and red of 500 give 4,000 / 5,000 = 0.8. We skip negative reflectances and zero denominators in this plot. Calculating the ratio after subtracting a separate mean from each band would change its meaning.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/time-series/phenology.png" class="img-fluid figure-img" alt="The winter wheat line rises above 0.8 in spring when corn is below 0.3. In late summer corn reaches about 0.9 while wheat falls near 0.2. Meadow remains comparatively green."></p>
+<p><img src="images/time-series/phenology.png" class="img-fluid figure-img" alt="The winter wheat line rises above 0.8 in spring when corn is below 0.3. In late summer corn reaches about 0.9 while wheat falls near 0.2. Meadow remains comparatively green." loading="lazy" width="1321" height="596"></p>
 <figcaption>Seasonal NDVI on sampled training pixels. Lines connect medians. Shading shows the middle half of values at each date.</figcaption>
 </figure>
 </div>
@@ -674,7 +674,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="three-routes-to-a-crop-map">Three routes to a crop map</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/time-series/models.svg" class="img-fluid figure-img" alt="The MLP mixes ten values from one date. The LSTM reads sixteen dates for one pixel. U-TAE uses sixteen dates across a whole patch to predict a grid of labels."></p>
+<p><img src="images/time-series/models.svg" class="img-fluid figure-img" style="aspect-ratio: auto 820 / 342;width:100.0%" alt="The MLP mixes ten values from one date. The LSTM reads sixteen dates for one pixel. U-TAE uses sixteen dates across a whole patch to predict a grid of labels." loading="lazy"></p>
 <figcaption>The two pixel models repeat the same operation at every location. U-TAE makes a whole map in one pass.</figcaption>
 </figure>
 </div>
@@ -804,7 +804,7 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="look-for-errors-inside-fields">Look for errors inside fields</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/time-series/maps.png" class="img-fluid figure-img" alt="A July photograph, reference map and three predictions. The MLP leaves darker pink streaks inside a pale pink field in the upper right. The sequence models produce more uniform predictions there. Some thin black gaps disappear."></p>
+<p><img src="images/time-series/maps.png" class="img-fluid figure-img" alt="A July photograph, reference map and three predictions. The MLP leaves darker pink streaks inside a pale pink field in the upper right. The sequence models produce more uniform predictions there. Some thin black gaps disappear." loading="lazy" width="2046" height="453"></p>
 <figcaption>The first test patch. Orange is soft winter wheat, pale pink is potatoes, black is background and white is void. Predictions are hidden wherever the reference is void.</figcaption>
 </figure>
 </div>
@@ -816,7 +816,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="which-dates-receive-attention">Which dates receive attention?</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/time-series/attention.png" class="img-fluid figure-img" alt="A strip of observations above a bar chart. The highest mean weights occur on 1 June, 19 September and 16 July. Most autumn 2018 observations receive little weight."></p>
+<p><img src="images/time-series/attention.png" class="img-fluid figure-img" alt="A strip of observations above a bar chart. The highest mean weights occur on 1 June, 19 September and 16 July. Most autumn 2018 observations receive little weight." loading="lazy" width="1756" height="633"></p>
 <figcaption>U-TAE attention for the same patch, averaged over heads and coarse grid locations. The dashed line marks equal weight for all 16 dates.</figcaption>
 </figure>
 </div>

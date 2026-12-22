@@ -573,7 +573,7 @@ div.csl-indent {
 <p>A farmer asks for the area of the field near the bottom of this image. Follow the dashed vertical line through the middle panel. The field changes colour exactly where two predictions meet. Should you measure one field or two?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/prediction-fields.png" class="img-fluid figure-img" alt="Sentinel-2 view of farmland in Luxembourg, followed by separate watershed predictions and a scene-wide prediction. In the middle panel several field regions stop abruptly along a straight vertical line."></p>
+<p><img src="images/prediction/prediction-fields.png" class="img-fluid figure-img" alt="Sentinel-2 view of farmland in Luxembourg, followed by separate watershed predictions and a scene-wide prediction. In the middle panel several field regions stop abruptly along a straight vertical line." width="1705" height="620"></p>
 <figcaption>The dashed lines mark four tiles. Look for the red field that crosses the vertical line in the last panel. Colours distinguish predicted fields within each panel.</figcaption>
 </figure>
 </div>
@@ -586,7 +586,7 @@ div.csl-indent {
 <p>Use the same bands, <a href="./image-preprocessing.html">normalisation and grid</a> as at training time. Put the model in evaluation mode and switch off gradient tracking. Record the top-left column and row of each window. A <strong>stride</strong> of 160 pixels for a 224-pixel window leaves 64 pixels of overlap.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/offsets.svg" class="img-fluid figure-img" alt="The left window spans 0 to 224 and the right spans 160 to 384. Adding the right window origin to columns 20 and 40 places its pink detection inside the larger green box."></p>
+<p><img src="images/prediction/offsets.svg" class="img-fluid figure-img" alt="The left window spans 0 to 224 and the right spans 160 to 384. Adding the right window origin to columns 20 and 40 places its pink detection inside the larger green box." loading="lazy" width="944" height="300"></p>
 <figcaption>The left detection covers columns 140 to 200. A second window sees only part of it. Both boxes use the same rows.</figcaption>
 </figure>
 </div>
@@ -609,7 +609,7 @@ div.csl-indent {
 <p>This short greedy implementation can also swallow a genuine neighbour. Look for merged boxes covering two parked aircraft. The notebook keeps the winning window number so you can trace a problem back to its source.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/prediction-boxes.png" class="img-fluid figure-img" alt="Whole-image prediction gives 16 boxes. Concatenating tiles gives 19. Global NMS and greedy merging each give 17, with slightly different rectangles."></p>
+<p><img src="images/prediction/prediction-boxes.png" class="img-fluid figure-img" alt="Whole-image prediction gives 16 boxes. Concatenating tiles gives 19. Global NMS and greedy merging each give 17, with slightly different rectangles." loading="lazy" width="1950" height="525"></p>
 <figcaption>One validation image. The shaded strips mark overlaps and the colours identify the source window. Look at the overlapping rectangles just above the centre.</figcaption>
 </figure>
 </div>
@@ -675,7 +675,7 @@ div.csl-indent {
 <p>First split the chip into four 128 × 128 tiles without overlap. A pixel beside a join loses context on one side. Now use a stride of 64 and reflect 32 pixels around the outside of the image. This gives 16 overlapping tiles, each with a central 64 × 64 region. Each of the following rules uses the same <code>16 × 3 × 128 × 128</code> predictions.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/prediction-weights.png" class="img-fluid figure-img" alt="Crop keeps a central square. Average weights the whole tile equally. Linear weighting fades towards each of four edges. Radial weighting has circular contours around the centre."></p>
+<p><img src="images/prediction/prediction-weights.png" class="img-fluid figure-img" alt="Crop keeps a central square. Average weights the whole tile equally. Linear weighting fades towards each of four edges. Radial weighting has circular contours around the centre." loading="lazy" width="1595" height="435"></p>
 <figcaption>A contribution of one is pale yellow. Black pixels contribute nothing. Each panel shows the weights for one 128 × 128 tile.</figcaption>
 </figure>
 </div>
@@ -722,7 +722,7 @@ div.csl-indent {
 <h3 class="anchored" data-anchor-id="measure-what-happens-at-the-joins">Measure what happens at the joins</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/prediction-seams.png" class="img-fluid figure-img" alt="The no-overlap map shows a straight cross through the middle. The cross fades with overlap. Bright differences near the lower right persist even with linear and radial blending."></p>
+<p><img src="images/prediction/prediction-seams.png" class="img-fluid figure-img" alt="The no-overlap map shows a straight cross through the middle. The cross fades with overlap. Bright differences near the lower right persist even with linear and radial blending." loading="lazy" width="1450" height="1000"></p>
 <figcaption>All five heatmaps use the same scale. The bright cross in the top centre shows where the model changed its mind when we removed context.</figcaption>
 </figure>
 </div>
@@ -842,7 +842,7 @@ div.csl-indent {
 </ol>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/prediction/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes."></p>
+<p><img src="images/prediction/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes." loading="lazy" width="2960" height="1780"></p>
 <figcaption>The cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.</figcaption>
 </figure>
 </div>
