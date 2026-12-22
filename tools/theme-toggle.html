@@ -1,0 +1,26 @@
+<script>
+(() => {
+  // Keep Quarto's keyboard handling, switch state and saved theme preference.
+  const toggle = document.querySelector("#quarto-sidebar .quarto-color-scheme-toggle");
+  const header = document.getElementById("quarto-header");
+  if (!toggle || !header) return;
+
+  toggle.setAttribute("aria-label", "Dark mode");
+  toggle.innerHTML = `
+    <span class="bi-moon" aria-hidden="true"></span>
+    <span class="bi-sun" aria-hidden="true"></span>`;
+  const updateTitle = () => {
+    toggle.title = document.body.classList.contains("quarto-dark")
+      ? "Switch to light mode" : "Switch to dark mode";
+  };
+  updateTitle();
+  toggle.addEventListener("click", updateTitle);
+
+  // The centred desktop layout ends at the contents column, or the title on Welcome.
+  const desktop = window.matchMedia("(min-width: 992px)");
+  const corner = document.getElementById("TOC") || document.getElementById("title-block-header");
+  const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
+  placeToggle();
+  desktop.addEventListener("change", placeToggle);
+})();
+</script>
