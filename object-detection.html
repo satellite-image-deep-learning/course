@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -475,7 +475,10 @@ div.csl-indent {
   <li><a href="#what-counts-as-an-aircraft" id="toc-what-counts-as-an-aircraft" class="nav-link active" data-scroll-target="#what-counts-as-an-aircraft">What counts as an aircraft?</a></li>
   <li><a href="#keep-the-box-on-the-wings" id="toc-keep-the-box-on-the-wings" class="nav-link" data-scroll-target="#keep-the-box-on-the-wings">Keep the box on the wings</a></li>
   <li><a href="#how-faster-r-cnn-finds-a-box" id="toc-how-faster-r-cnn-finds-a-box" class="nav-link" data-scroll-target="#how-faster-r-cnn-finds-a-box">How Faster R-CNN finds a box</a></li>
-  <li><a href="#why-the-second-best-box-disappears" id="toc-why-the-second-best-box-disappears" class="nav-link" data-scroll-target="#why-the-second-best-box-disappears">Why the second-best box disappears</a></li>
+  <li><a href="#why-the-second-best-box-disappears" id="toc-why-the-second-best-box-disappears" class="nav-link" data-scroll-target="#why-the-second-best-box-disappears">Why did the jet get two boxes?</a>
+  <ul class="collapse">
+  <li><a href="#when-could-a-lower-threshold-hurt" id="toc-when-could-a-lower-threshold-hurt" class="nav-link" data-scroll-target="#when-could-a-lower-threshold-hurt">When could a lower threshold hurt?</a></li>
+  </ul></li>
   <li><a href="#three-thresholds-three-questions" id="toc-three-thresholds-three-questions" class="nav-link" data-scroll-target="#three-thresholds-three-questions">Three thresholds, three questions</a></li>
   <li><a href="#what-changed-after-training" id="toc-what-changed-after-training" class="nav-link" data-scroll-target="#what-changed-after-training">What changed after training?</a></li>
   <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
@@ -511,16 +514,19 @@ div.csl-indent {
 </header>
 
 
-<p>An airport analyst wants a list of occupied parking stands. A classifier can tell us that aircraft are present. A <a href="./segmentation.html">segmentation map</a> can trace their outlines. To count them and mark their locations, try predicting <strong>one bounding box per aircraft</strong>.</p>
+<p>Count the aircraft in the left panel before looking at the detector’s answer. Would you send that count to an airport planner?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/object-detection/nms.svg" class="img-fluid figure-img" style="aspect-ratio: auto 800 / 328;width:100.0%" alt="Two aircraft viewed from above. Blue A and orange B almost coincide over the left aircraft. Green C covers the right aircraft. Only A and C survive suppression."></p>
-<figcaption>Three guesses for two aircraft. The orange box B scores higher than C, yet B is the one we discard. Original course illustration with invented scores.</figcaption>
+<p><img src="images/object-detection/hayward.png" class="img-fluid figure-img" alt="Two views of the same apron. Four aircraft are visible on the left. On the right the jet beside the grass has two overlapping boxes scored 0.990 and 0.838. The other three aircraft have one box each." width="1240" height="672"></p>
+<figcaption>Hayward, California, 20 May 2024. The detector drew five boxes. Each number is the model’s score for that box. Can you find the aircraft it counted twice? <a href="images/object-detection/hayward.png">View full size</a></figcaption>
 </figure>
 </div>
-<p>By the end of the lab you can fine-tune a detector, explain why B disappears and check whether the surviving boxes actually match aircraft. To assign them to stands you would also need a map of the stands.</p>
+<p>I count <strong>four aircraft</strong>. Look at the jet beside the grass. One box surrounds most of it and a second covers its tail. Both scored highly enough to keep. <a href="#why-the-second-best-box-disappears">Why did both survive?</a></p>
+<p>The aim of <strong>object detection</strong> is to put one bounding box around each aircraft. A classifier could tell us whether an image contains aircraft. A <a href="./segmentation.html">segmentation map</a> could outline them. A detector gives us locations and a count we can check. To establish which stands are occupied, we would also need stand locations and a way to distinguish parked aircraft from moving ones.</p>
+<p>You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb" class="btn btn-primary">Open the aircraft lab in Colab</a></p>
 <p>Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses <a href="https://gcheng-nwpu.github.io/">NWPU VHR-10</a> <strong>for research only</strong>. Read the dataset terms before running.</p>
+<p>The opening photograph comes from USDA’s National Agriculture Imagery Program (NAIP). We ran the trained detector on this image to show how it behaves at a new airport. The count is a visual check. All validation and test scores below use NWPU VHR-10.</p>
 <section id="what-counts-as-an-aircraft" class="level2">
 <h2 class="anchored" data-anchor-id="what-counts-as-an-aircraft">What counts as an aircraft?</h2>
 <p>NWPU VHR-10 includes 715 Google Earth colour images at 0.5–2 metres per pixel and 85 pansharpened colour infrared images from Vaihingen at 8 centimetres per pixel. The three channels can therefore mean different things. Orientation and apparent size vary too <span class="citation" data-cites="cheng2014 cheng2016survey cheng2016rotation">(<a href="#ref-cheng2014" role="doc-biblioref">Cheng et al. 2014</a>, <a href="#ref-cheng2016rotation" role="doc-biblioref">2016</a>; <a href="#ref-cheng2016survey" role="doc-biblioref">Cheng and Han 2016</a>)</span>.</p>
@@ -573,9 +579,20 @@ div.csl-indent {
 <p>In section 3, TorchGeo builds the <a href="https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/tasks/detection.py">Faster R-CNN model</a>. We freeze the backbone and feature pyramid. Lightning trains the proposal network and region heads for four epochs. Section 6 reloads the weights for prediction without a trainer.</p>
 </section>
 <section id="why-the-second-best-box-disappears" class="level2">
-<h2 class="anchored" data-anchor-id="why-the-second-best-box-disappears">Why the second-best box disappears</h2>
+<h2 class="anchored" data-anchor-id="why-the-second-best-box-disappears">Why did the jet get two boxes?</h2>
 <p><strong>Non-maximum suppression (NMS)</strong> keeps the highest scoring remaining box, removes lower scoring boxes of the same class that overlap it too much, then repeats. Measure overlap by <strong>intersection over union (IoU)</strong>, the area shared by two rectangles divided by the area covered by either.</p>
-<p>In the opening drawing the three squares each have area 100. Section 7 uses exactly these coordinates.</p>
+<p>Return to the jet at Hayward. Keep the score cutoff at <strong>0.70</strong> and change only the final NMS threshold. The detector sees the full image each time. We zoom in afterwards to inspect one aircraft.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/object-detection/hayward-nms.png" class="img-fluid figure-img" alt="Fourteen overlapping boxes on the same jet reduce to two at IoU 0.50. At 0.25 only the box scored 0.990 remains. The smaller box scored 0.838 around the tail has disappeared." loading="lazy" width="1260" height="438"></p>
+<figcaption>The same jet with final NMS off, at the lab setting of 0.50 and at 0.25. Many edges are almost identical, so the 14 boxes on the left look like a few thick lines. <a href="images/object-detection/hayward-nms.png">View full size</a></figcaption>
+</figure>
+</div>
+<p>The highest score here is 0.990. Twelve other boxes overlap that box by more than 0.50 IoU. The tail box scores 0.838 but shares only <strong>0.273 IoU</strong> with the winner. At 0.50 it stays. At 0.25 it goes. Across the whole photograph, the count falls from 44 boxes to five to four.</p>
+<p>Even the last box cuts off part of a wing. Getting the count right and locating the aircraft accurately are different tests.</p>
+<section id="when-could-a-lower-threshold-hurt" class="level3">
+<h3 class="anchored" data-anchor-id="when-could-a-lower-threshold-hurt">When could a lower threshold hurt?</h3>
+<p>Suppose two aircraft are parked close together. A and B are competing guesses for the first aircraft, while C belongs to its neighbour. Section 7 uses three invented squares of area 100 to make the arithmetic easy to check.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -606,7 +623,7 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-<p>Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the left aircraft twice and missed the right one.</p>
+<p>Keep A first. At an NMS threshold of 0.50, B overlaps A too much and drops out. C survives. Keeping the two highest scores would have counted the first aircraft twice and missed its neighbour.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -619,10 +636,11 @@ div.csl-indent {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A <strong>lower</strong> NMS threshold is more aggressive. Try <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html">torchvision.ops.nms</a> in section 7. A removed box never takes a turn suppressing its neighbours.</p>
+<p>At 0.25, both B and C overlap A by more than the threshold. Only A survives. At 0.90 all three survive. A <strong>lower</strong> NMS threshold is more aggressive. At Hayward it removed a duplicate. Here it removes the neighbour too. Try <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html">torchvision.ops.nms</a> in section 7. A removed box never takes a turn suppressing its neighbours.</p>
 </div>
 </div>
 </div>
+</section>
 </section>
 <section id="three-thresholds-three-questions" class="level2">
 <h2 class="anchored" data-anchor-id="three-thresholds-three-questions">Three thresholds, three questions</h2>
@@ -662,7 +680,7 @@ div.csl-indent {
 <section id="what-changed-after-training" class="level2">
 <h2 class="anchored" data-anchor-id="what-changed-after-training">What changed after training?</h2>
 <p>At a fixed score cutoff of 0.50, the starting detector matched just 1 of 117 validation aircraft. After four epochs it matched 112, with 20 false alarms. We then tried five score cutoffs on validation images and selected 0.70. This gave the highest <strong>F1</strong>, which balances finding aircraft with limiting false alarms.</p>
-<p>Now hold that score cutoff fixed. In validation scene 6, the notebook shows <strong>73 boxes for 12 aircraft</strong> when final NMS is off. Turn it back on and 12 boxes remain. Here is what happened across all 20 validation images.</p>
+<p>Now hold that score cutoff fixed. In validation scene 6, the notebook shows <strong>73 boxes for 12 aircraft</strong> when final NMS is off. Turn it back on and 12 boxes remain. All 12 match separate reference aircraft at the evaluation IoU of 0.50. Here is what happened across all 20 validation images.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -691,6 +709,7 @@ div.csl-indent {
 </tbody>
 </table>
 <p>The head was often confident several times about the same aircraft. Suppression removed 531 false alarms without reducing the total hits in this run. The proposal stage still used NMS in both cases. In a tightly packed row of aircraft, axis-aligned boxes can overlap even when the wings do not touch. Check for missing neighbours before lowering the threshold.</p>
+<p>In a separate check on the same 20 validation images, lowering the final NMS threshold to 0.25 left 109 hits and 8 misses, with 3 false alarms. The notebook keeps its original 0.50 setting for the test run.</p>
 <p>With both thresholds fixed, the model found 79 of 88 aircraft on the <strong>test</strong> split. It reported 96 boxes, including 17 false alarms, and missed 9 aircraft.</p>
 <ul>
 <li><strong>Precision</strong> asks how many reported boxes matched. Here 79 / 96 = 82.3%.</li>
@@ -701,7 +720,8 @@ div.csl-indent {
 </section>
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
-<p>The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagram is an original schematic. The lab downloads the imagery separately.</p>
+<p>The research dataset comes from Cheng and colleagues at Northwestern Polytechnical University, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The lab downloads those images separately.</p>
+<p>The two figures show the saved lab model on <a href="https://planetarycomputer.microsoft.com/dataset/naip">USDA Farm Service Agency NAIP imagery</a> from Hayward. See the <a href="https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use">imagery terms</a>. The <a href="./dataset-creation.html#rotated-box">dataset creation chapter</a> uses a smaller crop of the same aircraft to teach annotation.</p>
 <p>A local Apple silicon CPU run took 93 seconds with cached COCO weights and a fresh dataset download. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#aircraft-detection-evidence">run record</a> for versions and split identity. Drafting and code used AI assistance. Independent Colab review and GPU timings are pending.</p>
 </section>
 <section id="where-to-go-next" class="level2">
