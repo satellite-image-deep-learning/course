@@ -430,7 +430,7 @@
     "href": "index.html#about-the-course",
     "title": "Deep learning with satellite and aerial imagery",
     "section": "About the course",
-    "text": "About the course\nRobin Cole created this open course. Suggest a correction or explore the source and notebooks. AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.",
+    "text": "About the course\nRobin Cole created this open course as part of Satellite Image Deep Learning. The newsletter covers new research and datasets. On YouTube, Robin interviews the people behind the work. The techniques collection on GitHub pairs papers with code, and the course notebooks let you try the methods on real imagery.\nSuggest a correction or explore the source and notebooks. AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.",
     "crumbs": [
       "Welcome"
     ]

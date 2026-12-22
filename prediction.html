@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -336,24 +336,7 @@ div.csl-indent {
       <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
       <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
-      <div class="sidebar-tools-main tools-wide">
-    <a href="https://www.satellite-image-deep-learning.com/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-display"></i></a>
-    <div class="dropdown">
-      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
-      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
-          <li>
-            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/satellite-image-deep-learning/course">
-            Source Code
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/satellite-image-deep-learning/course/issues">
-            Report an issue
-            </a>
-          </li>
-      </ul>
-    </div>
-    <a href="https://www.youtube.com/playlist?list=PLHifi5Wnkifd5ZndO2ichD_7nnB26eDBj" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-youtube"></i></a>
+      <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
       </div>
@@ -947,6 +930,32 @@ Su, Hao, Shunjun Wei, Shan Liu, et al. 2020. <span>“<span>HQ-ISNet</span>: Hig
 Su, Hao, Shunjun Wei, Min Yan, Chen Wang, Jun Shi, and Xiaoling Zhang. 2019. <span>“Object Detection and Instance Segmentation in Remote Sensing Imagery Based on Precise <span>Mask R-CNN</span>.”</span> <em>IGARSS</em>. <a href="https://doi.org/10.1109/IGARSS.2019.8898573">https://doi.org/10.1109/IGARSS.2019.8898573</a>.
 </div>
 </div></section></div></main> <!-- /main -->
+<script>
+(() => {
+  // Keep Quarto's keyboard handling, switch state and saved theme preference.
+  const toggle = document.querySelector("#quarto-sidebar .quarto-color-scheme-toggle");
+  const header = document.getElementById("quarto-header");
+  if (!toggle || !header) return;
+
+  toggle.setAttribute("aria-label", "Dark mode");
+  toggle.innerHTML = `
+    <span class="bi-moon" aria-hidden="true"></span>
+    <span class="bi-sun" aria-hidden="true"></span>`;
+  const updateTitle = () => {
+    toggle.title = document.body.classList.contains("quarto-dark")
+      ? "Switch to light mode" : "Switch to dark mode";
+  };
+  updateTitle();
+  toggle.addEventListener("click", updateTitle);
+
+  // The centred desktop layout ends at the contents column, or the title on Welcome.
+  const desktop = window.matchMedia("(min-width: 992px)");
+  const corner = document.getElementById("TOC") || document.getElementById("title-block-header");
+  const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
+  placeToggle();
+  desktop.addEventListener("change", placeToggle);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
