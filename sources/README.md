@@ -55,13 +55,28 @@ Local reference run on 2026-12-20 with the archive and encoder weights cached. P
 
 ## Building change detection
 
-- [Chen and Shi](https://doi.org/10.3390/rs12101662) describe the change detection benchmark. The [project page](https://justchenhao.github.io/LEVIR/) describes the study area, time span and academic-only terms. The site uses synthetic illustrations. Keep original data, masks and executed plots out of the repository.
+- [Chen and Shi](https://doi.org/10.3390/rs12101662) describe the change detection benchmark. The [project page](https://justchenhao.github.io/LEVIR/) describes the study area, time span and academic-only terms. Keep LEVIR-CD imagery, annotations and executed plots out of the repository. The two diagrams are synthetic. The photographs below use separate NAIP imagery.
 - [TorchGeo 0.10.1](https://github.com/torchgeo/torchgeo/blob/v0.10.1/torchgeo/datasets/levircd.py) specifies a pinned [LEVIR-CD mirror](https://huggingface.co/datasets/satellite-image-deep-learning/LEVIR-CD/tree/6a6bb0a5b389403d81c05e33bf08bc0b9e5f13a6) and checksums. The three archives matched the declared MD5 values. Use all 445/64/128 supplied pairs. Reproduce at 384 square with seed 42 and a frozen torchvision ResNet-18, not on the full-resolution benchmark grid.
 - [Daudt, Le Saux and Boulch](https://arxiv.org/abs/1810.08462) motivate the shared-weight approach. The course decoder and feature caching scheme are independent teaching code. Refresh change-detection.json using section `Change detection` and filter `Tiny_model_4_CD|fully_convolutional_change_detection|ChangeFormer\]`. TinyCD documents processed splits. The original Siamese implementation lacks a pinned OSCD environment. The ChangeFormer entry flags validation on test data.
 
 Reference CPU run on 2026-12-21 (Python 3.12.11, torch 2.16.0, torchvision 0.29.2, torchgeo 0.10.1, lightning 2.6.6). The baseline threshold of 0.40 scored 7.03% validation IoU. The best of 15 decoder epochs reached 51.68% validation IoU. Full-image test IoU was 7.14% and 52.18% respectively. Feature caching took 53 seconds, training 47 seconds and the notebook 210 seconds including evaluation with partial download caching. The standalone predictor reproduced the test_45 PNG byte for byte. Colab and independent review are pending.
 
 To reproduce the supplementary alignment table, load the saved model, resize both dates to 384, shift only the later image right by 0, 2, 4 or 8 pixels, zero-fill the invalid columns and leave the label in place. Threshold logits at zero. Exclude the leftmost eight columns from all four evaluations and pool intersection and union over the entire test split. The (TP, FP, FN) counts are (638985, 276725, 305698), (616613, 311203, 328070), (562059, 413364, 382624) and (434495, 727437, 510188). No refitting was performed.
+
+### Folsom change example
+
+The two figures use [USDA Farm Service Agency NAIP](https://planetarycomputer.microsoft.com/dataset/naip) imagery near Folsom, California. See the [NAIP terms](https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use). Read RGB bands 1–3 from these Microsoft Planetary Computer items. Offsets are zero-based, measured from the top left of each source raster.
+
+| Acquisition | NAIP item | Column | Row |
+|---|---|---:|---:|
+| 14 July 2018 | `ca_m_3812124_sw_10_060_20180714_20190210` | 5395 | 6162 |
+| 14 June 2024 | `ca_m_3812124_sw_10_060_20240614` | 5475 | 6242 |
+
+Both 853 × 853 windows have the same upper-left corner (666159.0, 4280338.8) in EPSG:26910 and a 0.6 m pixel size. Their source origins differ by 80 pixels in each direction. Both windows passed the valid-data check. Each spans 511.8 m, close to the 512 m training extent.
+
+On 2026-12-22 we ran the [change detection notebook](../notebooks/change-detection.ipynb) functions on CPU using the reference checkpoint above, with no further training. Stack the two RGB arrays in date order, call `resize_pair` once on the whole pair, then use `difference(pair) > 0.40` and `predict(pair[None])[0] > 0.5`. The full 384 × 384 masks flag 1,512 and 9,162 pixels respectively. Reversing the dates gave the same model scores within PyTorch’s default `allclose` tolerances.
+
+The close-ups use rows `112:256` and columns `0:144` (established street) or `220:364` (new street) on that working grid. The RGB and model counts are 362 and 0 in the first crop, 226 and 2,972 in the second. We chose these views to illustrate different behaviours. There are no reference labels for this example. Codex assisted with sourcing, plotting and verification.
 
 ## Aircraft detection evidence
 
