@@ -120,7 +120,7 @@ These examples were selected to show the extremes. A separate check on 320 unuse
 
 The notebook exports `building-unet.pt` with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes `buildings.png`. To try your own image, change `path` to an RGB aerial chip covering a similar ground area.
 
-The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, process large images in overlapping windows and merge scores before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.
+The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, [process large images in overlapping windows and merge scores](prediction.qmd#blend) before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.
 
 ### Try it yourself
 

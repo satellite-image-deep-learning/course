@@ -1,0 +1,30 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Object detection",
+  "pattern": "small-object-detection-benchmark",
+  "items": [
+    {
+      "line": 1537,
+      "entry": "🟡 [small-object-detection-benchmark](https://github.com/fcakyon/small-object-detection-benchmark) -> Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection (SAHI) · *Detector thresholds and xView or VisDrone image list unclear.*",
+      "links": [
+        "https://github.com/fcakyon/small-object-detection-benchmark"
+      ],
+      "assessments": [
+        {
+          "Repository": "fcakyon/small-object-detection-benchmark",
+          "Rating": "Yellow",
+          "Experiment": "small-object-detection-benchmark — Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection (SAHI)",
+          "Reason": "Confirm the xView or VisDrone image list and detection thresholds used for the comparison.",
+          "Date": "2026-12-15",
+          "Revision": "d923428f380763dec2bd809cd4f7d532c6e00d03",
+          "Source": "https://github.com/fcakyon/small-object-detection-benchmark/blob/d923428f380763dec2bd809cd4f7d532c6e00d03/README.md",
+          "Related passage": "https://github.com/fcakyon/small-object-detection-benchmark/blob/d923428f380763dec2bd809cd4f7d532c6e00d03/README.md#L155",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/fcakyon/small-object-detection-benchmark/blob/d923428f380763dec2bd809cd4f7d532c6e00d03/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

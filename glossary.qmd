@@ -202,3 +202,21 @@ Estimating a finer image from one or more coarse observations. A learned model c
 **Spectral angle**
 
 The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.
+
+## Prediction and post-processing
+
+**Stride and overlap**
+
+The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.
+
+**Intersection over smaller area (IoS)**
+
+The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.
+
+**Stitching**
+
+Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.
+
+**Polygonisation**
+
+Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.

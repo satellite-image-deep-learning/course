@@ -111,7 +111,7 @@ Section 8 turns the first test prediction into polygons with [Rasterio](https://
 
 Open `fields.geojson` in QGIS. Coordinates are longitude and latitude. Each feature carries the tile name and a local field ID. The notebook rasterises the exported geometries onto the original grid and checks that every pixel recovers its predicted ID. This checks the export, while the reference comparison checks the model.
 
-To compute field areas, reproject into a suitable projected coordinate system first. To map a whole farm, you would also need to reconcile fields cut by neighbouring tile edges. These model outlines are unsuitable for establishing legal parcel boundaries.
+To compute field areas, reproject into a suitable projected coordinate system first. To map a whole farm, [blend the predictions before running watershed](prediction.qmd#fields) so that fields can cross tile edges. These model outlines are unsuitable for establishing legal parcel boundaries.
 
 ## Try another experiment
 

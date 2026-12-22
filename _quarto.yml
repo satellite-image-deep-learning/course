@@ -3,6 +3,7 @@ project:
   render:
     - "*.qmd"
   resources:
+    - images/prediction/prediction-map.zip
     - images/classification/EuroSAT-LICENSE.txt
     - images/super-resolution/OpenSR-Test-LICENSE.txt
     - images/super-resolution/OpenSR-Model-LICENSE.txt
@@ -68,6 +69,10 @@ website:
             href: clouds.qmd
           - text: "13. Super-resolution"
             href: super-resolution.qmd
+      - section: "From predictions to maps"
+        contents:
+          - text: "14. Prediction and post-processing"
+            href: prediction.qmd
       - glossary.qmd
 
 format:
