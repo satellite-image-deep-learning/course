@@ -87,6 +87,14 @@ The close-ups use rows `112:256` and columns `0:144` (established street) or `22
 
 On 2026-12-21 the notebook completed locally in 92.7 s on Apple silicon CPU with four PyTorch threads, a fresh data directory, installed packages and cached COCO weights. Python 3.12.11, torch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1, Lightning 2.6.6, pycocotools 2.0.11, matplotlib 3.11.2. Seed 42, SHA-256 of split and filename rows 7ade487b8e3f63894065c13d0645d3d8e14540397796f5c78aab41657ab49b11. The 80/20/20 images contain 552/117/88 aircraft. Four epochs at 384 pixels, AdamW at 0.0001, batch size four. Validation selected 0.70 from 0.1, 0.3, 0.5, 0.7 and 0.9. At match IoU ≥ 0.50, final NMS at 0.50 reduced validation false alarms from 537 to 6 with 109 matches in both runs. Test counts were 79 hits, 17 false alarms and 9 misses. AI-assisted draft and implementation. Independent fresh Colab verification pending.
 
+### Hayward aircraft figures
+
+The airport view comes from [USDA Farm Service Agency NAIP imagery](https://planetarycomputer.microsoft.com/dataset/naip) dated 20 May 2024. See the [NAIP terms](https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use). Read bands 1–3 of item `ca_m_3712224_sw_10_060_20240520` at column 1133, row 6129, width and height 320 pixels. This 192 m square at Hayward in California includes the smaller annotation example in the dataset creation lab. The RGB values and grid were checked against the source. The four aircraft are a visual estimate. This scene is outside the NWPU VHR-10 splits.
+
+For the 2026-12-22 CPU check, the notebook's resize, normalisation, model and prediction code used the saved reference weights. The detector sees the full 384 × 384 image. At a fixed score cutoff of 0.70, changing only `model.roi_heads.nms_thresh` to 1.00, 0.50 and 0.25 gave 44, 5 and 4 boxes respectively. Display the region from (137, 145) to (251, 250) on the detector grid after prediction to see 14, 2 and 1 boxes. The two survivors at 0.50 have scores 0.9901 and 0.8383 and IoU 0.2726. Applying torchvision NMS to the first set confirmed the survivor indices at both thresholds.
+
+On the original validation split, the saved weights reproduced both NMS rows. At 0.50 in validation scene 6, all 12 predictions matched. A supplementary check at NMS 0.25 with score cutoff 0.70 and matching IoU 0.50 gave 109 hits, 3 false alarms and 8 misses in the 20 validation images (F1 0.952). The test split was not used to tune this setting. Codex assisted with the figures, inference checks and text.
+
 ## Field instance segmentation evidence
 
 - [Kerner et al.](https://arxiv.org/abs/2409.16252) describe multitemporal field delineation and separate semantic and instance evaluation. [FTW baseline code](https://github.com/fieldsoftheworld/ftw-baselines) documents the four bands per date. The course uses a smaller encoder, watershed and a tile-level scoring rule. Its scores are not benchmark reproductions.
