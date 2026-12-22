@@ -1,0 +1,53 @@
+{
+  "revision": "8a640ca9f0e9d66ddf2de88b8151aa7fa2601455",
+  "section": "Segmentation",
+  "pattern": "busayojee/sat-water|zhilyzhang/MECNet",
+  "items": [
+    {
+      "line": 369,
+      "entry": "🟡 [sat-water](https://github.com/busayojee/sat-water) -> Semantic segmentation of water bodies in satellite imagery, producing pixel-wise water masks from remote sensing images using a U-Net–style deep learning pipeline (data preparation, training, inference, and evaluation). · *Test water masks and prediction threshold unclear.*",
+      "links": [
+        "https://github.com/busayojee/sat-water"
+      ],
+      "assessments": [
+        {
+          "Repository": "busayojee/sat-water",
+          "Rating": "Yellow",
+          "Experiment": "sat-water — Semantic segmentation of water bodies in satellite imagery, producing pixel-wise water masks from remote sensing images using a U-Net–style deep learning pipeline (data preparation, training, infere",
+          "Reason": "Confirm the held-out water masks and the threshold used after inference.",
+          "Date": "2026-12-15",
+          "Revision": "0d3b190fd7649b1a76aa04051c1ccc0b0efc33ab",
+          "Source": "https://github.com/busayojee/sat-water/blob/0d3b190fd7649b1a76aa04051c1ccc0b0efc33ab/README.md",
+          "Related passage": "https://github.com/busayojee/sat-water/blob/0d3b190fd7649b1a76aa04051c1ccc0b0efc33ab/README.md#L250",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/busayojee/sat-water/blob/0d3b190fd7649b1a76aa04051c1ccc0b0efc33ab/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 401,
+      "entry": "🟡 [MECNet](https://github.com/zhilyzhang/MECNet) -> Rich CNN features for water-body segmentation from very high resolution aerial and satellite imagery · *Held-out labels and metric calculation unclear.*",
+      "links": [
+        "https://github.com/zhilyzhang/MECNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "zhilyzhang/mecnet",
+          "Rating": "Yellow",
+          "Experiment": "MECNet — Rich CNN features for water-body segmentation from very high resolution aerial and satellite imagery",
+          "Reason": "Identify the held-out labels and metric computation after prediction.",
+          "Date": "2026-12-15",
+          "Revision": "68f361a60eaf7dbc7e20a1f6ce3c9d68c62a01e2",
+          "Source": "https://github.com/zhilyzhang/mecnet/blob/68f361a60eaf7dbc7e20a1f6ce3c9d68c62a01e2/README.md",
+          "Related passage": "https://github.com/zhilyzhang/mecnet/blob/68f361a60eaf7dbc7e20a1f6ce3c9d68c62a01e2/README.md#L39",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
