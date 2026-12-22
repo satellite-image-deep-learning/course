@@ -56,4 +56,4 @@ Each lab uses a different example. Follow all three to see how the decisions you
 
 ## About the course
 
-Robin Cole created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.
+[Robin Cole](https://www.linkedin.com/in/robmarkcole/) created this open course. [Suggest a correction](https://github.com/satellite-image-deep-learning/course/issues) or [explore the source and notebooks](https://github.com/satellite-image-deep-learning/course). AI assisted with writing, code and figures. Each chapter’s run notes explain what has been tested.

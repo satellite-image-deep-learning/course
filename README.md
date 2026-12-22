@@ -19,6 +19,8 @@ Read the worked examples on the [course website](https://satellite-image-deep-le
 
 For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). These three CPU labs use separate examples. You can run any one on its own.
 
+Created by [Robin Cole](https://www.linkedin.com/in/robmarkcole/).
+
 ## Contributing
 
 Found a mistake or a notebook that won’t run? [Search existing issues](https://github.com/satellite-image-deep-learning/course/issues) and add details to a matching report, or [open a new issue](https://github.com/satellite-image-deep-learning/course/issues/new). Include the chapter link and what you expected to happen. For notebook problems, include the failing cell, error message and runtime (Colab or local, CPU or GPU). Remove credentials and private data before sharing logs.
