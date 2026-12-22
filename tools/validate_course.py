@@ -16,6 +16,9 @@ class Page(HTMLParser):
         super().__init__()
         self.path = path
         self.neighbours = {}
+        self.in_main = False
+        self.seen_image = False
+        self.in_video_template = False
         self.in_paragraph = False
         self.in_code = False
         self.links = []
@@ -25,6 +28,18 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "main":
+            self.in_main = True
+        if tag == "img" and self.in_main:
+            expected = "lazy" if self.seen_image else "eager"
+            if attrs.get("loading", "eager") != expected:
+                errors.append(f"{self.path.name}: expected {expected} loading for {attrs.get('src')}")
+            self.seen_image = True
+        if tag == "template":
+            self.in_video_template = "youtube-player" in attrs.get("class", "").split()
+        if tag == "iframe" and "youtube.com/embed/" in attrs.get("src", ""):
+            if not self.in_video_template or attrs.get("loading") != "lazy":
+                errors.append(f"{self.path.name}: expected a lazy YouTube player for {attrs['src']}")
         if tag == "link" and attrs.get("rel") in ("prev", "next"):
             self.neighbours[attrs["rel"]] = Path(attrs["href"]).name
         if tag == "p":
@@ -39,6 +54,10 @@ class Page(HTMLParser):
                 self.links.append(attrs[key])
 
     def handle_endtag(self, tag):
+        if tag == "main":
+            self.in_main = False
+        if tag == "template":
+            self.in_video_template = False
         if tag == "p":
             self.in_paragraph = False
         if tag == "code":

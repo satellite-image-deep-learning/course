@@ -19,4 +19,6 @@ Copy this outline into a root-level .qmd file. Replace the prompts with descript
 
 Keep paragraphs short. Explain abbreviations on first use. Show the numerator and denominator of an unfamiliar percentage. Use the same train, validation and test terminology across lessons. Check prose and figures against an actual run. Distinguish data observations from hypotheses about model behaviour.
 
+Use Markdown images and Quarto’s `{{< video >}}` shortcode for YouTube embeds. The HTML filter loads the first figure immediately and lets the browser load later figures and videos as readers approach them. Put the opening example first.
+
 Keep chapter sources and editorial notes outside the rendered site. Register new chapters in _quarto.yml and use relative .qmd links so the site works under /course/.
