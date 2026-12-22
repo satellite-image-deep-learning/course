@@ -162,6 +162,8 @@ A field team requires at least 90% clear recall and less than 5% contamination. 
 None of the four cutoffs passes both checks. The two stricter ones lose too many clear pixels. The other two retain too much contamination. The three-pixel buffer meets both conditions with 90.3% clear recall and 3.77% contamination. Try a one-pixel buffer in the notebook. It must keep at least as much area, but the fraction contaminated depends on which pixels it adds back.
 :::
 
+What happens if every pixel is obscured? [Follow five dates in Oregon](image-preprocessing.qmd#missing-dates) to see how a missing observation affects a vegetation estimate.
+
 ## Further reading
 
 - [CloudSEN12+ collection](https://huggingface.co/datasets/tacofoundation/cloudsen12) documents the paired imagery, human annotations and masks. The [model repository](https://github.com/IPL-UV/cloudsen12_models) shows the input conventions for different checkpoints.

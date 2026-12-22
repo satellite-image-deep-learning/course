@@ -153,6 +153,7 @@ The choice depends on the cost of a mistake. Early fusion made fewer false alarm
 | Late fusion | 0.758 | **0.869** | 0.856 | 0.863 |
 
 Here the index recovered most water but also produced many false positives. Early fusion led by only 0.008 IoU over the optical U-Net. One event and one training seed give little evidence for a general advantage of that size.
+
 ### Compare like with like within each event
 
 If the radar U-Net scores 0.60, the optical U-Net scores 0.70 and early fusion scores 0.72, the gain over the stronger single network is $0.72 - 0.70 = 0.02$. Repeat that calculation in each row, because the stronger network can change. This is a diagnostic comparison. In a new location we would need validation data to know which network to use.
@@ -164,6 +165,7 @@ The index is deliberately outside that subtraction. In Spain, early fusion gains
 In Pakistan, radar alone scores about 0.18 and optical about 0.70. Giving them equal weight drops IoU to about 0.43. Combining two sources without accounting for their reliability can hurt. Look at the scene and labels before attributing the gap to a particular surface or sensor condition.
 
 In **Where does fusion help?**, inspect the Paraguay example. Just south of the main river and beside the grey excluded area, the optical model and MNDWI mark a patch of water absent from the reference. The radar and fusion networks leave that patch dry. This is a concrete case where a second observation may help resolve an ambiguous optical signal.
+
 ## What happens when the optical input disappears?
 
 Imagine that one edge of every optical chip is unavailable. Does the model fall back to radar? In **Remove optical information at inference**, start with the 90 standard test chips. Choose an edge for each chip with a fixed random seed. Grow a continuous strip inwards from that edge until it occupies 25%, 50%, 75% and finally 100% of the chip.
@@ -224,6 +226,7 @@ Choose a tab to hide more of the optical image from the bottom up. Follow the tr
 This is Paraguay chip 1029191, chosen for its mix of land and water. With complete inputs, early fusion scores 0.93 here. At 50% loss the lower channels disappear from its map. At 100% loss both the optical and early fusion models call the entire chip dry, while radar alone still scores 0.86.
 
 Late fusion keeps the main river at 100% loss, but its map is thinner than the radar prediction. It still averages in a score from an optical network receiving constant inputs. The training mean is a convenient fill value. It gives the network no explicit instruction to ignore that sensor.
+
 ## Exercise · Should we still average?
 
 At one hidden pixel the radar model returns 0.72. The optical model sees a constant input and returns 0.16. What does late fusion predict? Which optical score would leave the radar decision boundary unchanged?

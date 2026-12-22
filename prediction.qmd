@@ -189,7 +189,17 @@ The stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis g
 For the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.
 :::
 
-You can also run this workflow in reverse. [Trace a shoreline in RustGIS](dataset-creation.qmd#annotate) and turn the polygon into a training mask on a Sentinel-2 grid.
+## Would you deliver this map in a new district?
+
+A client wants field boundaries for a district you’ve never mapped. Which [locations would you hold out](dataset-creation.qmd#splits)? How would you [check the image grids](image-preprocessing.qmd#reference-grid)? Pick a field crossing a tile join in [the GIS example](#rustgis) and explain what that check tells you about the new district.
+
+::: {.callout-tip collapse="true"}
+## Check your decision
+
+Keep entire districts apart and check that no parcel crosses a split. Compare the image grids and inspect stable landmarks before combining the two seasons. In the supplied map, clicking on either side of the join returns field 10. The export has preserved one field across the seam.
+
+How well would those boundaries match a survey in the new district? The [Luxembourg example](instance-segmentation.qmd) has 472 parcel IDs in common between the full training and test splits. Compare predictions with independently reviewed boundaries in a held-out district before promising the client a level of accuracy.
+:::
 
 ## Further reading
 
@@ -199,7 +209,7 @@ You can also run this workflow in reverse. [Trace a shoreline in RustGIS](datase
 
 ## Run notes and credits
 
-The default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need `aircraft.pt` from [Chapter 5](object-detection.qmd) or `fields.pt` from [Chapter 6](instance-segmentation.qmd). Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#prediction-and-post-processing-evidence) for versions and checks. Independent Colab review and GPU timings are pending.
+The default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need `aircraft.pt` from the [object detection lab](object-detection.qmd) or `fields.pt` from the [instance segmentation lab](instance-segmentation.qmd). Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#prediction-and-post-processing-evidence) for versions and checks. Independent Colab review and GPU timings are pending.
 
 NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via [Fields of The World](https://fieldsofthe.world/). Luxembourg reference parcels come from ASTA under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We inspected the example in RustGIS 0.9.0 on macOS. AI assisted with writing, code, tests and figures.
 

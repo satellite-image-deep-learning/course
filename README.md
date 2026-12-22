@@ -6,19 +6,18 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 
 | Chapters | What you’ll do | Concepts |
 |---|---|---|
-| 1–4 | Classify land cover, prepare imagery, map buildings and find changes | PyTorch, grid alignment, normalisation, missing data, segmentation and paired images |
-| 5–7 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
-| 8–9 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
-| 10–11 | Map water when optical observations are missing | Radar and data fusion |
-| 12–13 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
-| 14 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
-| 15 | [Build a water mapping dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
+| 1–3 | Classify land cover, map buildings and find changes | PyTorch, semantic segmentation and paired images |
+| 4–6 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
+| 7–8 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
+| 9–10 | Map water when optical observations are missing | Radar and data fusion |
+| 11–12 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
+| 13 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
+| 14 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
+| 15 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
-The [prediction notebook](notebooks/prediction.ipynb) reuses saved model outputs on CPU. Download the [example map](images/prediction/prediction-map.zip) to follow the GIS walkthrough without running Python.
-
-The [dataset creation lab](notebooks/dataset-creation.ipynb) runs on CPU with the [Folsom Lake example](images/dataset-creation/lake.zip). The ZIP includes a sample annotation, catalogue records and an optional [rslearn acquisition script](sources/dataset-creation/acquire.py). A second [aircraft example](images/dataset-creation/aircraft.zip) converts RustGIS rotated boxes into COCO annotations for RF-DETR.
+For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). These three CPU labs use separate examples. You can run any one on its own.
 
 ## Contributing
 
@@ -38,7 +37,7 @@ python3 tools/validate_course.py
 quarto preview
 ```
 
-The validator checks rendered pages, assets, local anchors, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
+The validator checks rendered pages, assets, local anchors, reading order, headings, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
 
 ## Run the classification labs
 
@@ -52,14 +51,6 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 not
 ```
 
 Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It installs TorchGeo and downloads the 2.07 GB EuroSAT multispectral archive. Allow 3 GB for data. The notebook checks the original split digest, extracts only 1,500 TIFFs and caches their tensors in memory. CUDA runs three paired seeds, CPU runs one by default. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
-
-## Run the image preprocessing lab
-
-Open [image-preprocessing.ipynb](notebooks/image-preprocessing.ipynb) in a fresh Colab CPU runtime or use the local setup above. The lab downloads 15.2 MB of CloudSEN12+ imagery and masks. It builds a five-date tensor in memory and writes three figures. See the [run notes](sources/README.md#image-preprocessing-evidence) and [figure credits](images/image-preprocessing/ATTRIBUTION.md).
-
-```sh
-jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/image-preprocessing.ipynb
-```
 
 ## Run the building segmentation lab
 
@@ -104,6 +95,10 @@ Allow 3 GB for the Luxembourg FTW data, weights and results plus the Python envi
 ## Run pixelwise regression
 
 Open [the notebook](notebooks/regression.ipynb) in Colab with a GPU or run it locally with Jupyter. The lab installs TorchGeo 0.10.1. It transfers about 381 MB of Open-Canopy and 47 MB of weights. Allow 7 GB of disk space plus dependencies. Files under `data/open-canopy` are partial GeoTIFFs for the selected windows only. Delete that cache to start fresh.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/regression.ipynb
+```
 
 The CPU path trains for eight epochs on 128-pixel crops. CUDA uses 16 epochs on 192-pixel crops. Both paths evaluate all 128 full test tiles and save two checkpoints and two single-tile GeoTIFFs in the working directory. See [canopy height evidence](sources/README.md#canopy-height-evidence) for the sampling method.
 
@@ -166,6 +161,34 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 2 GB of disk space plus packages. The lab caches OpenSR-Test NAIP pairs and two pretrained models in data/opensr. CUDA downloads 1.27 GB for 62 scenes. CPU downloads 1.15 GB for eight. Set full to False in the notebook for the same small selection on GPU. Save sr-opensr.tif, sr-scores.csv and sr-seeds.csv. See [super-resolution evidence](sources/README.md#super-resolution-evidence).
+
+## Run the dataset creation lab
+
+Open [dataset-creation.ipynb](notebooks/dataset-creation.ipynb) on a Colab CPU or use the local setup above. The [Folsom Lake example](images/dataset-creation/lake.zip) includes catalogue records and an optional [rslearn acquisition script](sources/dataset-creation/acquire.py). The [aircraft example](images/dataset-creation/aircraft.zip) includes rotated boxes for conversion to COCO.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/dataset-creation.ipynb
+```
+
+The default run downloads about 2 MB plus packages and writes `lake-training.zip` and `aircraft-coco.zip`. You can use the supplied annotations without installing a GIS. See the [run notes](sources/README.md#dataset-creation-evidence).
+
+## Run the image preprocessing lab
+
+Open [image-preprocessing.ipynb](notebooks/image-preprocessing.ipynb) in a fresh Colab CPU runtime or use the local setup above. The lab downloads 15.2 MB of CloudSEN12+ imagery and masks. It builds a five-date tensor in memory and writes three figures. See the [run notes](sources/README.md#image-preprocessing-evidence) and [figure credits](images/image-preprocessing/ATTRIBUTION.md).
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/image-preprocessing.ipynb
+```
+
+## Run the prediction and post-processing lab
+
+Open [prediction.ipynb](notebooks/prediction.ipynb) on a Colab CPU or use a local environment with PyTorch and torchvision. The default run downloads about 8 MB plus packages and reuses saved predictions. The optional live examples use `aircraft.pt` from [object detection](#run-the-aircraft-detection-lab) or `fields.pt` from [instance segmentation](#run-the-field-instance-segmentation-lab).
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/prediction.ipynb
+```
+
+Open `prediction-map.zip` from the notebook or [download the example map](images/prediction/prediction-map.zip) to follow the [RustGIS walkthrough](prediction.qmd#rustgis). See the [run notes](sources/README.md#prediction-and-post-processing-evidence).
 
 ## Prepare chapter sources
 
