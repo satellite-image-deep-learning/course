@@ -1,0 +1,19 @@
+<script>
+(() => {
+  const videos = document.querySelectorAll(".quarto-video > template.youtube-player");
+  const load = wrapper => wrapper.replaceChildren(wrapper.querySelector("template").content);
+  if (!("IntersectionObserver" in window)) {
+    videos.forEach(video => load(video.parentElement));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        load(entry.target);
+      }
+    }
+  }, {rootMargin: "500px 0px"});
+  videos.forEach(video => observer.observe(video.parentElement));
+})();
+</script>

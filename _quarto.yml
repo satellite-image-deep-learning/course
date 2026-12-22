@@ -81,6 +81,9 @@ website:
 
 format:
   html:
+    filters:
+      - quarto
+      - tools/lazy-media.lua
     css: styles.css
     grid:
       body-width: 1000px
