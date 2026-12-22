@@ -131,7 +131,7 @@ lessons = {
     "regression": (["regression"], ["fogel2024", "ronneberger2015"]),
     "time-series": (["time-series"], ["garnot2021", "garnot2022", "hochreiter1997"]),
     "instance-segmentation": (["instance-segmentation"], ["kerner2024", "ronneberger2015"]),
-    "object-detection": (["object-detection"], ["cheng2014", "ren2015", "robinson2025"]),
+    "object-detection": (["object-detection", "rotated-boxes"], ["cheng2014", "ren2015", "robinson2025"]),
     "change-detection": (["change-detection"], ["chen2020levir", "daudt2018"]),
     "classification": (["classification", "classification-torchgeo"], ["helber2019"]),
     "image-preprocessing": (["image-preprocessing"], ["aybar2024"]),

@@ -226,6 +226,10 @@ sr-seeds.csv
 /prediction.gpkg
 /notebooks/prediction.gpkg
 
+# Rotated box lab
+/hayward-rotated.png
+/notebooks/hayward-rotated.png
+
 # Dataset creation lab
 /lake-example/
 /notebooks/lake-example/

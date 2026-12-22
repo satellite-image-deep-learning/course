@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 15 chapters and 16 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 15 chapters and 17 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -83,6 +83,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 [NWPU VHR-10](https://gcheng-nwpu.github.io/) is for research use only. Allow 1 GB on disk plus Python packages. Keep the data, executed notebook and aircraft.pt local.
+
+## Run the rotated box lab
+
+Open [rotated-boxes.ipynb](notebooks/rotated-boxes.ipynb) in a fresh CPU runtime. It downloads about 135 MB of RF-DETR-Seg Nano weights and NAIP imagery, plus Python packages. You can run it independently of the Faster R-CNN lab.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/rotated-boxes.ipynb
+```
+
+The lab writes `hayward-rotated.png`. See the [run record](sources/README.md#rotated-box-evidence) and [imagery credits](images/dataset-creation/ATTRIBUTION.md).
 
 ## Run the field instance segmentation lab
 
