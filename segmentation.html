@@ -91,7 +91,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./change-detection.html" rel="next">
-<link href="./image-preprocessing.html" rel="prev">
+<link href="./classification.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -318,7 +318,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./classification.html">From images to maps</a></li><li class="breadcrumb-item"><a href="./segmentation.html">3. Semantic segmentation</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./classification.html">From images to maps</a></li><li class="breadcrumb-item"><a href="./segmentation.html">2. Semantic segmentation</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -384,20 +384,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2. Image preprocessing</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./segmentation.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">3. Semantic segmentation</span></a>
+ <span class="menu-text">2. Semantic segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Change detection</span></a>
+ <span class="menu-text">3. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -411,19 +405,19 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. Object detection</span></a>
+ <span class="menu-text">4. Object detection</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">6. Instance segmentation</span></a>
+ <span class="menu-text">5. Instance segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Pixelwise regression</span></a>
+ <span class="menu-text">6. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -437,13 +431,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Time series</span></a>
+ <span class="menu-text">7. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Foundation models</span></a>
+ <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -457,13 +451,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Radar (SAR)</span></a>
+ <span class="menu-text">9. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Data fusion</span></a>
+ <span class="menu-text">10. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -477,13 +471,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Clouds and shadows</span></a>
+ <span class="menu-text">11. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Super-resolution</span></a>
+ <span class="menu-text">12. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -496,14 +490,20 @@ div.csl-indent {
       <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Prediction and post-processing</span></a>
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -552,7 +552,7 @@ div.csl-indent {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./classification.html">From images to maps</a></li><li class="breadcrumb-item"><a href="./segmentation.html">3. Semantic segmentation</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./classification.html">From images to maps</a></li><li class="breadcrumb-item"><a href="./segmentation.html">2. Semantic segmentation</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Where are the buildings?</h1>
 <p class="subtitle lead">Semantic segmentation of aerial imagery with U-Net, TorchGeo and Lightning</p>
@@ -593,7 +593,7 @@ div.csl-indent {
 <p>The same distinction applies to other targets. A flood extent map can be one binary mask. A crop inventory might need both the class of each pixel and a separate boundary for each field.</p>
 <section id="annotating-your-own-images" class="level3">
 <h3 class="anchored" data-anchor-id="annotating-your-own-images">Annotating your own images</h3>
-<p>You can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, <a href="https://gdal.org/programs/gdal_rasterize.html">rasterize the polygons</a> onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.</p>
+<p>You can paint an integer mask on the image grid or trace polygons in a GIS. Polygons are convenient to edit and inspect. For training, <a href="https://gdal.org/programs/gdal_rasterize.html">rasterise the polygons</a> onto the same grid as the imagery. Check the coordinate reference system, origin, dimensions and pixel spacing.</p>
 <p>Decide whether to trace a visible roof or the footprint at ground level. They can be displaced in an off-nadir view. Write down how to treat shadows, trees covering roofs and partially visible buildings. If an area has not been labelled, give it an ignore value and exclude it from the loss and metrics. Otherwise the model learns that missing annotations mean background.</p>
 <p>The <a href="./dataset-creation.html#annotate">shoreline lab</a> shows how to draw a polygon over a GeoTIFF and keep unreviewed pixels out of the training mask.</p>
 </section>
@@ -643,12 +643,25 @@ div.csl-indent {
 </section>
 <section id="prepare-a-batch" class="level2">
 <h2 class="anchored" data-anchor-id="prepare-a-batch">Prepare a batch</h2>
-<p>We resize both inputs to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.</p>
+<p>These chips and masks already share a pixel grid. We resize both to 160 × 160 to keep the lab short. A 512-pixel chip covers about 128 or 256 metres across, so one output pixel represents about 0.8 or 1.6 metres across. A small shed may occupy only a few pixels. A single-pixel error can then move a substantial fraction of its outline.</p>
 <p>The notebook uses different interpolation rules for the two grids.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> F.resize(sample[<span class="st">"image"</span>] <span class="op">/</span> <span class="dv">255</span>, [size, size], antialias<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> F.resize(sample[<span class="st">"mask"</span>][<span class="va">None</span>], [size, size], InterpolationMode.NEAREST)[<span class="dv">0</span>]</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> (mask <span class="op">==</span> <span class="dv">1</span>).<span class="bu">long</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Before you stack your own images
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Check the <a href="./image-preprocessing.html#reference-grid">coordinate system, transform and shape</a> before resizing. Overlay the labels to check that roofs and mask edges line up. Use nearest-neighbour sampling for class IDs, convert unsigned bands to floating point before subtracting them and <a href="./image-preprocessing.html#missing-dates">keep a mask for missing observations</a>.</p>
+</div>
+</div>
 </section>
 <section id="how-the-u-net-makes-a-map" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-u-net-makes-a-map">How the U-Net makes a map</h2>
@@ -765,7 +778,7 @@ div.csl-indent {
 </section>
 <section id="use-the-model-on-another-chip" class="level2">
 <h2 class="anchored" data-anchor-id="use-the-model-on-another-chip">Use the model on another chip</h2>
-<p>The notebook exports <code>building-unet.pt</code> with the selected weights, input size, normalization constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes <code>buildings.png</code>. To try your own image, change <code>path</code> to an RGB aerial chip covering a similar ground area.</p>
+<p>The notebook exports <code>building-unet.pt</code> with the selected weights, input size, normalisation constants and threshold. Download it before the Colab runtime closes. The last cell creates a fresh model, loads those settings and writes <code>buildings.png</code>. To try your own image, change <code>path</code> to an RGB aerial chip covering a similar ground area.</p>
 <p>The output PNG is a preview on the resized grid. For a map, keep the source georeferencing, <a href="./prediction.html#blend">process large images in overlapping windows and merge scores</a> before thresholding. Bring the mask back to the correct grid before exporting. To estimate an area in square metres, check the pixel area for each scene. Counting positive pixels across mixed resolutions would give misleading totals.</p>
 <section id="try-it-yourself" class="level3">
 <h3 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h3>
@@ -775,7 +788,7 @@ div.csl-indent {
 <li>What would change if you wanted separate building counts instead of total building area?</li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -784,7 +797,7 @@ div.csl-indent {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A shifted prediction would tend to miss the western edge and include extra pixels on the eastern edge. Raising the threshold can remove false positives but may also erode or break up roofs. Compare precision and recall, then inspect whole objects. Counting buildings requires separating adjacent structures. Start with an instance-labelled validation set and measure object-level errors.</p>
 </div>
@@ -1347,13 +1360,13 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./image-preprocessing.html" class="pagination-link" aria-label="2. Image preprocessing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2. Image preprocessing</span>
+      <a href="./classification.html" class="pagination-link" aria-label="1. Classification">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">1. Classification</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./change-detection.html" class="pagination-link" aria-label="4. Change detection">
-        <span class="nav-page-text">4. Change detection</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./change-detection.html" class="pagination-link" aria-label="3. Change detection">
+        <span class="nav-page-text">3. Change detection</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

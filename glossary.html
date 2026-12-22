@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./dataset-creation.html" rel="prev">
+<link href="./prediction.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -329,20 +329,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2. Image preprocessing</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Semantic segmentation</span></a>
+ <span class="menu-text">2. Semantic segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Change detection</span></a>
+ <span class="menu-text">3. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -356,19 +350,19 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. Object detection</span></a>
+ <span class="menu-text">4. Object detection</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">6. Instance segmentation</span></a>
+ <span class="menu-text">5. Instance segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Pixelwise regression</span></a>
+ <span class="menu-text">6. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -382,13 +376,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Time series</span></a>
+ <span class="menu-text">7. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Foundation models</span></a>
+ <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -402,13 +396,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Radar (SAR)</span></a>
+ <span class="menu-text">9. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Data fusion</span></a>
+ <span class="menu-text">10. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -422,13 +416,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Clouds and shadows</span></a>
+ <span class="menu-text">11. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Super-resolution</span></a>
+ <span class="menu-text">12. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -441,14 +435,20 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Prediction and post-processing</span></a>
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -475,8 +475,12 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Crops through time</a></li>
   <li><a href="#radar-and-optical-imagery" id="toc-radar-and-optical-imagery" class="nav-link" data-scroll-target="#radar-and-optical-imagery">Radar and optical imagery</a></li>
   <li><a href="#image-quality" id="toc-image-quality" class="nav-link" data-scroll-target="#image-quality">Image quality</a></li>
-  <li><a href="#prediction-and-post-processing" id="toc-prediction-and-post-processing" class="nav-link" data-scroll-target="#prediction-and-post-processing">Prediction and post-processing</a></li>
+  <li><a href="#working-on-your-own-project" id="toc-working-on-your-own-project" class="nav-link" data-scroll-target="#working-on-your-own-project">Working on your own project</a>
+  <ul class="collapse">
   <li><a href="#dataset-creation" id="toc-dataset-creation" class="nav-link" data-scroll-target="#dataset-creation">Dataset creation</a></li>
+  <li><a href="#image-preprocessing" id="toc-image-preprocessing" class="nav-link" data-scroll-target="#image-preprocessing">Image preprocessing</a></li>
+  <li><a href="#prediction-and-post-processing" id="toc-prediction-and-post-processing" class="nav-link" data-scroll-target="#prediction-and-post-processing">Prediction and post-processing</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -546,7 +550,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="counting-and-measuring" class="level2">
 <h2 class="anchored" data-anchor-id="counting-and-measuring">Counting and measuring</h2>
 <p><strong>Bounding box</strong></p>
-<p>A rectangle around an object. The aircraft lab records the left, top, right and bottom edges in pixels from the top left of the image.</p>
+<p>A rectangle around an object. The <a href="./object-detection.html">aircraft detector</a> uses the left, top, right and bottom edges in pixels. The <a href="./dataset-creation.html#rotated-box">COCO export</a> uses the left edge, top edge, width and height. The same box is <code>[20, 60, 40, 100]</code> in the first format and <code>[20, 60, 20, 40]</code> in the second.</p>
 <p><strong>Non-maximum suppression (NMS)</strong></p>
 <p>A rule for reducing duplicate detections. Keep the highest scoring box, remove lower scoring boxes of the same class whose overlap with it exceeds an IoU threshold, then repeat with the remaining boxes.</p>
 <p><strong>Instance segmentation</strong></p>
@@ -615,19 +619,10 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Spectral angle</strong></p>
 <p>The angle between two vectors of band values, usually reported in degrees. It compares the relative proportions of the bands. Multiplying all bands by the same positive factor leaves the angle unchanged.</p>
 </section>
-<section id="prediction-and-post-processing" class="level2">
-<h2 class="anchored" data-anchor-id="prediction-and-post-processing">Prediction and post-processing</h2>
-<p><strong>Stride and overlap</strong></p>
-<p>The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.</p>
-<p><strong>Intersection over smaller area (IoS)</strong></p>
-<p>The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.</p>
-<p><strong>Stitching</strong></p>
-<p>Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.</p>
-<p><strong>Polygonisation</strong></p>
-<p>Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.</p>
-</section>
-<section id="dataset-creation" class="level2">
-<h2 class="anchored" data-anchor-id="dataset-creation">Dataset creation</h2>
+<section id="working-on-your-own-project" class="level2">
+<h2 class="anchored" data-anchor-id="working-on-your-own-project">Working on your own project</h2>
+<section id="dataset-creation" class="level3">
+<h3 class="anchored" data-anchor-id="dataset-creation">Dataset creation</h3>
 <p><strong>Annotation</strong></p>
 <p>A label attached to a location, object, image or pixel. An annotation should record what was visible, when it was visible and which parts of the scene were reviewed.</p>
 <p><strong>Reviewed area</strong></p>
@@ -636,8 +631,29 @@ ul.task-list li input[type="checkbox"] {
 <p>Assigning entire locations or geographic groups to different splits to test performance in new places. An exclusion buffer can keep nearby training examples away from held-out areas.</p>
 <p><strong>Temporal split</strong></p>
 <p>Separating observations by time. A forward test trains on earlier observations and evaluates on later ones. A combined spatial and temporal split also holds out locations.</p>
+</section>
+<section id="image-preprocessing" class="level3">
+<h3 class="anchored" data-anchor-id="image-preprocessing">Image preprocessing</h3>
+<p><strong>Coordinate reference system (CRS)</strong></p>
+<p>The rules for interpreting coordinates on Earth. The <a href="./image-preprocessing.html#reference-grid">Oregon example</a> uses metres in UTM zone 10 north. GeoJSON uses longitude and latitude in degrees.</p>
+<p><strong>Affine transform</strong></p>
+<p>A rule that converts pixel columns and rows into map coordinates. When you crop an image, update the transform so the new top-left corner still lands on the right patch of ground.</p>
+<p><strong>Resampling</strong></p>
+<p>Calculating values on a new pixel grid. Nearest-neighbour sampling preserves class IDs. Bilinear interpolation combines nearby values and can be useful for continuous measurements.</p>
+</section>
+<section id="prediction-and-post-processing" class="level3">
+<h3 class="anchored" data-anchor-id="prediction-and-post-processing">Prediction and post-processing</h3>
+<p><strong>Stride and overlap</strong></p>
+<p>The stride is the distance in pixels between the starts of adjacent windows. A 128-pixel window with a stride of 96 shares 32 pixels with its neighbour.</p>
+<p><strong>Intersection over smaller area (IoS)</strong></p>
+<p>The area shared by two boxes divided by the area of the smaller box. A box completely inside another has an IoS of one, even if their IoU is small.</p>
+<p><strong>Stitching</strong></p>
+<p>Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.</p>
+<p><strong>Polygonisation</strong></p>
+<p>Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -1167,8 +1183,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./dataset-creation.html" class="pagination-link" aria-label="15. Dataset creation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Dataset creation</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="15. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

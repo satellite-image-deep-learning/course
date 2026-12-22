@@ -90,7 +90,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./image-preprocessing.html" rel="next">
+<link href="./segmentation.html" rel="next">
 <link href="./index.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -384,20 +384,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2. Image preprocessing</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Semantic segmentation</span></a>
+ <span class="menu-text">2. Semantic segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Change detection</span></a>
+ <span class="menu-text">3. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -411,19 +405,19 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. Object detection</span></a>
+ <span class="menu-text">4. Object detection</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">6. Instance segmentation</span></a>
+ <span class="menu-text">5. Instance segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Pixelwise regression</span></a>
+ <span class="menu-text">6. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -437,13 +431,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Time series</span></a>
+ <span class="menu-text">7. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Foundation models</span></a>
+ <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -457,13 +451,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Radar (SAR)</span></a>
+ <span class="menu-text">9. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Data fusion</span></a>
+ <span class="menu-text">10. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -477,13 +471,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Clouds and shadows</span></a>
+ <span class="menu-text">11. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Super-resolution</span></a>
+ <span class="menu-text">12. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -496,14 +490,20 @@ div.csl-indent {
       <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Prediction and post-processing</span></a>
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -632,7 +632,7 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See the <a href="./glossary.html">glossary</a> for spatial leakage.</p>
+<p>The three lists have no filenames in common. Nearby tiles can still share soil, weather, acquisition conditions and road layouts. This experiment measures performance on other samples from the collection. To claim performance in a new region, obtain geographic metadata, assign entire regions to separate splits before sampling and check for overlap across boundaries. See <a href="./glossary.html#imagery-and-evaluation">spatial leakage in the glossary</a> and <a href="./dataset-creation.html#splits">compare four ways to split a survey</a>.</p>
 </div>
 </div>
 </section>
@@ -640,7 +640,7 @@ div.csl-indent {
 <h3 class="anchored" data-anchor-id="follow-one-batch">Follow one batch</h3>
 <p>The notebook decodes the selected JPEGs and scales pixel values to the interval from 0 to 1. A full batch has shape <code>[32, 3, 64, 64]</code> in PyTorch. The first number counts images. The others give channels, height and width. The label tensor contains 32 integer class indices.</p>
 <p>A convolution slides a small learned filter over each image. Early filters can respond to edges and colour contrasts. Later layers combine these responses over larger areas. After two rounds of max pooling, the 64 by 64 grid has shrunk to 16 by 16. A third convolution produces 64 feature maps. Global average pooling reduces each map to one value, and a linear layer turns those 64 values into ten class scores.</p>
-<p>The output has shape <code>[32, 10]</code>. Each row contains raw scores called <strong>logits</strong>. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalization twice.</p>
+<p>The output has shape <code>[32, 10]</code>. Each row contains raw scores called <strong>logits</strong>. Cross entropy takes those scores and the correct class indices. Passing softmax probabilities into this loss would apply the normalisation twice.</p>
 <section id="the-training-loop" class="level4">
 <h4 class="anchored" data-anchor-id="the-training-loop">The training loop</h4>
 <p>These are the updates inside each epoch in the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb">notebook</a>. Trace the five operations on one batch before running all 30 epochs.</p>
@@ -658,13 +658,13 @@ div.csl-indent {
 <li>Backpropagate to compute a gradient for each trainable parameter.</li>
 <li>Let Adam update those parameters.</li>
 </ol>
-<p>For validation, call <code>model.eval()</code> and use <code>torch.no_grad()</code>. They solve different problems. Evaluation mode tells batch normalization to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to <code>model.train()</code> before the next epoch.</p>
-<p>The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimizer live.</p>
+<p>For validation, call <code>model.eval()</code> and use <code>torch.no_grad()</code>. They solve different problems. Evaluation mode tells batch normalisation to use its running estimates. Disabling gradients saves the work of recording a backward pass. Go back to <code>model.train()</code> before the next epoch.</p>
+<p>The second example moves this repeated work into Lightning. You should still be able to identify where the forward pass, loss and optimiser live.</p>
 </section>
 </section>
 <section id="choose-a-checkpoint" class="level3">
 <h3 class="anchored" data-anchor-id="choose-a-checkpoint">Choose a checkpoint</h3>
-<p>An epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalization statistics.</p>
+<p>An epoch is one pass through the training set. With more passes the network can learn finer distinctions, but it can also start fitting details that do not generalise. We give the CNN 30 epochs and gradually reduce the learning rate with a cosine schedule. Each time validation accuracy sets a new high, we copy the weights and the batch normalisation statistics.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> accuracy.item() <span class="op">&gt;</span> best_accuracy:</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    best_accuracy <span class="op">=</span> accuracy.item()</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    best_epoch <span class="op">=</span> epoch <span class="op">+</span> <span class="dv">1</span></span>
@@ -783,10 +783,10 @@ div.csl-indent {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Select filenames, decode images and make batches</td>
-<td style="text-align: left;">TorchGeo’s data module loads fixed splits and normalizes each band</td>
+<td style="text-align: left;">TorchGeo’s data module loads fixed splits and normalises each band</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Define the network, loss and optimizer</td>
+<td style="text-align: left;">Define the network, loss and optimiser</td>
 <td style="text-align: left;">TorchGeo’s classification task configures them and calculates metrics</td>
 </tr>
 <tr class="odd">
@@ -798,14 +798,14 @@ div.csl-indent {
 </section>
 <section id="change-one-thing-at-a-time" class="level3">
 <h3 class="anchored" data-anchor-id="change-one-thing-at-a-time">Change one thing at a time</h3>
-<p>Both runs start from the same multispectral TIFFs. For the <strong>RGB condition</strong> we keep B04, B03 and B02 and zero the ten other channels after normalization. For the <strong>multispectral condition</strong> we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.</p>
+<p>Both runs start from the same multispectral TIFFs. For the <strong>RGB condition</strong> we keep B04, B03 and B02 and zero the ten other channels after normalisation. For the <strong>multispectral condition</strong> we keep all 13 bands. Using the same input shape means we can start each pair with identical weights, even in the first layer. Masking is an experimental control. It does not reduce the cost of loading or processing the images.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/classification/bands.png" class="img-fluid figure-img" alt="Side-by-side views of the same EuroSAT tile with channels B04, B03, B02 and B08, B04, B03."></p>
 <figcaption>The same training tile in visible colour and false colour. The second view maps near infrared to red, red to green and green to blue.</figcaption>
 </figure>
 </div>
-<p>Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalized measurements.</p>
+<p>Vegetation often reflects strongly in near infrared. A red patch in the second view can therefore highlight vegetation. The notebook stretches each view for display only. The model sees normalised measurements.</p>
 </section>
 <section id="compare-the-runs" class="level3">
 <h3 class="anchored" data-anchor-id="compare-the-runs">Compare the runs</h3>
@@ -852,7 +852,7 @@ div.csl-indent {
 </section>
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
-<p>AI-assisted draft, executed locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.</p>
+<p>AI assisted with writing and code. Both notebooks ran locally on CPU with Python 3.12.11, PyTorch 2.16.0, torchvision 0.29.2, NumPy 2.5.5 and Matplotlib 3.11.2. The first example took about 54 seconds including download. The second used TorchGeo 0.10.1 and Lightning 2.6.6 and took about 140 seconds for one CPU pair after data preparation. Installation and the initial 2.07 GB download take additional time. This is one teaching run. Results and runtime can vary. Independent Colab verification is pending.</p>
 <p>Images are from EuroSAT by Patrick Helber and colleagues, containing modified Copernicus Sentinel data. See the <a href="images/classification/EuroSAT-LICENSE.txt">EuroSAT licence</a>.</p>
 </section>
 <section id="references" class="level2">
@@ -1398,8 +1398,8 @@ Helber, Patrick, Benjamin Bischke, Andreas Dengel, and Damian Borth. 2019. <span
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./image-preprocessing.html" class="pagination-link" aria-label="2. Image preprocessing">
-        <span class="nav-page-text">2. Image preprocessing</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./segmentation.html" class="pagination-link" aria-label="2. Semantic segmentation">
+        <span class="nav-page-text">2. Semantic segmentation</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
