@@ -215,3 +215,13 @@ sr-scores.csv
 sr-seeds.csv
 /sr-*.png
 /notebooks/sr-*.png
+
+# Tiled prediction lab
+/prediction-*.png
+/notebooks/prediction-*.png
+/prediction-map/
+/notebooks/prediction-map/
+/prediction-map.zip
+/notebooks/prediction-map.zip
+/prediction.gpkg
+/notebooks/prediction.gpkg

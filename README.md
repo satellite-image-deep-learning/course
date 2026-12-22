@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 13 chapters and 14 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 14 chapters and 15 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -11,8 +11,11 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 8–9 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
 | 10–11 | Map water when optical observations are missing | Radar and data fusion |
 | 12–13 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
+| 14 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
+
+The [prediction notebook](notebooks/prediction.ipynb) reuses saved model outputs on CPU. Download the [example map](images/prediction/prediction-map.zip) to follow the GIS walkthrough without running Python.
 
 ## Contributing
 

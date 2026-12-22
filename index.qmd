@@ -5,7 +5,7 @@ aliases: [welcome.html, introduction.html, mlops.html]
 toc: false
 ---
 
-**Learn by example with 13 chapters and 14 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
+**Learn by example with 14 chapters and 15 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
 
 [Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
@@ -46,6 +46,10 @@ toc: false
 
 12. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
 13. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
+
+### From predictions to maps
+
+14. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
 
 ## About the course
 

@@ -1,0 +1,204 @@
+---
+title: "How do I turn tiled predictions into a map?"
+subtitle: "Prediction and post-processing for large images, from aircraft counts to field polygons"
+toc: true
+---
+
+A farmer asks for the area of the field near the bottom of this image. Follow the dashed vertical line through the middle panel. The field changes colour exactly where two predictions meet. Should you measure one field or two?
+
+![The dashed lines mark four tiles. Look for the red field that crosses the vertical line in the last panel. Colours distinguish predicted fields within each panel.](images/prediction/prediction-fields.png){fig-alt="Sentinel-2 view of farmland in Luxembourg, followed by separate watershed predictions and a scene-wide prediction. In the middle panel several field regions stop abruptly along a straight vertical line."}
+
+When a scene is too large for one model pass, we predict on smaller **tiles**. An aircraft in the overlap can be counted twice. A field split across tiles can acquire two IDs. You’ll fix both problems, measure what changed and check your map in a desktop GIS.
+
+[Open the prediction lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/prediction.ipynb){.btn .btn-primary .mb-2 .me-1} [Download the example map](images/prediction/prediction-map.zip){.btn .btn-outline-primary .mb-2 download="prediction-map.zip"}
+
+You’ll need basic Python and an understanding of boxes and masks. Allow a few minutes on a Colab CPU. The default lab downloads about 8 MB plus packages and uses saved predictions from two course models. No training is needed. The aircraft example uses [NWPU VHR-10](https://gcheng-nwpu.github.io/) **for research only**. To start with the map, unzip the download and [jump to RustGIS](#rustgis).
+
+## Give each tile an address
+
+Start with a small image that fits in memory. Predict on the whole image, then cut it up and repeat. The whole-image pass gives us a way to see which mistakes tiling introduces. We still need reference labels to measure accuracy.
+
+Use the same bands, [normalisation and grid](image-preprocessing.qmd) as at training time. Put the model in evaluation mode and switch off gradient tracking. Record the top-left column and row of each window. A **stride** of 160 pixels for a 224-pixel window leaves 64 pixels of overlap.
+
+![The left detection covers columns 140 to 200. A second window sees only part of it. Both boxes use the same rows.](images/prediction/offsets.svg){fig-alt="The left window spans 0 to 224 and the right spans 160 to 384. Adding the right window origin to columns 20 and 40 places its pink detection inside the larger green box."}
+
+The right window starts at column 160. Its local box `[20, 60, 40, 100]` lands at `[180, 60, 200, 100]` in the scene. Add the origin to **both** corners. Arrays use `[row, column]` while boxes use `(x, y)`.
+
+```python
+boxes[:, :4] += torch.tensor([column, row, column, row])
+```
+
+If you padded or resized a window for the model, undo those steps first. For a score map at half resolution, one step spans two input pixels. Bring the scores back to the input grid before combining them. Clip boxes to the valid extent and discard empty ones.
+
+## Why did we count an aircraft twice? {#aircraft}
+
+The [object detection lab](object-detection.qmd) used non-maximum suppression (NMS) to remove duplicate proposals within a single image. Leave it on. Each of our four windows still makes its own decisions. A detector that skips NMS can face the same problem across windows. As a baseline, run NMS again on all the boxes after moving them to scene coordinates.
+
+We reuse the Faster R-CNN model and the three-channel NWPU VHR-10 images [@cheng2014; @cheng2016survey; @cheng2016rotation] with aircraft rectangles from the instance annotations [@su2019; @su2020]. The working image is 384 × 384. We keep the scale fixed when slicing, so the aircraft stay the same size in pixels. Enlarging each crop would change a second variable.
+
+### Suppress a duplicate or merge a fragment?
+
+Take the two boxes in the diagram. They are both 40 pixels tall. The larger one is 60 pixels wide and the smaller one is 20. The smaller box fits entirely inside the larger one.
+
+- **Intersection over union (IoU)** is 800 / 2,400 = 0.33. At an IoU threshold of 0.50, global NMS keeps both boxes.
+- **Intersection over smaller area (IoS)** is 800 / 800 = 1. A merge rule with an IoS threshold of 0.50 groups them.
+
+Section 3 borrows an idea from [SAHI](https://github.com/obss/sahi), a library for sliced inference [@akyon2022]. Pick the highest-scoring remaining box, find boxes with IoS of at least 0.50 against it, and draw the smallest rectangle enclosing the group. Keep the highest score, remove the group and repeat. For several classes, process each class separately.
+
+This short greedy implementation can also swallow a genuine neighbour. Look for merged boxes covering two parked aircraft. The notebook keeps the winning window number so you can trace a problem back to its source.
+
+![One validation image. The shaded strips mark overlaps and the colours identify the source window. Look at the overlapping rectangles just above the centre.](images/prediction/prediction-boxes.png){fig-alt="Whole-image prediction gives 16 boxes. Concatenating tiles gives 19. Global NMS and greedy merging each give 17, with slightly different rectangles."}
+
+### Check the count and the location
+
+Keep the score cutoff of 0.70 from the earlier lab. In descending score order, match each prediction to the unused reference with the highest IoU if it reaches 0.50. We use IoU for evaluation even when IoS decides which predictions to merge.
+
+On 20 validation images, greedy merging reduced the mean absolute count error from 1.15 to 0.35 aircraft per image. Here is what happened with the same settings on 20 test images containing 88 aircraft. Each split includes five images without labelled aircraft. We split before slicing to keep every window from a scene together. Nearby scenes could still show the same airport.
+
+| Method | Hits | False alarms | Misses | F1 | Count error |
+|:--|--:|--:|--:|--:|--:|
+| Whole image | 79 | 17 | 9 | 0.859 | 1.00 |
+| All tile boxes | 76 | 60 | 12 | 0.679 | 2.40 |
+| Global NMS | 76 | 28 | 12 | 0.792 | 1.20 |
+| Greedy IoS merge | 73 | 22 | 15 | 0.798 | 1.15 |
+
+Greedy merging removes 38 false alarms compared with keeping every tile box. It also loses three hits. F1 gives twice the hits divided by the total number of predicted and reference boxes. For the greedy rule that’s 146 / (95 + 88). Count error averages the absolute difference per image, so a miss and a false alarm in one image can cancel.
+
+**For these small images I’d use the whole image.** If memory forces us to tile, global NMS keeps more hits here. Greedy merging gives fewer false alarms. Which matters more for your survey?
+
+
+## How do we join semantic masks? {#blend}
+
+Return to the Luxembourg fields. A pixel in the overlap might have an interior probability of 0.30 in one tile and 0.60 in another. A cutoff of 0.35 gives conflicting decisions. Average the probabilities first and the result is 0.45. Give the first tile nine times as much weight and the score falls to 0.33, below the cutoff. The choice of weights can move the field boundary.
+
+The [field model](instance-segmentation.qmd) uses two seasonal views from Fields of The World [@kerner2024]. Each supplies red, green, blue and near-infrared Sentinel-2 bands. We stack summer then autumn. The U-Net takes an `8 × 256 × 256` chip and returns three probability maps after softmax, one each for background, interior and boundary.
+
+First split the chip into four 128 × 128 tiles without overlap. A pixel beside a join loses context on one side. Now use a stride of 64 and reflect 32 pixels around the outside of the image. This gives 16 overlapping tiles, each with a central 64 × 64 region. Each of the following rules uses the same `16 × 3 × 128 × 128` predictions.
+
+![A contribution of one is pale yellow. Black pixels contribute nothing. Each panel shows the weights for one 128 × 128 tile.](images/prediction/prediction-weights.png){fig-alt="Crop keeps a central square. Average weights the whole tile equally. Linear weighting fades towards each of four edges. Radial weighting has circular contours around the centre."}
+
+| Rule | How much does this tile contribute? |
+|:--|:--|
+| Overlap and crop | Keep only the central 64 × 64 pixels. Each output pixel has one owner. |
+| Average | Give each valid prediction equal weight. |
+| Linear taper | Multiply a left-to-right ramp by a top-to-bottom ramp. Each peaks in the middle and falls to zero at the edges. |
+| Radial weighting | Use a Gaussian centred on the tile. At a radius of 32 pixels the weight is about 0.61, in any direction. |
+
+[UKFields](https://github.com/Spiruel/UKFields/blob/73547f245314bdf26cd3768cc85a482d42db458e/code/utils.py#L199-L225) uses ramps at tile edges and accumulates weighted predictions. Its [example](https://github.com/Spiruel/UKFields/blob/73547f245314bdf26cd3768cc85a482d42db458e/code/4_vectorise_preds.py#L7-L20) uses 1,024-pixel tiles with a 128-pixel buffer. We adapt that idea with symmetric ramps for our smaller tiles. The circular Gaussian is a separate experiment.
+
+### Keep a running total
+
+For each class, add up each probability multiplied by its weight. Divide by the sum of valid weights at that pixel. A spatial weight describes where a prediction lies within the tile. It tells us nothing about how certain the model is.
+
+```python
+# One class at one pixel, with nine times the weight on the first view
+score = (9 * 0.30 + 1 * 0.60) / (9 + 1)
+```
+
+Section 6 does this for all classes at once. A probability of zero is a valid observation. Missing pixels contribute zero **weight**. Where the total weight is zero, leave the result missing. Remove the padding and check that the output matches the original extent. The notebook tests this on a 181 × 217 grid with a missing pixel and a partial last tile.
+
+For a binary mask, apply the threshold once to the merged foreground score. For a multiclass map, you can pick the highest-scoring class. Averaging two class numbers would give a meaningless result. For fields we’ll keep both interior and boundary scores for one more step.
+
+### Measure what happens at the joins
+
+![All five heatmaps use the same scale. The bright cross in the top centre shows where the model changed its mind when we removed context.](images/prediction/prediction-seams.png){fig-alt="The no-overlap map shows a straight cross through the middle. The cross fades with overlap. Bright differences near the lower right persist even with linear and radial blending."}
+
+Draw a 16-pixel-wide strip around each original join. Use this same cross for every method. **Seam IoU** compares pixels with interior probability at least 0.35 against labelled interiors on the cross. **Seam difference** averages the absolute change in probability from the whole-image pass there. A low difference can mean both predictions made the same mistake.
+
+The quick lab uses one test chip. To choose a blending rule we used all 81 validation chips, pooling the intersections and unions before dividing. Compare the last two columns.
+
+| Method | Overall IoU | Seam IoU | Seam difference |
+|:--|--:|--:|--:|
+| Whole image | 0.808 | 0.813 | 0.000 |
+| No overlap | 0.807 | 0.805 | 0.057 |
+| Overlap and crop | 0.808 | 0.814 | 0.021 |
+| Average | 0.811 | 0.817 | 0.022 |
+| Linear taper | 0.810 | 0.817 | 0.018 |
+| Radial Gaussian | 0.810 | 0.817 | 0.019 |
+
+We chose the linear taper for its small seam difference. Simple averaging was competitive on IoU. The overlap runs also change the context at the outside edge through reflection. Inspect that edge separately, especially the bright patch in the lower right.
+
+
+On all **84 test chips**, linear blending raised seam IoU from 0.8005 without overlap to 0.8129 and cut seam difference from 0.0646 to 0.0226. Shifting the linear grid by 32 pixels in both directions gave 0.8125 seam IoU on the original strips. Section 12 reproduces this larger comparison. These are held-out chips within Luxembourg. Some parcels cross split boundaries, so results on new farms may differ.
+
+## When does a field get its ID? {#fields}
+
+Imagine field 7 on the left and field 7 on the right. They might be different fields. Conversely, field 7 and field 23 could be two pieces of the same field. Renumbering the predictions prevents ID collisions but leaves split fields.
+
+In section 8, run [watershed](instance-segmentation.qmd) once on the **merged scene**. Find connected patches where the interior score reaches 0.65. Keep patches of at least eight pixels as starting markers. Grow them over pixels scoring at least 0.35, using the predicted boundaries as ridges.
+
+The four independent tiles in the opening figure give 30 IDs. The blended map gives 29. Trace the red field across the join to see why the map changed. Both the input context and the point at which we separate fields changed. The count alone cannot establish which outlines are better.
+
+If you just want a map of agricultural land, threshold the merged interior score and polygonise that mask. Touching regions may form one feature. For a field survey, polygonise the ID raster so you retain the boundaries between neighbours.
+
+## Put the predictions on the map {#export}
+
+The aircraft images have no reliable map transform in this lab. Keep those detections in pixels. For georeferenced imagery, transform all four corners of each box from the original pixel grid into map coordinates. A rotated grid can turn an axis-aligned pixel box into a tilted polygon.
+
+The field chip comes with a transform. Its first row is at the **southern** edge. Section 9 uses the original transform to trace polygons around pixel edges. To save a north-up raster we reverse the rows and update the transform together.
+
+```python
+north = transform * Affine.translation(0, height) * Affine.scale(1, -1)
+north_up = bands[:, ::-1, :]
+```
+
+A flip without the transform change would put the field on the wrong side of the image. The source grid is in degrees. We project each polygon to UTM zone 32N (EPSG:32632) here and divide its area in square metres by 10,000 to get hectares. Choose a suitable projection for your own location. The Sentinel-2 bands have a native resolution of 10 m, but the benchmark has resampled them.
+
+| File | What to look for |
+|:--|:--|
+| `scene.tif` | A stretched summer RGB view for display |
+| `scores.tif` | Float32 interior and boundary probabilities in bands 1 and 2, with NaN for missing values |
+| `field_ids.tif` | Integer field IDs, with zero for background and −1 for missing data |
+| `fields.geojson` | One feature per predicted field in WGS 84 longitude, latitude order |
+| `tiles.geojson` | The two original joins, so you can find the seams |
+
+The lab groups parts with the same ID, checks each geometry and stores the mean interior score and an edge flag. Twelve of the 29 predicted fields reach the edge. The 34.58 hectares in view count only the portions inside this chip. For a projected vector layer, set `write_package = True` in section 12 to save `prediction.gpkg` separately.
+
+**Check the round trip.** Reopen the GeoTIFFs and check their transforms, dimensions, masks and values. Rasterise the exported polygons onto the same north-up grid. We recovered all 65,536 pixel IDs, including background. This checks that the export preserved the prediction. To assess the prediction itself, compare it with reference parcels. If you simplify the outlines later, repeat the check and measure how much area changed.
+
+## Inspect the map in RustGIS {#rustgis}
+
+Use the [example ZIP](images/prediction/prediction-map.zip) or download `prediction-map.zip` from the Files panel in Colab. Unzip it on your computer. The following steps use [RustGIS desktop](https://rustgis.app/user-guide/data/).
+
+1. Start a new project. Use **Home → Add Data** to open `scene.tif`, then `scores.tif` and `field_ids.tif`. Add `fields.geojson` and finally `tiles.geojson`. For each GeoJSON layer choose **Copy into the project** and **Add** if prompted.
+2. In **Layers**, untick the ID and score rasters. Select **fields**, open **Style** and choose **No Fill**. Keep **tiles** at the top. The two straight lines mark the original joins. The map looks taller than the notebook plots because the GIS displays the geographic extent and the plots show rows and columns.
+3. Select **fields** and choose **Home → Identify**. Near the bottom of the image, click inside the broad field just left of the vertical join. Try again just right of the line. Use **Zoom To** on the selected feature. Do the two clicks give the same ID?
+4. Hide **tiles** and toggle **fields** to compare the outline with the summer image. Turn on **scores** with the ID raster hidden. Inspect the interior score first, then the boundary band where the outline looks doubtful. Repeat at the edge of the scene and check the `edge` attribute.
+
+![The cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.](images/prediction/rustgis.jpg){fig-alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes."}
+
+The mean score summarises pixels inside the outline. It cannot tell you the probability that the entire parcel is correct. If RustGIS marks a raster **changed on disk** as in the screenshot, right-click it and choose **Reload Data** before checking the overlay again.
+
+::: {.callout-note}
+## Using QGIS
+
+[Load the same files in QGIS](https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/opening_data.html) in the same order. Use a transparent polygon fill and a contrasting outline under **Layer Properties → Symbology**. Select the fields layer and use **Identify Features** on both sides of the line. For the scores raster, use singleband grey and switch between bands 1 and 2.
+:::
+
+## How much overlap can we afford?
+
+A 256 × 256 chip is small enough to hold all the scores in memory. For a large scene, [read windows with Rasterio](https://rasterio.readthedocs.io/en/stable/topics/windowed-rw.html), predict a batch at a time and write rows as soon as no later window can contribute to them. Keep the running sums and weights for unfinished rows. If you also split watershed into blocks, reconcile objects across block edges or the original problem returns.
+
+In section 11, halve the overlap from 64 to 32 pixels. How many 128-pixel windows will you need? Will the original cross still catch every seam? Compare the linear result with the first run, then decide whether you would use the faster layout.
+
+::: {.callout-tip collapse="true"}
+## Check your reasoning
+
+The stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis give **nine windows instead of sixteen**. The last window extends beyond the source. The number of model calls depends on how many windows you batch together.
+
+For the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.
+:::
+
+## Further reading
+
+- The [SAHI slicing options](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/predict.py#L196-L199) and [merge code](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/postprocess/utils.py#L408-L438) show how the library handles matching and combining predictions. Our single-class experiment uses a short independent implementation.
+- [UKFields](https://github.com/Spiruel/UKFields) takes a field mapping workflow through to vector outputs. Compare its buffered windows and contour extraction with our U-Net scores and watershed.
+- [Rasterio features](https://rasterio.readthedocs.io/en/stable/topics/features.html) covers both directions of the raster and vector conversion. [The GeoJSON specification](https://www.rfc-editor.org/rfc/rfc7946.html#section-4) explains the coordinate convention.
+
+## Run notes and credits
+
+The default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need `aircraft.pt` from [Chapter 5](object-detection.qmd) or `fields.pt` from [Chapter 6](instance-segmentation.qmd). Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#prediction-and-post-processing-evidence) for versions and checks. Independent Colab review and GPU timings are pending.
+
+NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via [Fields of The World](https://fieldsofthe.world/). Luxembourg reference parcels come from ASTA under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We inspected the example in RustGIS 0.9.0 on macOS. AI assisted with writing, code, tests and figures.
+
+## References
