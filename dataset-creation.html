@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>How do I build a dataset I can trust? – Deep learning with satellite &amp; aerial imagery</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./glossary.html" rel="next">
+<link href="./prediction.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./prediction.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./dataset-creation.html">15. Dataset creation</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main tools-wide">
+    <a href="https://www.satellite-image-deep-learning.com/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-display"></i></a>
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/satellite-image-deep-learning/course">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/satellite-image-deep-learning/course/issues">
+            Report an issue
+            </a>
+          </li>
+      </ul>
+    </div>
+    <a href="https://www.youtube.com/playlist?list=PLHifi5Wnkifd5ZndO2ichD_7nnB26eDBj" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-youtube"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">From images to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Classification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Semantic segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Change detection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Counting and measuring</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Object detection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Instance segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Pixelwise regression</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Crops through time</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Foundation models</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Radar and optical imagery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Radar (SAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Data fusion</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Image quality</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Clouds and shadows</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Super-resolution</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">15. Dataset creation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#write-the-labelling-rule-first" id="toc-write-the-labelling-rule-first" class="nav-link active" data-scroll-target="#write-the-labelling-rule-first">Write the labelling rule first</a></li>
+  <li><a href="#acquire" id="toc-acquire" class="nav-link" data-scroll-target="#acquire">Acquire a pair with rslearn</a></li>
+  <li><a href="#annotate" id="toc-annotate" class="nav-link" data-scroll-target="#annotate">Trace the shoreline in RustGIS</a>
+  <ul class="collapse">
+  <li><a href="#try-one-polygon" id="toc-try-one-polygon" class="nav-link" data-scroll-target="#try-one-polygon">Try one polygon</a></li>
+  </ul></li>
+  <li><a href="#turn-the-drawing-into-a-training-mask" id="toc-turn-the-drawing-into-a-training-mask" class="nav-link" data-scroll-target="#turn-the-drawing-into-a-training-mask">Turn the drawing into a training mask</a>
+  <ul class="collapse">
+  <li><a href="#find-a-label-worth-checking" id="toc-find-a-label-worth-checking" class="nav-link" data-scroll-target="#find-a-label-worth-checking">Find a label worth checking</a></li>
+  </ul></li>
+  <li><a href="#rotated-box" id="toc-rotated-box" class="nav-link" data-scroll-target="#rotated-box">Draw a rotated box for object detection</a>
+  <ul class="collapse">
+  <li><a href="#export-coco-boxes-for-rf-detr" id="toc-export-coco-boxes-for-rf-detr" class="nav-link" data-scroll-target="#export-coco-boxes-for-rf-detr">Export COCO boxes for RF-DETR</a></li>
+  </ul></li>
+  <li><a href="#design-the-survey-before-cutting-chips" id="toc-design-the-survey-before-cutting-chips" class="nav-link" data-scroll-target="#design-the-survey-before-cutting-chips">Design the survey before cutting chips</a></li>
+  <li><a href="#splits" id="toc-splits" class="nav-link" data-scroll-target="#splits">Which split answers the question?</a>
+  <ul class="collapse">
+  <li><a href="#audit-the-split" id="toc-audit-the-split" class="nav-link" data-scroll-target="#audit-the-split">Audit the split</a></li>
+  </ul></li>
+  <li><a href="#try-it-yourself" id="toc-try-it-yourself" class="nav-link" data-scroll-target="#try-it-yourself">Try it yourself</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./prediction.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./dataset-creation.html">15. Dataset creation</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">How do I build a dataset I can trust?</h1>
+<p class="subtitle lead">Acquiring imagery with rslearn, annotating GeoTIFFs and testing new places and dates</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>A water manager wants to map open water at reservoirs in a new region next summer. You have a sharp aerial photograph and a season of satellite imagery. How many of those images could you label by tracing the shoreline just once?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/dataset-dates.png" class="img-fluid figure-img" alt="A narrow inlet separates two wooded banks. The yellow line follows the edge of dark water in both June images. By September a wide strip of pale exposed ground lies on the water side of the line."></p>
+<figcaption>Follow the yellow outline around the central headland at Folsom Lake, California. All three images cover the same 600 m square in 2024. The line comes from the aerial photograph.</figcaption>
+</figure>
+</div>
+<p>Try the tip of the headland. A pixel just south of the yellow line shows water in June and bare ground in September. A perfectly aligned label can still be months out of date.</p>
+<p>You’ll build one labelled Sentinel-2 example, check it against a second date and compare four ways to split a survey across six reservoirs. A short <a href="#rotated-box">aircraft example</a> shows how the labelling rule changes for object detection and how to export boxes for RF-DETR.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/dataset-creation.ipynb" class="btn btn-primary mb-2 me-1">Open the dataset lab in Colab</a> <a href="images/dataset-creation/lake.zip" class="btn btn-outline-primary mb-2" download="lake.zip">Download the Folsom Lake example</a></p>
+<p>Start with basic Python and arrays. Allow a few minutes on a Colab CPU and about 2 MB of downloads plus packages. The example includes an annotation, so you can run every comparison without installing a GIS. The optional live acquisition uses rslearn.</p>
+<section id="write-the-labelling-rule-first" class="level2">
+<h2 class="anchored" data-anchor-id="write-the-labelling-rule-first">Write the labelling rule first</h2>
+<p>Our prediction unit is <strong>one 10 m pixel on one observation date</strong>. The target is visible open water. A reservoir’s maximum extent would answer a different question. Write down how a second annotator should treat difficult cases.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What can you see?</th>
+<th style="text-align: left;">What should you record?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Open water, including a boat wake</td>
+<td style="text-align: left;">Water</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Exposed bank or a dry island</td>
+<td style="text-align: left;">Land</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloud, deep shadow or vegetation hiding the edge</td>
+<td style="text-align: left;">Ignore where the surface is unclear</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A pixel containing both bank and water</td>
+<td style="text-align: left;">Flag the shoreline for review</td>
+</tr>
+</tbody>
+</table>
+<p>If the question were “Which reservoirs contain water?”, one label per image might suffice. A point can mark a sampling location and a box can locate an object. To estimate water area, we need the shape of the water. We’ll keep the polygon as the editable source and generate a raster mask from it.</p>
+</section>
+<section id="acquire" class="level2">
+<h2 class="anchored" data-anchor-id="acquire">Acquire a pair with rslearn</h2>
+<p><a href="https://github.com/allenai/rslearn">rslearn</a> organises imagery into <strong>windows</strong>. A window describes where to look, the grid to use and when to look. Its <a href="https://github.com/allenai/rslearn/blob/master/docs/examples/NaipSentinel2.md">paired NAIP and Sentinel-2 example</a> starts with the less frequent aerial observation. We follow the same approach using Microsoft Planetary Computer.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Why use it?</th>
+<th style="text-align: left;">What we read here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://planetarycomputer.microsoft.com/dataset/naip">USDA National Agriculture Imagery Program (NAIP)</a></td>
+<td style="text-align: left;">See trees, small inlets and the shoreline in detail</td>
+<td style="text-align: left;">14 June, 60 cm RGB, <code>3 × 1000 × 1000</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a">Sentinel-2 Level-2A</a></td>
+<td style="text-align: left;">Revisit the same place through the summer</td>
+<td style="text-align: left;">12 June and 25 September, 10 m red, green, blue and near-infrared, each <code>4 × 60 × 60</code></td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Choose the footprint.</strong> We use UTM zone 10N (EPSG:32610). The same 600 metres span 1,000 aerial pixels or 60 satellite pixels. Check the actual resolution of your NAIP item. It can vary across acquisition years.</li>
+<li><strong>Find a nearby date.</strong> The 12 June Sentinel-2 image is two days earlier than the flight. Look at the chip itself for cloud and shadow. A scene-wide cloud percentage tells you little about a single bay. Reject the pair if the shoreline is obscured or has moved.</li>
+<li><strong>Keep a later date as a check.</strong> We deliberately added September to see how long the June label remains plausible. Record the acquisition time of each image, including any imagery used as a label source.</li>
+</ol>
+<p>The <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/dataset-creation/acquire.py">acquisition script</a> gives each sensor its own grid. Here is the Sentinel-2 layer’s essential configuration.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>source <span class="op">=</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"class_path"</span>: <span class="st">"rslearn.data_sources.planetary_computer.Sentinel2"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"init_args"</span>: {<span class="st">"harmonize"</span>: <span class="va">True</span>, <span class="st">"sort_by"</span>: <span class="st">"eo:cloud_cover"</span>},</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ingest"</span>: <span class="va">False</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"query_config"</span>: {<span class="st">"max_matches"</span>: <span class="dv">1</span>},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script uses one-day windows for the dates we selected. <code>rslearn dataset prepare</code> finds the matching catalogue items. With direct access enabled, <code>rslearn dataset materialize</code> reads the imagery for those windows and writes GeoTIFFs. Keep the source IDs in case the catalogue changes. The ZIP includes the script, the IDs in <code>sources.json</code> and instructions for repeating the download.</p>
+<p>In section 1, check the coordinate systems, bounds, band order and pixel sizes. We stretch the colour bands for display and retain the original integer arrays for analysis. See <a href="./image-preprocessing.html">image preprocessing</a> for mismatched grids, missing values and scaling.</p>
+</section>
+<section id="annotate" class="level2">
+<h2 class="anchored" data-anchor-id="annotate">Trace the shoreline in RustGIS</h2>
+<p>Choose a tool that opens the original GeoTIFF and gives you a way to put the labels back on the map. <a href="https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#annotating-an-image">RustGIS</a> and <a href="https://docs.qgis.org/latest/en/docs/user_manual/working_with_vector/editing_geometry_attributes.html">QGIS</a> support drawing vector features over georeferenced imagery. If a tool saves pixel coordinates, keep the original grid for conversion, as in <a href="https://github.com/wkentaro/labelme-satellite-image-demo">Labelme’s satellite demo</a>. The <a href="https://github.com/satellite-image-deep-learning/annotation#geotiff-and-map-annotation">annotation catalogue</a> compares more options.</p>
+<section id="try-one-polygon" class="level3">
+<h3 class="anchored" data-anchor-id="try-one-polygon">Try one polygon</h3>
+<ol type="1">
+<li>Unzip the example. In RustGIS <strong>0.12.0</strong>, use <strong>Home → Add Data</strong> to open <code>naip-20240614.tif</code>. Choose <strong>Analyze → Annotate</strong> and check the <strong>Image</strong> name.</li>
+<li>Under <strong>Target layer</strong>, choose <strong>Create layer… → Polygon</strong>. Leave <strong>Add class field</strong> checked, click <strong>Create</strong> and check <strong>Enable editing</strong>.</li>
+<li>Type <code>water</code> under <strong>New class</strong> and click <strong>Use class</strong> before placing the first vertex. Choose <strong>Polygon</strong>, click along the bank and double-click to finish.</li>
+<li>Scroll down to <strong>Export GeoJSON…</strong>. <strong>Use image filename</strong> suggests a matching name. Save in a separate folder to keep the example intact.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS 0.12.0 with a NAIP GeoTIFF in the centre, the Annotations layer selected and a green line following the water’s edge. The Annotate pane shows a 1000 by 1000 image in EPSG 32610."></p>
+<figcaption>The first six vertices follow the western bank. On the right, check that the active class is water and the selected tool is Polygon.</figcaption>
+</figure>
+</div>
+<p>For a quick practice run, outline a small patch of water. For the full exercise, follow the entire shoreline and close the polygon along the edges of the image. Upload your file as <code>my-water.geojson</code> and change <code>label_file</code> in section 2, or use the supplied trace.</p>
+<p><strong>What did you actually review?</strong> If you traced only one inlet, the rest of the lake is still unlabelled. Draw a second polygon around the area you checked and replace <code>reviewed.geojson</code> too. Otherwise the training code could teach a model that the rest of the lake is land.</p>
+</section>
+</section>
+<section id="turn-the-drawing-into-a-training-mask" class="level2">
+<h2 class="anchored" data-anchor-id="turn-the-drawing-into-a-training-mask">Turn the drawing into a training mask</h2>
+<p><a href="./prediction.html#export">Chapter 14</a> traced polygons around predicted pixels. Now go in the other direction. Transform the GeoJSON from longitude and latitude into the Sentinel-2 coordinate system. Rasterise the polygon using the satellite image’s own transform, height and width.</p>
+<p>In the central 540 m square, the default pixel-centre rule marks <strong>1,747 pixels</strong> as water. Counting every pixel touched by the polygon marks <strong>1,820</strong>. That’s 73 extra pixels, or 0.73 hectares on this grid, before we exclude uncertain areas.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/dataset-mask.png" class="img-fluid figure-img" alt="The reviewed area stops short of the outer image boundary. The extra pixels are concentrated along the shoreline. The final mask shows blue water and brown land separated by a grey strip."></p>
+<figcaption>White outlines the reviewed region. Yellow shows where switching the rasterisation rule changes a label. Grey pixels in the last panel are excluded from training.</figcaption>
+</figure>
+</div>
+<p>Section 3 excludes a 10 m strip on each side of the shoreline to allow for mixed pixels and small differences between dates. It also excludes pixels outside the reviewed region and one pixel flagged as missing in the near-infrared band. The tiny grey square in the water is intentional.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>use <span class="op">=</span> reviewed <span class="op">&amp;</span> valid <span class="op">&amp;</span> <span class="op">~</span>uncertain</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> np.full(valid.shape, <span class="dv">255</span>, dtype<span class="op">=</span><span class="st">"uint8"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>target[use] <span class="op">=</span> inside[use]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The result has 1,052 land pixels (<code>0</code>), 1,626 water pixels (<code>1</code>) and 922 ignored pixels (<code>255</code>). Exclude 255 from both loss and metrics. Water covers 1,626 of the 2,678 usable pixels, or 60.7%. That describes this example. A survey selected only around reservoirs would overstate the prevalence of water across a county.</p>
+<section id="find-a-label-worth-checking" class="level3">
+<h3 class="anchored" data-anchor-id="find-a-label-worth-checking">Find a label worth checking</h3>
+<p>The normalised difference water index (NDWI) divides green minus near-infrared by their sum <span class="citation" data-cites="mcfeeters1996">(<a href="#ref-mcfeeters1996" role="doc-biblioref">McFeeters 1996</a>)</span>. Open water often has a positive value. Use a value of zero or less to flag a water label for review.</p>
+<p>Of the same 1,626 retained water pixels, <strong>none</strong> triggered the check in June and <strong>545</strong> did in September. Look back at the pale band around the headland. Would you trust the June polygon there? A spectral rule can also respond to shadows, vegetation and sediment. Inspect the disagreements before redrawing anything.</p>
+<p>For a larger project, have two people independently trace a small sample. Compare the disputed edges, refine the rules and record the label version. Keep examples of mistakes alongside the written instructions.</p>
+</section>
+</section>
+<section id="rotated-box" class="level2">
+<h2 class="anchored" data-anchor-id="rotated-box">Draw a rotated box for object detection</h2>
+<p>What if you need to <a href="./object-detection.html">count parked aircraft</a>? Two planes can touch in a mask. Give each aircraft its own box so you can count them separately.</p>
+<p><a href="images/dataset-creation/aircraft.zip" class="btn btn-outline-primary mb-2" download="aircraft.zip">Download the aircraft example</a></p>
+<ol type="1">
+<li>Open <code>hayward.tif</code> in a fresh RustGIS map. Under <strong>Analyze → Annotate</strong>, select the image and keep <strong>Grid → Original image pixels</strong>. Create a new <strong>Polygon</strong> layer with <strong>Add class field</strong> checked and enable editing.</li>
+<li>Enter <code>aircraft</code> under <strong>New class</strong> and click <strong>Use class</strong>. Choose <a href="https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#rotated-boxes"><strong>Rotated Box</strong></a> and drag a rectangle over the plane.</li>
+<li>Drag the round handle above the box until one side runs parallel to the fuselage. Adjust the edges to include the nose, both wingtips and the tail. Leave out as much of the shadow as you can.</li>
+<li>Choose <strong>Export GeoJSON…</strong> and save as <code>my-aircraft.geojson</code>. Upload it to Colab and set <code>hayward_label = Path("my-aircraft.geojson")</code> in section 3b, or run with the supplied drawing.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/dataset-aircraft.png" class="img-fluid figure-img" alt="Three views of a parked aircraft at Hayward. Its fuselage slopes down to the right. The rotated yellow label fits the wings and tail. An upright cyan rectangle includes extra pavement and grass."></p>
+<figcaption>The yellow rectangle follows the aircraft. The dashed box encloses all four yellow corners. Look at the gap between the nose and the dashed line.</figcaption>
+</figure>
+</div>
+<section id="export-coco-boxes-for-rf-detr" class="level3">
+<h3 class="anchored" data-anchor-id="export-coco-boxes-for-rf-detr">Export COCO boxes for RF-DETR</h3>
+<p>RustGIS saves the rotated rectangle as a polygon in longitude and latitude. Keep it with the GeoTIFF. For standard <a href="https://github.com/roboflow/rf-detr/blob/1.13.2/docs/learn/train/dataset-formats.md">RF-DETR detection</a>, the notebook writes an <strong>axis-aligned</strong> COCO box. The angle is lost.</p>
+<p>First project all four corners into the image CRS. Apply the inverse GeoTIFF transform to get pixel coordinates, with the origin at the upper left. Take the smallest and largest column and row. COCO stores <code>[left, top, width, height]</code> in pixels, so subtract the left edge from the right and the top from the bottom. For Hayward the result is approximately <code>[21.64, 22.53, 69.72, 68.94]</code>.</p>
+<p><strong>Would you use that box?</strong> It covers 85% more area than the rotated label. At a busy airport it might include part of the next plane. If you only need axis-aligned detections, draw a tight upright box around the aircraft itself. If orientation matters, keep the original corners and choose a detector that predicts rotated boxes.</p>
+<p>The lab exports <code>aircraft-coco.zip</code> with one airport in each of <code>train/</code>, <code>valid/</code> and <code>test/</code>. Each directory contains an RGB PNG at the original size and an <code>_annotations.coco.json</code> file. The annotation links the image ID to category <code>1</code> (<code>aircraft</code>) and records the box, its area and <code>iscrowd: 0</code>. The lab reads the files back and draws the dashed box on the exported PNG.</p>
+<p>Use these three images to check the pipeline. Training needs many more examples, including empty stands. Keep all crops from a held-out airport together. Once you have a full dataset, pass the folder containing the three directories to <code>model.train(dataset_dir="aircraft-coco")</code> in RF-DETR.</p>
+</section>
+</section>
+<section id="design-the-survey-before-cutting-chips" class="level2">
+<h2 class="anchored" data-anchor-id="design-the-survey-before-cutting-chips">Design the survey before cutting chips</h2>
+<p>Pick sites that reflect the places you intend to map. Include small and large reservoirs, different water levels, open and wooded banks, and clear examples of dry land. Seek out difficult negatives such as dark roofs and tree shadows. You might deliberately oversample these for training. Keep a representative evaluation sample so you can estimate how often false alarms will occur in practice.</p>
+<p>Record the site, waterbody, acquisition date, source item, footprint and review status for each example. Keep the source ID through cropping and augmentation. Hash decoded arrays to catch identical images under different filenames. A hash will miss overlapping crops, so compare their footprints too.</p>
+<p>The notebook uses catalogue records for <strong>six California reservoirs in three summers</strong>. These 18 observations are candidates for annotation. Only the smaller Folsom Lake example has a supplied water label. We can test a sampling plan using the dates and footprints alone.</p>
+<p>For each observation, plan four 960 m chips inside a 1,600 m square. The starts are 640 m apart, so neighbouring chips share a 320 m strip. At 10 m per pixel, that’s 32 columns or rows of identical input from the same image.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/dataset-footprints.png" class="img-fluid figure-img" alt="Six sites in projected coordinates. Three northern sites are teal for training, Berryessa is gold for validation and two southern sites are purple for test. An enlarged chip diagram shows intersecting train and test rectangles."></p>
+<figcaption>The left map assigns entire reservoirs to spatial groups. On the right, a random split at Shasta puts the upper-left chip in test. Its right and bottom edges overlap training chips.</figcaption>
+</figure>
+</div>
+</section>
+<section id="splits" class="level2">
+<h2 class="anchored" data-anchor-id="splits">Which split answers the question?</h2>
+<p>Think about what will be new when the model goes into use <span class="citation" data-cites="roberts2017">(<a href="#ref-roberts2017" role="doc-biblioref">Roberts et al. 2017</a>)</span>. Decide the groups before extracting pixels. Use validation for choices such as an operating threshold. Reserve test for the final estimate.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dataset-creation/dataset-splits.png" class="img-fluid figure-img" alt="Random assignments mix colours within each site. Spatial groups form horizontal bands, dates form vertical bands and the combined split retains three separate blocks."></p>
+<figcaption>Read across a row to follow one reservoir from 2022 to 2024. Each site and year has four small squares for the proposed chips. Grey marks observations left out of the combined experiment.</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><strong>Random chips.</strong> Shuffle the 72 chips. This deliberately breaks up source images. It gives us a comparison with the same number of training, validation and test chips as the spatial split.</li>
+<li><strong>Spatial.</strong> Will the model work at an unseen reservoir? Keep all years of each site together. Train on Shasta, Oroville and Folsom, validate on Berryessa and test on San Luis and Millerton.</li>
+<li><strong>Temporal.</strong> Will it work next summer at familiar sites? Use all six reservoirs. Train on 2022, validate on 2023 and test on 2024. Check the full date range of a <a href="./time-series.html">time series</a> or composite. A June mosaic that includes July imagery would leak information into a prediction made at the end of June.</li>
+<li><strong>Spatial and temporal.</strong> Will it work in a new region next summer? Keep a chip only when its spatial group and its year give it the same role. For example, leave out the earlier images of the test reservoirs so the model cannot learn their shapes.</li>
+</ol>
+<section id="audit-the-split" class="level3">
+<h3 class="anchored" data-anchor-id="audit-the-split">Audit the split</h3>
+<p>Section 6 checks every pair of groups. Here are the counts and the overlap between training and test.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split</th>
+<th style="text-align: right;">Train</th>
+<th style="text-align: right;">Validation</th>
+<th style="text-align: right;">Test</th>
+<th style="text-align: right;">Unused</th>
+<th style="text-align: right;">Shared sites</th>
+<th style="text-align: right;">Shared images</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Random</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spatial</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Temporal</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Both</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>In the random split, <strong>71,680 of 221,184 test pixel occurrences (32.4%)</strong> also occur in training. For each test chip we measure the union of its overlaps with training chips from the same source image. A pixel shared with two training chips counts once in that test chip. Each of the 24 test chips contributes 96 × 96 pixels to the denominator.</p>
+<p>The temporal split shares all six sites but no source images. That is appropriate for returning to known sites. The spatial and combined tests put the nearest test footprint 184.4 km from a training footprint. These checks describe how independent the samples are. We have yet to measure how accurately a model will map them.</p>
+<p><strong>How far apart is far enough?</strong> The lab checks an illustrative 1 km gap between groups for spatial tests. Choose a buffer that accounts for the size of the objects, the area the model sees and how far local conditions remain similar. If a site is too close, group it with its neighbour or exclude it and report the change. Even separate files can show the same object. In the <a href="./instance-segmentation.html">field lab</a>, 472 parcel IDs appeared in both training and test tiles.</p>
+<p>Finally, fit dataset-wide normalisation on training data alone. Apply augmentation only after assigning the splits. Keep the split manifest with the model so a future run can use the same examples.</p>
+</section>
+</section>
+<section id="try-it-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h2>
+<p>A customer who monitors the same six reservoirs asks you to expand to a new area next summer. Can you keep the 2022 images of San Luis in training? How many independent locations will your new test represent?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check your reasoning
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The original request calls for the temporal split. The new request calls for the combined split. Training on San Luis in 2022 would make it a familiar site. Keep only the eight test chips from San Luis and Millerton in 2024.</p>
+<p>Those eight chips represent <strong>two reservoirs</strong>. If the decision affects a whole region, the next useful investment is to label more independent reservoirs. Cutting the same two images into smaller chips would increase the count without adding any sites.</p>
+</div>
+</div>
+</div>
+<p>Download <code>lake-training.zip</code> from the Colab Files panel. Open <code>target.tif</code> over <code>s2-20240612.tif</code> in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect <code>example.json</code> and <code>split-plan.csv</code>. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.</p>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/allenai/rslearn/blob/master/docs/examples/NaipSentinel2.md">rslearn’s paired imagery example</a> shows how to discover NAIP acquisition dates before creating windows for other sites.</li>
+<li>Robin Cole contributed <a href="https://github.com/opengeos/RustGIS/pull/3597">polygon drawing and class assignment</a> and <a href="https://github.com/opengeos/RustGIS/pull/4203">creating a target layer from Annotate</a>. The <a href="https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#annotating-an-image">release guide</a> includes points, circles, rotated boxes and GeoJSON export.</li>
+<li>The <a href="https://github.com/satellite-image-deep-learning/techniques#segmentation---water-coastlines-rivers--floods">water segmentation examples in techniques</a> include <a href="https://github.com/busayojee/sat-water">sat-water</a> and <a href="https://github.com/zhilyzhang/MECNet">MECNet</a>. Before comparing results, check which waterbodies and dates their evaluations hold out.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The CPU notebook took 13 seconds locally on an Apple M1 Pro with dependencies installed. The optional live acquisition was tested separately with rslearn 0.1.20. We checked all three aircraft splits with RF-DETR 1.13.2’s COCO loader without training a model. The three live arrays and grids matched the download. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#dataset-creation-evidence">run record</a>. Independent Colab review is pending.</p>
+<p>The screenshot shows the official <a href="https://github.com/opengeos/RustGIS/releases/tag/v0.12.0">RustGIS 0.12.0 release</a> on macOS during tracing. The supplied shoreline and aircraft boxes are visual estimates. The boxes were created with RustGIS 0.12.0’s Python interface. USDA Farm Service Agency NAIP imagery and modified Copernicus Sentinel data (2024) were accessed through Microsoft Planetary Computer. The split exercise uses catalogue metadata from 2022–24. AI assisted with writing, visual interpretation, code and figures.</p>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-mcfeeters1996" class="csl-entry" role="listitem">
+McFeeters, S. K. 1996. <span>“The Use of the <span>Normalized Difference Water Index</span> (<span>NDWI</span>) in the Delineation of Open Water Features.”</span> <em>International Journal of Remote Sensing</em> 17: 1425–32. <a href="https://doi.org/10.1080/01431169608948714">https://doi.org/10.1080/01431169608948714</a>.
+</div>
+<div id="ref-roberts2017" class="csl-entry" role="listitem">
+Roberts, David R., Volker Bahn, Simone Ciuti, et al. 2017. <span>“Cross-Validation Strategies for Data with Temporal, Spatial, Hierarchical, or Phylogenetic Structure.”</span> <em>Ecography</em> 40: 913–29. <a href="https://doi.org/10.1111/ecog.02881">https://doi.org/10.1111/ecog.02881</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./prediction.html" class="pagination-link" aria-label="14. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">14. Prediction and post-processing</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./glossary.html" class="pagination-link" aria-label="Glossary">
+        <span class="nav-page-text">Glossary</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

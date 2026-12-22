@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -456,13 +456,19 @@ div.csl-indent {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Dataset creation</span></a>
   </div>
 </li>
       </ul>
@@ -721,7 +727,8 @@ div.csl-indent {
 <section id="can-we-skip-nms" class="level3">
 <h3 class="anchored" data-anchor-id="can-we-skip-nms">Can we skip NMS?</h3>
 <p><a href="https://github.com/roboflow/rf-detr">RF-DETR</a> is a modern detection transformer <span class="citation" data-cites="carion2020 robinson2025">(<a href="#ref-carion2020" role="doc-biblioref">Carion et al. 2020</a>; <a href="#ref-robinson2025" role="doc-biblioref">Robinson et al. 2025</a>)</span>. It predicts a set of boxes using learned queries. During training, matching assigns each label to one prediction within each query group. Extra guesses for the same aircraft have an incentive to predict background. At inference the standard <a href="https://github.com/roboflow/rf-detr/blob/9c43fe2783937b36d4d8e1d33e45b69ae1be06b3/src/rfdetr/models/postprocess.py">single-image postprocessor</a> selects high-scoring outputs <strong>without NMS</strong>.</p>
-<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The <a href="./prediction.html#aircraft">tiled aircraft example</a> shows how to reconcile those boxes across windows. For a follow-up, train RF-DETR on the same images, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
+<p>You still need a score cutoff. And if you divide a large airport into overlapping tiles, two separate forward passes can each detect the same aircraft. The <a href="./prediction.html#aircraft">tiled aircraft example</a> shows how to reconcile those boxes across windows. To prepare your own labels, <a href="./dataset-creation.html#rotated-box">draw a rotated aircraft box in RustGIS and export it to COCO</a>.</p>
+<p>For a follow-up, train RF-DETR on the same images as the Faster R-CNN lab, select its cutoff on validation data and compare misses in crowded scenes. We have not run that comparison.</p>
 </section>
 </section>
 <section id="references" class="level2">

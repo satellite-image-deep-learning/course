@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./prediction.html" rel="prev">
+<link href="./dataset-creation.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -436,13 +436,19 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-6-label">From predictions to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">14. Prediction and post-processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Dataset creation</span></a>
   </div>
 </li>
       </ul>
@@ -470,6 +476,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#radar-and-optical-imagery" id="toc-radar-and-optical-imagery" class="nav-link" data-scroll-target="#radar-and-optical-imagery">Radar and optical imagery</a></li>
   <li><a href="#image-quality" id="toc-image-quality" class="nav-link" data-scroll-target="#image-quality">Image quality</a></li>
   <li><a href="#prediction-and-post-processing" id="toc-prediction-and-post-processing" class="nav-link" data-scroll-target="#prediction-and-post-processing">Prediction and post-processing</a></li>
+  <li><a href="#dataset-creation" id="toc-dataset-creation" class="nav-link" data-scroll-target="#dataset-creation">Dataset creation</a></li>
   </ul>
 </nav>
     </div>
@@ -618,6 +625,17 @@ ul.task-list li input[type="checkbox"] {
 <p>Combining tile predictions on a common grid. Overlap and crop keeps a central region from each tile. Weighted blending gives each valid prediction a share of the result at that pixel.</p>
 <p><strong>Polygonisation</strong></p>
 <p>Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.</p>
+</section>
+<section id="dataset-creation" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-creation">Dataset creation</h2>
+<p><strong>Annotation</strong></p>
+<p>A label attached to a location, object, image or pixel. An annotation should record what was visible, when it was visible and which parts of the scene were reviewed.</p>
+<p><strong>Reviewed area</strong></p>
+<p>The region in which the annotator checked every instance of the target. An unmarked pixel outside this area has an unknown label.</p>
+<p><strong>Spatial split</strong></p>
+<p>Assigning entire locations or geographic groups to different splits to test performance in new places. An exclusion buffer can keep nearby training examples away from held-out areas.</p>
+<p><strong>Temporal split</strong></p>
+<p>Separating observations by time. A forward test trains on earlier observations and evaluates on later ones. A combined spatial and temporal split also holds out locations.</p>
 
 
 </section>
@@ -1149,8 +1167,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="14. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">14. Prediction and post-processing</span>
+      <a href="./dataset-creation.html" class="pagination-link" aria-label="15. Dataset creation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Dataset creation</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
