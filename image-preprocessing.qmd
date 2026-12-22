@@ -1,0 +1,131 @@
+---
+title: "Can I stack these images?"
+subtitle: "Image preprocessing for Sentinel-2 with Rasterio, NumPy and PyTorch"
+toc: true
+---
+
+A forest manager wants to know whether the vegetation in this part of Oregon became less green over winter. You have five satellite images. How many measurements of the forest do you actually have?
+
+![Follow the winding track on the right from July 2019 to July 2020. The top row shows the five acquisitions. The bottom row hides cloud and shadow in grey.](images/image-preprocessing/preprocessing-dates.png){fig-alt="Five views of forest and clearings. In the second row, clear coverage falls from 100% in July to 30% in September and zero in November, then recovers to 81% in June and 97% in July."}
+
+Start with November. The satellite took a picture, but the whole patch was obscured. Recording zero greenness for that date would make a healthy forest appear to decline.
+
+[Open the preprocessing lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/image-preprocessing.ipynb){.btn .btn-primary}
+
+Use a fresh CPU runtime. You’ll need basic Python and familiarity with array shapes. The lab downloads 15.2 MB plus any missing packages. You’ll prepare one sequence for a model, check that each label lands on the correct pixel and measure how much a missing-data decision changes a vegetation estimate.
+
+## What does one number mean?
+
+[CloudSEN12+](https://huggingface.co/datasets/tacofoundation/cloudsen12) supplies Sentinel-2 images and expert cloud labels [@aybar2024]. We use two locations in Oregon. Lane County supplies training statistics. We apply them unchanged in Jackson County, the location shown above. Each location has its own calendar.
+
+In **Read five dates**, look up the bands by name. We take red (B04), green (B03), blue (B02) and near infrared (B08), all sampled at 10 m. The archive pads each image to 512 × 512. The three extra rows at the bottom and columns on the right carry zero values and a label of “clear”. We remove the padding from the image and mask together.
+
+| Array | Shape | What one value means |
+|:--|:--|:--|
+| Image sequence | `[5, 4, 509, 509]` | A recorded number for one date, band, row and column |
+| Cloud labels | `[5, 509, 509]` | Clear (0), thick cloud (1), thin cloud (2) or shadow (3) |
+| Usable pixels | `[5, 509, 509]` | True where the view is clear and all four bands have finite values |
+
+### Convert before subtracting
+
+The image data type (**dtype**) is `uint16`, an unsigned 16-bit integer. It stores values from 0 to 65,535. On 20 September, row 0 and column 412 have red 7,356 and near infrared 7,344. Predict the difference before running these lines.
+
+```python
+(nir - red)[0, 412]                                      # 65524
+(nir.astype("float32") - red.astype("float32"))[0, 412]  # -12.0
+```
+
+The first subtraction wraps around because the array cannot store −12. Converting the result afterwards preserves the error. This particular pixel is thick cloud. It is useful for testing arithmetic and will drop out of our vegetation calculation.
+
+### Convert to physical units
+
+These **Level-1C** observations measure top-of-atmosphere reflectance. For these archived scenes, cast to `float32` and divide by 10,000. A red value of 416 becomes 0.0416. The lab brightens the colours for display only.
+
+For a new product, check its [processing level, scale and offsets](https://sentiwiki.copernicus.eu/web/s2-products). A surface reflectance product such as Sentinel-2 Level-2A is a better starting point for comparing vegetation across dates. Dividing by a scale factor does not remove atmospheric effects. Keep class IDs as integers throughout.
+
+## Do these pixels cover the same ground? {#reference-grid}
+
+All five original images at each location already share a grid with their labels. To test our code against a known answer, we cut two different windows from the September scene. Both are 200 × 200 pixels. One starts **120 m farther east**.
+
+![Red covers pixels labelled cloud or shadow. Compare the right edge of the central cloud. Grey marks the strip excluded from all three panels.](images/image-preprocessing/preprocessing-alignment.png){fig-alt="The middle overlay leaves a bright crescent of cloud uncovered. The overlay on the right matches the reference after the mask moves twelve pixels east."}
+
+Before stacking two rasters, check their **coordinate reference system** (CRS), **transform** and **shape**. The CRS tells us how to interpret coordinates. The transform maps column and row positions to those coordinates. Here the CRS is WGS 84 / UTM zone 10 north (EPSG:32610). The windows’ upper-left corners have eastings of 486,820 m and 486,940 m.
+
+Choose the western window as the reference. In **Make a grid mismatch**, Rasterio’s `reproject` finds where each destination pixel falls in the other window. We give it the transform for each crop. Reusing the parent image’s transform for both would erase the offset.
+
+- For **class IDs**, nearest-neighbour sampling takes the label of one source pixel. Averaging IDs 0 and 2 could invent thick cloud (1).
+- For **continuous reflectance**, bilinear interpolation combines nearby values. Here the centres coincide wherever the windows overlap. For a fractional shift, expect interpolation to change the values. Declare any source no-data values before interpolating.
+- For **uncovered pixels**, reserve 255 in the label mask and `NaN` in the reflectance array. The twelve westernmost columns have no corresponding observation.
+
+| How we place the mask | Wrong class IDs on the same 37,600 overlapping pixels |
+|:--|--:|
+| Match row and column numbers directly | 9,998 (26.59%) |
+| Match map coordinates | 0 (0%) |
+
+The second result is a consistency check. We know the answer because we cut both windows from one scene. The remaining 2,400 pixels fall outside the comparison.
+
+**What if the coordinates themselves are wrong?** Inspect stable features such as road junctions in both images. If they disagree, you may need to estimate a shift from matching features or ground control points. Resampling onto a common grid relies on the supplied positions. The [change detection lab](change-detection.qmd) measures the effect of residual shifts, while the [fusion lab](data-fusion.qmd) checks grids supplied by the dataset.
+
+## What happens on a cloudy date? {#missing-dates}
+
+Return to the original five images. For every clear pixel with a positive denominator, calculate the normalised difference vegetation index, **NDVI**. Subtract red from near infrared and divide by their sum. Keep missing values as `NaN` for now.
+
+| Pixel at row 250, column 250 | July 2019 | September | November | June 2020 | July |
+|:--|--:|--:|--:|--:|--:|
+| Days since first observation | 0 | 60 | 125 | 335 | 355 |
+| NDVI | 0.792 | missing | missing | 0.781 | 0.814 |
+
+Divide the sum by five and you get **0.477**. Divide it by the three usable observations and you get **0.795**. If the count is zero, leave the result missing. The lab checks that case using November alone.
+
+![Compare the pale areas on the left with the observation counts on the right. Where did the clouds leave their shape in the average?](images/image-preprocessing/preprocessing-means.png){fig-alt="Treating gaps as zero leaves pale streaks in forest that looks greener in the observed-only mean. The count map shows fewer usable dates in those streaks."}
+
+Across the patch, 132 pixels have just one usable observation. The three clear measurements at our example pixel are all in summer. **We still cannot answer the winter question.** Even a correctly computed mean of clear observations can miss an entire season.
+
+The [clouds lab](clouds.qmd) explores how to obtain a quality mask when expert labels are unavailable. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.
+
+## What should the model receive?
+
+### Normalise using the training split
+
+Physical scaling gave the bands meaningful units. Now we want inputs on comparable numerical scales. **Standardisation** subtracts a band’s training mean and divides by its training standard deviation. Fit both numbers on valid training pixels only. Here we use 510,568 clear pixel observations in Lane County, pooled across dates.
+
+For red, the mean is 0.04536 and the standard deviation is 0.01636. Our July red reflectance of 0.0416 becomes about −0.23. Standardise every date with the same numbers. Fitting a separate mean to each scene could remove real changes in brightness. For a pretrained model, check the band order and normalisation expected by its weights.
+
+### Keep a mask and a calendar
+
+In **Pack the sequence**, we fill missing values with zero *after* standardisation. That is the training mean. We append a fifth channel with 1 for usable pixels and 0 for missing pixels. The result is a finite PyTorch tensor of shape `[5 dates, 5 channels, 509 rows, 509 columns]` and a separate vector of elapsed days.
+
+| Situation | What the lab does |
+|:--|:--|
+| Only near infrared is missing | Simulate a missing band in July. Mark that pixel unusable because this model input requires all four bands. |
+| An entire view is cloudy | Keep November at day 125 with a zero validity channel everywhere. |
+| The satellite image is absent | Remove September as an experiment. Keep days 0, 125, 335 and 355, preserving the 210-day gap between November and June. |
+
+When you reuse the model, save the band order, means, standard deviations and masking rule with the weights. A model must learn how to use the flag or explicitly mask invalid values. A plain average over the filled tensor would repeat our earlier mistake. For batches with different sequence lengths, pad the shorter sequences and keep a separate mask for padded steps. The [crop mapping lab](time-series.qmd) uses a subset with a shared calendar.
+
+## Try it yourself
+
+1. Move the second window 24 pixels east. How many pixels will have no coverage? How many overlapping labels should disagree after alignment?
+2. Suppose you must issue a report on 24 November 2019. How many observations can you use at row 250, column 250? Could you fill a gap by interpolating between July 2019 and June 2020?
+
+::: {.callout-tip collapse="true"}
+## Check your reasoning
+
+The strip contains 24 × 200 = 4,800 pixels. All 35,200 labels inside the overlap should still agree because both windows come from the same source.
+
+Only July is clear at that pixel by the cutoff. June 2020 lies in the future. Using it would leak information into a November forecast. Report the gap and the date of the last usable observation.
+:::
+
+## Further reading
+
+- [Rasterio reprojection](https://rasterio.readthedocs.io/en/stable/topics/reproject.html) shows how to specify source and destination grids. Compare the [resampling methods](https://rasterio.readthedocs.io/en/stable/topics/resampling.html) before changing resolution.
+- [NumPy data types](https://numpy.org/doc/stable/user/basics.types.html) explains the limits of fixed-width integers.
+- The [image registration collection](https://github.com/satellite-image-deep-learning/techniques#image-registration) includes [Siamese ShiftNet](https://github.com/simon-donike/Siamese_ShiftNet). What extra evidence would you need to test an estimated displacement on two independent acquisitions?
+
+## Run notes and credits
+
+The notebook ran on CPU in about 15 seconds with packages installed, including the imagery download. It prepares inputs without training a network. Independent Colab review is pending. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#image-preprocessing-evidence) for versions and checks.
+
+Contains modified Copernicus Sentinel data (2019–2020) and CloudSEN12+ labels by Aybar et al. [@aybar2024]. See [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/image-preprocessing/ATTRIBUTION.md). AI assisted with research, writing, code and figures.
+
+## References

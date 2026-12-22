@@ -1,16 +1,16 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 12 chapters and 13 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 13 chapters and 14 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
 | Chapters | What you’ll do | Concepts |
 |---|---|---|
-| 1–3 | Classify land cover, map buildings and find changes | PyTorch training loops, semantic segmentation and paired images |
-| 4–6 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
-| 7–8 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
-| 9–10 | Map water when optical observations are missing | Radar and data fusion |
-| 11–12 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
+| 1–4 | Classify land cover, prepare imagery, map buildings and find changes | PyTorch, grid alignment, normalisation, missing data, segmentation and paired images |
+| 5–7 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
+| 8–9 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
+| 10–11 | Map water when optical observations are missing | Radar and data fusion |
+| 12–13 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
@@ -46,6 +46,14 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 not
 ```
 
 Each notebook has its own install cell. The first downloads about 95 MB from Zenodo and saves its split plus eurosat-rgb.pt (selected weights and class names). For the second, run the same command with notebooks/classification-torchgeo.ipynb in a separate environment. It installs TorchGeo and downloads the 2.07 GB EuroSAT multispectral archive. Allow 3 GB for data. The notebook checks the original split digest, extracts only 1,500 TIFFs and caches their tensors in memory. CUDA runs three paired seeds, CPU runs one by default. Both commands write executed notebooks under notebooks/. Keep these files local. See the [reference run](sources/README.md) for versions and results.
+
+## Run the image preprocessing lab
+
+Open [image-preprocessing.ipynb](notebooks/image-preprocessing.ipynb) in a fresh Colab CPU runtime or use the local setup above. The lab downloads 15.2 MB of CloudSEN12+ imagery and masks. It builds a five-date tensor in memory and writes three figures. See the [run notes](sources/README.md#image-preprocessing-evidence) and [figure credits](images/image-preprocessing/ATTRIBUTION.md).
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/image-preprocessing.ipynb
+```
 
 ## Run the building segmentation lab
 

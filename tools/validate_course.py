@@ -74,6 +74,7 @@ lessons = {
     "object-detection": (["object-detection"], ["cheng2014", "ren2015", "robinson2025"]),
     "change-detection": (["change-detection"], ["chen2020levir", "daudt2018"]),
     "classification": (["classification", "classification-torchgeo"], ["helber2019"]),
+    "image-preprocessing": (["image-preprocessing"], ["aybar2024"]),
     "segmentation": (["segmentation"], ["boguszewski2021", "ronneberger2015"]),
 }
 for lesson, (labs, sources) in lessons.items():

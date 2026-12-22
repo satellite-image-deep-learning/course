@@ -36,35 +36,37 @@ website:
         contents:
           - text: "1. Classification"
             href: classification.qmd
-          - text: "2. Semantic segmentation"
+          - text: "2. Image preprocessing"
+            href: image-preprocessing.qmd
+          - text: "3. Semantic segmentation"
             href: segmentation.qmd
-          - text: "3. Change detection"
+          - text: "4. Change detection"
             href: change-detection.qmd
       - section: "Counting and measuring"
         contents:
-          - text: "4. Object detection"
+          - text: "5. Object detection"
             href: object-detection.qmd
-          - text: "5. Instance segmentation"
+          - text: "6. Instance segmentation"
             href: instance-segmentation.qmd
-          - text: "6. Pixelwise regression"
+          - text: "7. Pixelwise regression"
             href: regression.qmd
       - section: "Crops through time"
         contents:
-          - text: "7. Time series"
+          - text: "8. Time series"
             href: time-series.qmd
-          - text: "8. Foundation models"
+          - text: "9. Foundation models"
             href: foundation-models.qmd
       - section: "Radar and optical imagery"
         contents:
-          - text: "9. Radar (SAR)"
+          - text: "10. Radar (SAR)"
             href: sar.qmd
-          - text: "10. Data fusion"
+          - text: "11. Data fusion"
             href: data-fusion.qmd
       - section: "Image quality"
         contents:
-          - text: "11. Clouds and shadows"
+          - text: "12. Clouds and shadows"
             href: clouds.qmd
-          - text: "12. Super-resolution"
+          - text: "13. Super-resolution"
             href: super-resolution.qmd
       - glossary.qmd
 
