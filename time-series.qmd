@@ -35,6 +35,8 @@ The authors' first split configuration assigns whole patches to folds. Within th
 
 Class 0 is background. Classes 1–18 describe agricultural cover, including meadow. Class 19 marks void pixels, which we exclude from losses and metrics. A random pixel split could place adjacent pixels from one field in training and testing. Holding out patches reduces this problem, but one tile and one season cannot establish performance in another region or year.
 
+To predict a future growing season, [split observations by date](dataset-creation.qmd#splits) and check the full range of dates used by each input.
+
 ## What changes through the season?
 
 The timing of growth, flowering and senescence is called **phenology**. To explore it, section 3 calculates the normalised difference vegetation index (NDVI) from the original near-infrared and red values.

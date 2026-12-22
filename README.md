@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 14 chapters and 15 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 15 chapters and 16 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -12,10 +12,13 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 10–11 | Map water when optical observations are missing | Radar and data fusion |
 | 12–13 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
 | 14 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 15 | [Build a water mapping dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
 The [prediction notebook](notebooks/prediction.ipynb) reuses saved model outputs on CPU. Download the [example map](images/prediction/prediction-map.zip) to follow the GIS walkthrough without running Python.
+
+The [dataset creation lab](notebooks/dataset-creation.ipynb) runs on CPU with the [Folsom Lake example](images/dataset-creation/lake.zip). The ZIP includes a sample annotation, catalogue records and an optional [rslearn acquisition script](sources/dataset-creation/acquire.py).
 
 ## Contributing
 

@@ -220,3 +220,21 @@ Combining tile predictions on a common grid. Overlap and crop keeps a central re
 **Polygonisation**
 
 Tracing the edges of connected raster cells with the same value to make vector features. A field ID raster can produce a separate outline for each field.
+
+## Dataset creation
+
+**Annotation**
+
+A label attached to a location, object, image or pixel. An annotation should record what was visible, when it was visible and which parts of the scene were reviewed.
+
+**Reviewed area**
+
+The region in which the annotator checked every instance of the target. An unmarked pixel outside this area has an unknown label.
+
+**Spatial split**
+
+Assigning entire locations or geographic groups to different splits to test performance in new places. An exclusion buffer can keep nearby training examples away from held-out areas.
+
+**Temporal split**
+
+Separating observations by time. A forward test trains on earlier observations and evaluates on later ones. A combined spatial and temporal split also holds out locations.

@@ -32,6 +32,8 @@ You can paint an integer mask on the image grid or trace polygons in a GIS. Poly
 
 Decide whether to trace a visible roof or the footprint at ground level. They can be displaced in an off-nadir view. Write down how to treat shadows, trees covering roofs and partially visible buildings. If an area has not been labelled, give it an ignore value and exclude it from the loss and metrics. Otherwise the model learns that missing annotations mean background.
 
+The [shoreline lab](dataset-creation.qmd#annotate) shows how to draw a polygon over a GeoTIFF and keep unreviewed pixels out of the training mask.
+
 ## Build an honest split
 
 [LandCover.ai](https://landcover.ai.linuxpolska.com/) contains 41 RGB aerial orthophotos of Poland at 25 or 50 cm per pixel. The original labels distinguish buildings, woodland, water and roads [@boguszewski2021]. We use TorchGeo's pre-cut 512 × 512 chips and turn class 1 into our positive class.

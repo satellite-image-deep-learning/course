@@ -1,0 +1,172 @@
+---
+title: "How do I build a dataset I can trust?"
+subtitle: "Acquiring imagery with rslearn, annotating GeoTIFFs and testing new places and dates"
+toc: true
+---
+
+A water manager wants to map open water at reservoirs in a new region next summer. You have a sharp aerial photograph and a season of satellite imagery. How many of those images could you label by tracing the shoreline just once?
+
+![Follow the yellow outline around the central headland at Folsom Lake, California. All three images cover the same 600 m square in 2024. The line comes from the aerial photograph.](images/dataset-creation/dataset-dates.png){fig-alt="A narrow inlet separates two wooded banks. The yellow line follows the edge of dark water in both June images. By September a wide strip of pale exposed ground lies on the water side of the line."}
+
+Try the tip of the headland. A pixel just south of the yellow line shows water in June and bare ground in September. A perfectly aligned label can still be months out of date.
+
+You’ll build one labelled Sentinel-2 example, check it against a second date and compare four ways to split a survey across six reservoirs. You can catch some expensive mistakes before you draw the second polygon.
+
+[Open the dataset lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/dataset-creation.ipynb){.btn .btn-primary .mb-2 .me-1} [Download the Folsom Lake example](images/dataset-creation/lake.zip){.btn .btn-outline-primary .mb-2 download="lake.zip"}
+
+Start with basic Python and arrays. Allow a few minutes on a Colab CPU and about 2 MB of downloads plus packages. The example includes an annotation, so you can run every comparison without installing a GIS. The optional live acquisition uses rslearn.
+
+## Write the labelling rule first
+
+Our prediction unit is **one 10 m pixel on one observation date**. The target is visible open water. A reservoir’s maximum extent would answer a different question. Write down how a second annotator should treat difficult cases.
+
+| What can you see? | What should you record? |
+|:--|:--|
+| Open water, including a boat wake | Water |
+| Exposed bank or a dry island | Land |
+| Cloud, deep shadow or vegetation hiding the edge | Ignore where the surface is unclear |
+| A pixel containing both bank and water | Flag the shoreline for review |
+
+If the question were “Which reservoirs contain water?”, one label per image might suffice. A point can mark a sampling location and a box can locate an object. To estimate water area, we need the shape of the water. We’ll keep the polygon as the editable source and generate a raster mask from it.
+
+## Acquire a pair with rslearn {#acquire}
+
+[rslearn](https://github.com/allenai/rslearn) organises imagery into **windows**. A window describes where to look, the grid to use and when to look. Its [paired NAIP and Sentinel-2 example](https://github.com/allenai/rslearn/blob/master/docs/examples/NaipSentinel2.md) starts with the less frequent aerial observation. We follow the same approach using Microsoft Planetary Computer.
+
+| Source | Why use it? | What we read here |
+|:--|:--|:--|
+| [USDA National Agriculture Imagery Program (NAIP)](https://planetarycomputer.microsoft.com/dataset/naip) | See trees, small inlets and the shoreline in detail | 14 June, 60 cm RGB, `3 × 1000 × 1000` |
+| [Sentinel-2 Level-2A](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a) | Revisit the same place through the summer | 12 June and 25 September, 10 m red, green, blue and near-infrared, each `4 × 60 × 60` |
+
+1. **Choose the footprint.** We use UTM zone 10N (EPSG:32610). The same 600 metres span 1,000 aerial pixels or 60 satellite pixels. Check the actual resolution of your NAIP item. It can vary across acquisition years.
+2. **Find a nearby date.** The 12 June Sentinel-2 image is two days earlier than the flight. Look at the chip itself for cloud and shadow. A scene-wide cloud percentage tells you little about a single bay. Reject the pair if the shoreline is obscured or has moved.
+3. **Keep a later date as a check.** We deliberately added September to see how long the June label remains plausible. Record the acquisition time of each image, including any imagery used as a label source.
+
+The [acquisition script](https://github.com/satellite-image-deep-learning/course/blob/main/sources/dataset-creation/acquire.py) gives each sensor its own grid. Here is the Sentinel-2 layer’s essential configuration.
+
+```python
+source = {
+    "class_path": "rslearn.data_sources.planetary_computer.Sentinel2",
+    "init_args": {"harmonize": True, "sort_by": "eo:cloud_cover"},
+    "ingest": False,
+    "query_config": {"max_matches": 1},
+}
+```
+
+The script uses one-day windows for the dates we selected. `rslearn dataset prepare` finds the matching catalogue items. With direct access enabled, `rslearn dataset materialize` reads the imagery for those windows and writes GeoTIFFs. Keep the source IDs in case the catalogue changes. The ZIP includes the script, the IDs in `sources.json` and instructions for repeating the download.
+
+In section 1, check the coordinate systems, bounds, band order and pixel sizes. We stretch the colour bands for display and retain the original integer arrays for analysis. See [image preprocessing](image-preprocessing.qmd) for mismatched grids, missing values and scaling.
+
+## Trace the shoreline in RustGIS {#annotate}
+
+Choose a tool that opens the original GeoTIFF and gives you a way to put the labels back on the map. [RustGIS](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#annotating-an-image) and [QGIS](https://docs.qgis.org/latest/en/docs/user_manual/working_with_vector/editing_geometry_attributes.html) support drawing vector features over georeferenced imagery. If a tool saves pixel coordinates, keep the original grid for conversion, as in [Labelme’s satellite demo](https://github.com/wkentaro/labelme-satellite-image-demo). The [annotation catalogue](https://github.com/satellite-image-deep-learning/annotation#geotiff-and-map-annotation) compares more options.
+
+### Try one polygon
+
+1. Unzip the example. In RustGIS **0.12.0**, use **Home → Add Data** to open `naip-20240614.tif`. Choose **Analyze → Annotate** and check the **Image** name.
+2. Under **Target layer**, choose **Create layer… → Polygon**. Leave **Add class field** checked, click **Create** and check **Enable editing**.
+3. Type `water` under **New class** and click **Use class** before placing the first vertex. Choose **Polygon**, click along the bank and double-click to finish.
+4. Scroll down to **Export GeoJSON…**. **Use image filename** suggests a matching name. Save in a separate folder to keep the example intact.
+
+![The first six vertices follow the western bank. On the right, check that the active class is water and the selected tool is Polygon.](images/dataset-creation/rustgis.jpg){fig-alt="RustGIS 0.12.0 with a NAIP GeoTIFF in the centre, the Annotations layer selected and a green line following the water’s edge. The Annotate pane shows a 1000 by 1000 image in EPSG 32610."}
+
+For a quick practice run, outline a small patch of water. For the full exercise, follow the entire shoreline and close the polygon along the edges of the image. Upload your file as `my-water.geojson` and change `label_file` in section 2, or use the supplied trace.
+
+**What did you actually review?** If you traced only one inlet, the rest of the lake is still unlabelled. Draw a second polygon around the area you checked and replace `reviewed.geojson` too. Otherwise the training code could teach a model that the rest of the lake is land.
+
+## Turn the drawing into a training mask
+
+[Chapter 14](prediction.qmd#export) traced polygons around predicted pixels. Now go in the other direction. Transform the GeoJSON from longitude and latitude into the Sentinel-2 coordinate system. Rasterise the polygon using the satellite image’s own transform, height and width.
+
+In the central 540 m square, the default pixel-centre rule marks **1,747 pixels** as water. Counting every pixel touched by the polygon marks **1,820**. That’s 73 extra pixels, or 0.73 hectares on this grid, before we exclude uncertain areas.
+
+![White outlines the reviewed region. Yellow shows where switching the rasterisation rule changes a label. Grey pixels in the last panel are excluded from training.](images/dataset-creation/dataset-mask.png){fig-alt="The reviewed area stops short of the outer image boundary. The extra pixels are concentrated along the shoreline. The final mask shows blue water and brown land separated by a grey strip."}
+
+Section 3 excludes a 10 m strip on each side of the shoreline to allow for mixed pixels and small differences between dates. It also excludes pixels outside the reviewed region and one pixel flagged as missing in the near-infrared band. The tiny grey square in the water is intentional.
+
+```python
+use = reviewed & valid & ~uncertain
+target = np.full(valid.shape, 255, dtype="uint8")
+target[use] = inside[use]
+```
+
+The result has 1,052 land pixels (`0`), 1,626 water pixels (`1`) and 922 ignored pixels (`255`). Exclude 255 from both loss and metrics. Water covers 1,626 of the 2,678 usable pixels, or 60.7%. That describes this example. A survey selected only around reservoirs would overstate the prevalence of water across a county.
+
+### Find a label worth checking
+
+The normalised difference water index (NDWI) divides green minus near-infrared by their sum [@mcfeeters1996]. Open water often has a positive value. Use a value of zero or less to flag a water label for review.
+
+Of the same 1,626 retained water pixels, **none** triggered the check in June and **545** did in September. Look back at the pale band around the headland. Would you trust the June polygon there? A spectral rule can also respond to shadows, vegetation and sediment. Inspect the disagreements before redrawing anything.
+
+For a larger project, have two people independently trace a small sample. Compare the disputed edges, refine the rules and record the label version. Keep examples of mistakes alongside the written instructions.
+
+
+## Design the survey before cutting chips
+
+Pick sites that reflect the places you intend to map. Include small and large reservoirs, different water levels, open and wooded banks, and clear examples of dry land. Seek out difficult negatives such as dark roofs and tree shadows. You might deliberately oversample these for training. Keep a representative evaluation sample so you can estimate how often false alarms will occur in practice.
+
+Record the site, waterbody, acquisition date, source item, footprint and review status for each example. Keep the source ID through cropping and augmentation. Hash decoded arrays to catch identical images under different filenames. A hash will miss overlapping crops, so compare their footprints too.
+
+The notebook uses catalogue records for **six California reservoirs in three summers**. These 18 observations are candidates for annotation. Only the smaller Folsom Lake example has a supplied water label. We can test a sampling plan using the dates and footprints alone.
+
+For each observation, plan four 960 m chips inside a 1,600 m square. The starts are 640 m apart, so neighbouring chips share a 320 m strip. At 10 m per pixel, that’s 32 columns or rows of identical input from the same image.
+
+![The left map assigns entire reservoirs to spatial groups. On the right, a random split at Shasta puts the upper-left chip in test. Its right and bottom edges overlap training chips.](images/dataset-creation/dataset-footprints.png){fig-alt="Six sites in projected coordinates. Three northern sites are teal for training, Berryessa is gold for validation and two southern sites are purple for test. An enlarged chip diagram shows intersecting train and test rectangles."}
+
+## Which split answers the question? {#splits}
+
+Think about what will be new when the model goes into use [@roberts2017]. Decide the groups before extracting pixels. Use validation for choices such as an operating threshold. Reserve test for the final estimate.
+
+![Read across a row to follow one reservoir from 2022 to 2024. Each site and year has four small squares for the proposed chips. Grey marks observations left out of the combined experiment.](images/dataset-creation/dataset-splits.png){fig-alt="Random assignments mix colours within each site. Spatial groups form horizontal bands, dates form vertical bands and the combined split retains three separate blocks."}
+
+1. **Random chips.** Shuffle the 72 chips. This deliberately breaks up source images. It gives us a comparison with the same number of training, validation and test chips as the spatial split.
+2. **Spatial.** Will the model work at an unseen reservoir? Keep all years of each site together. Train on Shasta, Oroville and Folsom, validate on Berryessa and test on San Luis and Millerton.
+3. **Temporal.** Will it work next summer at familiar sites? Use all six reservoirs. Train on 2022, validate on 2023 and test on 2024. Check the full date range of a [time series](time-series.qmd) or composite. A June mosaic that includes July imagery would leak information into a prediction made at the end of June.
+4. **Spatial and temporal.** Will it work in a new region next summer? Keep a chip only when its spatial group and its year give it the same role. For example, leave out the earlier images of the test reservoirs so the model cannot learn their shapes.
+
+### Audit the split
+
+Section 6 checks every pair of groups. Here are the counts and the overlap between training and test.
+
+| Split | Train | Validation | Test | Unused | Shared sites | Shared images |
+|:--|--:|--:|--:|--:|--:|--:|
+| Random | 36 | 12 | 24 | 0 | 6 | 15 |
+| Spatial | 36 | 12 | 24 | 0 | 0 | 0 |
+| Temporal | 24 | 24 | 24 | 0 | 6 | 0 |
+| Both | 12 | 4 | 8 | 48 | 0 | 0 |
+
+In the random split, **71,680 of 221,184 test pixel occurrences (32.4%)** also occur in training. For each test chip we measure the union of its overlaps with training chips from the same source image. A pixel shared with two training chips counts once in that test chip. Each of the 24 test chips contributes 96 × 96 pixels to the denominator.
+
+The temporal split shares all six sites but no source images. That is appropriate for returning to known sites. The spatial and combined tests put the nearest test footprint 184.4 km from a training footprint. These checks describe how independent the samples are. We have yet to measure how accurately a model will map them.
+
+**How far apart is far enough?** The lab checks an illustrative 1 km gap between groups for spatial tests. Choose a buffer that accounts for the size of the objects, the area the model sees and how far local conditions remain similar. If a site is too close, group it with its neighbour or exclude it and report the change. Even separate files can show the same object. In the [field lab](instance-segmentation.qmd), 472 parcel IDs appeared in both training and test tiles.
+
+Finally, fit dataset-wide normalisation on training data alone. Apply augmentation only after assigning the splits. Keep the split manifest with the model so a future run can use the same examples.
+
+## Try it yourself
+
+A customer who monitors the same six reservoirs asks you to expand to a new area next summer. Can you keep the 2022 images of San Luis in training? How many independent locations will your new test represent?
+
+::: {.callout-tip collapse="true"}
+## Check your reasoning
+
+The original request calls for the temporal split. The new request calls for the combined split. Training on San Luis in 2022 would make it a familiar site. Keep only the eight test chips from San Luis and Millerton in 2024.
+
+Those eight chips represent **two reservoirs**. If the decision affects a whole region, the next useful investment is to label more independent reservoirs. Cutting the same two images into smaller chips would increase the count without adding any sites.
+:::
+
+Download `lake-training.zip` from the Colab Files panel. Open `target.tif` over `s2-20240612.tif` in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect `example.json` and `split-plan.csv`. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.
+
+## Further reading
+
+- [rslearn’s paired imagery example](https://github.com/allenai/rslearn/blob/master/docs/examples/NaipSentinel2.md) shows how to discover NAIP acquisition dates before creating windows for other sites.
+- Robin Cole contributed [polygon drawing and class assignment](https://github.com/opengeos/RustGIS/pull/3597) and [creating a target layer from Annotate](https://github.com/opengeos/RustGIS/pull/4203). The [release guide](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md#annotating-an-image) includes points, circles, rotated boxes and GeoJSON export.
+- The [water segmentation examples in techniques](https://github.com/satellite-image-deep-learning/techniques#segmentation---water-coastlines-rivers--floods) include [sat-water](https://github.com/busayojee/sat-water) and [MECNet](https://github.com/zhilyzhang/MECNet). Before comparing results, check which waterbodies and dates their evaluations hold out.
+
+## Run notes and credits
+
+The CPU notebook took 11 seconds locally on an Apple M1 Pro. Repeating acquisition with rslearn 0.1.20 took the full notebook run to 65 seconds with dependencies installed. The three live arrays and grids matched the download. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#dataset-creation-evidence). Independent Colab review is pending.
+
+The screenshot shows the official [RustGIS 0.12.0 release](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0) on macOS during tracing. The supplied polygon is an instructional interpretation of the aerial image. USDA Farm Service Agency NAIP imagery and modified Copernicus Sentinel data (2024) were accessed through Microsoft Planetary Computer. The split exercise uses catalogue metadata from 2022–24. AI assisted with writing, visual interpretation, code and figures.
+
+## References

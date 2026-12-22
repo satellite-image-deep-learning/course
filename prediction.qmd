@@ -189,6 +189,8 @@ The stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis g
 For the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.
 :::
 
+You can also run this workflow in reverse. [Trace a shoreline in RustGIS](dataset-creation.qmd#annotate) and turn the polygon into a training mask on a Sentinel-2 grid.
+
 ## Further reading
 
 - The [SAHI slicing options](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/predict.py#L196-L199) and [merge code](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/postprocess/utils.py#L408-L438) show how the library handles matching and combining predictions. Our single-class experiment uses a short independent implementation.
