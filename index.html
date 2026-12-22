@@ -329,14 +329,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2. Semantic segmentation</span></a>
+ <span class="menu-text">3. Semantic segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Change detection</span></a>
+ <span class="menu-text">4. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -350,19 +356,19 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Object detection</span></a>
+ <span class="menu-text">5. Object detection</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. Instance segmentation</span></a>
+ <span class="menu-text">6. Instance segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">6. Pixelwise regression</span></a>
+ <span class="menu-text">7. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -376,13 +382,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Time series</span></a>
+ <span class="menu-text">8. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Foundation models</span></a>
+ <span class="menu-text">9. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -396,13 +402,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Radar (SAR)</span></a>
+ <span class="menu-text">10. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Data fusion</span></a>
+ <span class="menu-text">11. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -416,13 +422,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Clouds and shadows</span></a>
+ <span class="menu-text">12. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Super-resolution</span></a>
+ <span class="menu-text">13. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -462,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><strong>Learn by example with 12 chapters and 13 runnable notebooks.</strong> Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.</p>
+<p><strong>Learn by example with 13 chapters and 14 runnable notebooks.</strong> Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.</p>
 <p><a href="./classification.html" class="btn btn-primary mb-2 me-1">Start chapter 1</a> <a href="#course-guide" class="btn btn-outline-primary mb-2">Find a question</a></p>
 <section id="how-to-use-the-course" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-use-the-course">How to use the course</h2>
@@ -476,13 +482,14 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="from-images-to-maps">From images to maps</h3>
 <ol type="1">
 <li><a href="./classification.html"><strong>What kind of land does this image show?</strong></a> Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.</li>
+<li><a href="./image-preprocessing.html"><strong>Can I stack these images?</strong></a> Align two image windows, normalise the bands and handle missing observations in a Sentinel-2 time series.</li>
 <li><a href="./segmentation.html"><strong>Where are the buildings?</strong></a> Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.</li>
-<li><a href="./change-detection.html"><strong>Which buildings changed?</strong></a> Align two dates and use the same network to extract features from both images.</li>
+<li><a href="./change-detection.html"><strong>Which buildings changed?</strong></a> Compare paired images with a shared network and measure how a small shift affects the change map.</li>
 </ol>
 </section>
 <section id="counting-and-measuring" class="level3">
 <h3 class="anchored" data-anchor-id="counting-and-measuring">Counting and measuring</h3>
-<ol start="4" type="1">
+<ol start="5" type="1">
 <li><a href="./object-detection.html"><strong>How many aircraft are parked here?</strong></a> Detect aircraft with bounding boxes and learn how to avoid counting the same one twice.</li>
 <li><a href="./instance-segmentation.html"><strong>Where does one field end and another begin?</strong></a> Separate touching fields with watershed and turn each field into a polygon.</li>
 <li><a href="./regression.html"><strong>How tall is the canopy?</strong></a> Predict a height in metres for every pixel and check the errors against airborne lidar.</li>
@@ -490,21 +497,21 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="crops-through-time" class="level3">
 <h3 class="anchored" data-anchor-id="crops-through-time">Crops through time</h3>
-<ol start="7" type="1">
+<ol start="8" type="1">
 <li><a href="./time-series.html"><strong>Which crop is growing here?</strong></a> Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.</li>
 <li><a href="./foundation-models.html"><strong>How many labelled fields do we need?</strong></a> Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.</li>
 </ol>
 </section>
 <section id="radar-and-optical-imagery" class="level3">
 <h3 class="anchored" data-anchor-id="radar-and-optical-imagery">Radar and optical imagery</h3>
-<ol start="9" type="1">
+<ol start="10" type="1">
 <li><a href="./sar.html"><strong>Where is the water when clouds hide the ground?</strong></a> Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.</li>
 <li><a href="./data-fusion.html"><strong>Are two satellites better than one?</strong></a> Combine radar and optical imagery, then test what happens as optical observations disappear.</li>
 </ol>
 </section>
 <section id="image-quality" class="level3">
 <h3 class="anchored" data-anchor-id="image-quality">Image quality</h3>
-<ol start="11" type="1">
+<ol start="12" type="1">
 <li><a href="./clouds.html"><strong>Which Sentinel-2 pixels can we trust?</strong></a> Detect clouds and shadows and measure how much usable vegetation data each filter keeps.</li>
 <li><a href="./super-resolution.html"><strong>Can we trust the extra detail?</strong></a> Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.</li>
 </ol>

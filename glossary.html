@@ -329,14 +329,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2. Semantic segmentation</span></a>
+ <span class="menu-text">3. Semantic segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Change detection</span></a>
+ <span class="menu-text">4. Change detection</span></a>
   </div>
 </li>
       </ul>
@@ -350,19 +356,19 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Object detection</span></a>
+ <span class="menu-text">5. Object detection</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. Instance segmentation</span></a>
+ <span class="menu-text">6. Instance segmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">6. Pixelwise regression</span></a>
+ <span class="menu-text">7. Pixelwise regression</span></a>
   </div>
 </li>
       </ul>
@@ -376,13 +382,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./time-series.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Time series</span></a>
+ <span class="menu-text">8. Time series</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Foundation models</span></a>
+ <span class="menu-text">9. Foundation models</span></a>
   </div>
 </li>
       </ul>
@@ -396,13 +402,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Radar (SAR)</span></a>
+ <span class="menu-text">10. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Data fusion</span></a>
+ <span class="menu-text">11. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -416,13 +422,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Clouds and shadows</span></a>
+ <span class="menu-text">12. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Super-resolution</span></a>
+ <span class="menu-text">13. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -481,6 +487,14 @@ ul.task-list li input[type="checkbox"] {
 <p>Measurements from one range of wavelengths. An RGB image uses three colour channels.</p>
 <p><strong>Ground sampling distance (GSD)</strong></p>
 <p>The ground distance between neighbouring pixel centres. A finer output grid alone cannot tell us how small a feature the sensor could distinguish.</p>
+<p><strong>Pixel grid</strong></p>
+<p>A raster’s rows and columns, placed on a map by its coordinate reference system (CRS) and transform. Two rasters with the same shape can start in different places.</p>
+<p><strong>Data type (dtype)</strong></p>
+<p>How an array stores each number. Unsigned integers cannot represent negative differences. Convert reflectance bands to floating point before subtracting them.</p>
+<p><strong>Normalisation</strong></p>
+<p>Adjusting the scale of inputs. One method, standardisation, subtracts the training mean and divides by the training standard deviation for each band.</p>
+<p><strong>No-data</strong></p>
+<p>A missing measurement. A mask or a reserved value identifies it. A valid measurement can be zero, so check the product metadata before treating zero as missing.</p>
 <p><strong>Scene and tile</strong></p>
 <p>A scene is an acquisition covering an area. A tile or chip is a smaller patch cut from imagery.</p>
 <p><strong>Label</strong></p>
@@ -1109,8 +1123,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./super-resolution.html" class="pagination-link" aria-label="12. Super-resolution">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">12. Super-resolution</span>
+      <a href="./super-resolution.html" class="pagination-link" aria-label="13. Super-resolution">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">13. Super-resolution</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
