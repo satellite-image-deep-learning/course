@@ -225,3 +225,19 @@ sr-seeds.csv
 /notebooks/prediction-map.zip
 /prediction.gpkg
 /notebooks/prediction.gpkg
+
+# Dataset creation lab
+/lake-example/
+/notebooks/lake-example/
+/lake-training/
+/notebooks/lake-training/
+/lake-training.zip
+/notebooks/lake-training.zip
+/dataset-*.png
+/notebooks/dataset-*.png
+/aircraft-example/
+/notebooks/aircraft-example/
+/aircraft-coco/
+/notebooks/aircraft-coco/
+/aircraft-coco.zip
+/notebooks/aircraft-coco.zip

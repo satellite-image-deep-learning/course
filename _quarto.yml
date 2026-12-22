@@ -3,6 +3,8 @@ project:
   render:
     - "*.qmd"
   resources:
+    - images/dataset-creation/lake.zip
+    - images/dataset-creation/aircraft.zip
     - images/prediction/prediction-map.zip
     - images/classification/EuroSAT-LICENSE.txt
     - images/super-resolution/OpenSR-Test-LICENSE.txt
@@ -69,10 +71,12 @@ website:
             href: clouds.qmd
           - text: "13. Super-resolution"
             href: super-resolution.qmd
-      - section: "From predictions to maps"
+      - section: "Working on your own project"
         contents:
           - text: "14. Prediction and post-processing"
             href: prediction.qmd
+          - text: "15. Dataset creation"
+            href: dataset-creation.qmd
       - glossary.qmd
 
 format:

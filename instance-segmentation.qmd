@@ -42,7 +42,7 @@ On this subset, positive instance pixels coincide with class 1. Adding the gold 
 ::: {.callout-note}
 ## A tile boundary can cut through a field
 
-Across the full training and test splits, 472 positive IDs occur in both. The model can encounter different parts of the same parcel. These are held-out tiles within Luxembourg. To measure generalisation to new farms, hold out entire parcel groups or geographic regions.
+Across the full training and test splits, 472 positive IDs occur in both. The model can encounter different parts of the same parcel. These are held-out tiles within Luxembourg. To measure generalisation to new farms, [hold out entire parcel groups or geographic regions](dataset-creation.qmd#splits).
 :::
 
 ## Train a U-Net
