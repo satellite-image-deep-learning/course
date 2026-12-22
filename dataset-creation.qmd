@@ -122,7 +122,7 @@ RustGIS saves the rotated rectangle as a polygon in longitude and latitude. Keep
 
 First project all four corners into the image CRS. Apply the inverse GeoTIFF transform to get pixel coordinates, with the origin at the upper left. Take the smallest and largest column and row. COCO stores `[left, top, width, height]` in pixels, so subtract the left edge from the right and the top from the bottom. For Hayward the result is approximately `[21.64, 22.53, 69.72, 68.94]`.
 
-**Would you use that box?** It covers 85% more area than the rotated label. At a busy airport it might include part of the next plane. If you only need axis-aligned detections, draw a tight upright box around the aircraft itself. If orientation matters, keep the original corners and choose a detector that predicts rotated boxes.
+**Would you use that box?** It covers 85% more area than the rotated label. At a busy airport it might include part of the next plane. If you only need axis-aligned detections, draw a tight upright box around the aircraft itself. If orientation matters, keep the original corners. The [RF-DETR-Seg lab](object-detection.qmd#rotated-boxes) fits a rotated box to a predicted mask and checks it against this label.
 
 The lab exports `aircraft-coco.zip` with one airport in each of `train/`, `valid/` and `test/`. Each directory contains an RGB PNG at the original size and an `_annotations.coco.json` file. The annotation links the image ID to category `1` (`aircraft`) and records the box, its area and `iscrowd: 0`. The lab reads the files back and draws the dashed box on the exported PNG.
 

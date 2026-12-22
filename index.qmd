@@ -5,7 +5,7 @@ aliases: [welcome.html, introduction.html, mlops.html]
 toc: false
 ---
 
-**Learn by example with 15 chapters and 16 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
+**Learn by example with 15 chapters and 17 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
 
 [Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
@@ -27,7 +27,7 @@ toc: false
 
 ### Counting and measuring
 
-4. [**How many aircraft are parked here?**](object-detection.qmd) Detect aircraft with bounding boxes and learn how to avoid counting the same one twice.
+4. [**How many aircraft are parked here?**](object-detection.qmd) Avoid counting the same aircraft twice and see when a [rotated box](object-detection.qmd#rotated-boxes) helps.
 5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
 6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
