@@ -13,10 +13,10 @@
   display: none;
 }
 
-#quarto-header .quarto-color-scheme-toggle {
+button.quarto-color-scheme-toggle {
   position: absolute;
-  top: 0.35rem;
-  right: 0.75rem;
+  top: 0;
+  right: 0;
   display: grid;
   place-items: center;
   width: 2.4rem;
@@ -27,11 +27,11 @@
   line-height: 1;
 }
 
-#quarto-header .quarto-color-scheme-toggle:hover {
+button.quarto-color-scheme-toggle:hover {
   background-color: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-#quarto-header .quarto-color-scheme-toggle:focus-visible {
+button.quarto-color-scheme-toggle:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
@@ -41,9 +41,27 @@
   display: none;
 }
 
+/* Align with the first line of the page title or “On this page”. */
+@media (min-width: 992px) {
+  #TOC {
+    position: relative;
+  }
+
+  #TOC .quarto-color-scheme-toggle {
+    top: -0.65rem;
+  }
+
+  #toc-title,
+  .fullcontent #title-block-header h1 {
+    padding-right: 3rem;
+    text-wrap: balance;
+  }
+}
+
 /* Leave space after Search in the narrow-screen toolbar. */
 @media (max-width: 991.98px) {
-  #quarto-header .quarto-color-scheme-toggle {
+  button.quarto-color-scheme-toggle {
+    right: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
   }
