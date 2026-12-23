@@ -480,3 +480,28 @@ A fresh Python 3.12.11 environment on Apple M1 Pro with PyTorch 2.16.0, NumPy 2.
 | U-TILISE | 0.00451 / 0.00683 | 0.04261 / 0.06382 |
 
 Of 80,812 newly hidden pixels, 68,967 qualified for band scores and 68,950 for NDVI. The median bracketing span changed from 15 to 55 days. The real example retained 8,994 measurements, filled 6,867 gaps and left 523 missing. There is no ground reference for these real gaps. The reconstruction NPZ has source ID and pixel coordinates only. Keep it and the 112-row CSV in `removal-results/` locally. AI assisted with source review, implementation, plots, tests and writing.
+
+## Uncertainty and calibration evidence
+
+- The [EuroSAT authors](https://github.com/phelber/EuroSAT), [paper](https://doi.org/10.1109/JSTARS.2019.2918242) and [Zenodo release](https://zenodo.org/records/7711810) identify Sentinel-2, the ten classes, 27,000 labelled images and RGB JPEG encoding. The [MIT notice](../images/classification/EuroSAT-LICENSE.txt) matches the authors’ licence. Contains modified Copernicus Sentinel data. The two image panels use the original JPEGs and a resampled view. The two plots use course predictions.
+- [Guo et al.](https://proceedings.mlr.press/v70/guo17a.html) support temperature scaling and the binned calibration comparison. The [reference implementation](https://github.com/gpleiss/temperature_scaling/blob/ce1154ec7d5235eee046f28875c3dd8421f11d45/temperature_scaling.py#L23-L60) divides logits before softmax. The notebook uses an independent grid search on CPU. [Lakshminarayanan et al.](https://arxiv.org/abs/1612.01474) motivate averaging class probabilities across independent runs. [Ovadia et al.](https://arxiv.org/abs/1906.02530) motivate rechecking uncertainty after an input shift. The 4 × 4 averaging experiment is our own. [Geifman and El-Yaniv](https://arxiv.org/abs/1705.08500) describe selective classification. Our empirical coverage comparison provides no population risk guarantee.
+- [uncertainty.json](uncertainty.json) records the Regression shortlist from techniques. [GEDI-BDL](https://github.com/langnico/GEDI-BDL/tree/d9f91db73dabfa8ff930194279839cec01a31132) illustrates ensembles for continuous heights. [Calibrated spatial uncertainty](https://github.com/dpjohnsoiu/calibrated-spatial-uq/tree/90bf204ecf75a8f933303fd7a4c9a47dc12facf2) addresses spatial prediction intervals. Neither supplies classification results, code or weights to the lab. We did not reproduce either regression workflow.
+
+### Reference run
+
+On 2026-12-23 the complete [notebook](../notebooks/uncertainty.ipynb) took 120 seconds via nbconvert on an Apple M1 Pro CPU with two PyTorch threads. The timed analysis took 103 seconds including the 94,658,721-byte download. Packages were already installed in a fresh Python 3.12.11 environment with PyTorch 2.16.0, NumPy 2.5.5, Pillow 13.0.0 and Matplotlib 3.11.2. A cached script run gave the same scores and four byte-identical plots. Independent Colab verification and GPU timings remain pending. Ask a reviewer to record device, elapsed time, split digest, fitted temperature, test scores and queue counts on a fresh runtime.
+
+The chapter 1 RGB archive SHA-256 is b4f5b234ecb7d7ff9c6cddb046543b4717c53fd6e9815be6c0e80cc614f51b90. Shuffle sorted filenames within sorted classes using one NumPy default_rng(42). Take zero-based half-open slices [0,100), [120,270) and [270,470) for training, calibration and test. Shuffle each assembled split in that order using the same generator. The ordered rows excluding the header hash to c970650dbb610f31e9cf845b494294aadb0e1ab9141dd2b0b29b747bd04590a5. All 4,500 paths are distinct. Training matches the first classification notebook. The calibration and test sets exclude that notebook’s current validation and test images. Earlier development pilots may have used some of the same tiles. There is no geographic holdout.
+
+Train at seeds 42, 7 and 123 for 30 epochs each. Fit the first model’s temperature by calibration cross-entropy on 376 settings from 0.25 through 4 in steps of 0.01. At 0.86 the loss dropped from 0.6179 to 0.6094. Average unscaled probabilities for the ensemble. The paired stress test uses non-overlapping 4 × 4 average pooling then bilinear resizing with align_corners=False. For ECE use ten equal-width probability bins, inclusive lower ends and 1 in the final bin.
+
+| Input and method | Correct / 2,000 | ECE (points) | NLL | Errors in 400 reviews | Errors left in 1,600 |
+|---|---:|---:|---:|---:|---:|
+| Original single | 1,544 | 3.82 | 0.6360 | 229 | 227 |
+| Original scaled | 1,544 | 1.86 | 0.6292 | 226 | 230 |
+| Original ensemble | 1,561 | 4.32 | 0.6193 | 228 | 211 |
+| Reduced single | 712 | 36.43 | 3.2100 | 339 | 949 |
+| Reduced scaled | 712 | 40.56 | 3.6111 | 335 | 953 |
+| Reduced ensemble | 687 | 38.93 | 3.3119 | 337 | 976 |
+
+Recomputed the split, all six sets of metrics and every queue row separately using NumPy and cached predictions. Queue indices refer to the shuffled test tensor. They omit label-bearing filenames. The opening images are SeaLake_2476, HerbaceousVegetation_2131 and AnnualCrop_2452. The detail comparison uses HerbaceousVegetation_940. These examples illustrate outcomes chosen after the audit. For the exercise, the ensemble sent 119 errors to review at a budget of 200, leaving 320 among 1,800.

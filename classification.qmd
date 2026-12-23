@@ -186,6 +186,8 @@ The first notebook scored 71.7% on the same tile IDs. The JPEG processing, netwo
 
 ## Where to go next
 
+If the model calls a tile Residential with 90% confidence, how often is it right on similar predictions? [Check model confidence](uncertainty.qmd) with a larger EuroSAT test set.
+
 - [EuroSAT paper and dataset](https://github.com/phelber/EuroSAT) explain how the labels were defined. Inspect the multispectral version before designing an infrared experiment.
 - [PyTorch transfer learning tutorial](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) shows how to adapt a pretrained model. Compare training a new head with a frozen backbone against fine-tuning the backbone as well. Keep the split fixed for both.
 - [EuroSAT implementation in PyTorch](https://github.com/canturan10/image.classification.on.eurosat/blob/caaee82b8d1bae9888779e5d2e60674291cedb81/README.md) is a code reading exercise from the [techniques collection](https://github.com/satellite-image-deep-learning/techniques#classification). Its yellow assessment flags uncertainty about the exact split and saved model behind the reported accuracy. Find the partitioning code and decide what else you would need to reproduce that number.

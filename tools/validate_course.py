@@ -121,6 +121,7 @@ for path, page in pages.items():
             errors.append(f"{path.name}: missing anchor {link}")
 
 lessons = {
+    "uncertainty": (["uncertainty"], ["helber2019", "guo2017calibration", "lakshminarayanan2017", "ovadia2019", "geifman2017"]),
     "dataset-creation": (["dataset-creation"], ["roberts2017", "mcfeeters1996"]),
     "prediction": (["prediction"], ["akyon2022", "kerner2024", "cheng2014"]),
     "super-resolution": (["super-resolution"], ["aybar2024opensr", "donike2025"]),
