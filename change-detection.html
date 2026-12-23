@@ -485,8 +485,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Prediction and post-processing</span></a>
+ <span class="menu-text">16. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -661,7 +667,7 @@ div.csl-indent {
 </tbody>
 </table>
 <p>The lab uses the supplied image pairs and deliberately shifts one view to test sensitivity. It does not estimate a correction. For georeferenced inputs, start by <a href="./image-preprocessing.html#reference-grid">checking the two grids</a>.</p>
-<p>A correctly matched filename does not prove the two views are aligned. Inspect stable landmarks such as road junctions, bridge ends and large roofs. If many edges appear displaced in the same direction, check <strong>co-registration</strong> before interpreting any predictions.</p>
+<p>A correctly matched filename does not prove the two views are aligned. Inspect stable landmarks such as road junctions, bridge ends and large roofs. If many edges appear displaced in the same direction, check <a href="./image-registration.html#tie-points"><strong>co-registration</strong></a> before interpreting any predictions.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/change-detection/shift.png" class="img-fluid figure-img" alt="Two identical ten by eight pixel roofs offset by two pixels produce two strips of eight by two false positives." loading="lazy" width="1486" height="418"></p>

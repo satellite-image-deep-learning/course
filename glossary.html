@@ -430,8 +430,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Prediction and post-processing</span></a>
+ <span class="menu-text">16. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -527,6 +533,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Twice the number of shared pixels divided by the sum of predicted and reference pixel counts. For a binary mask this equals the foreground F1 score.</p>
 <p><strong>Co-registration</strong></p>
 <p>Aligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.</p>
+<p><strong>Tie point</strong></p>
+<p>A pair of image locations marking the same feature, such as a road junction. Keep some pairs separate as <a href="./image-registration.html#tie-points">check points</a> to measure registration error.</p>
+<p><strong>Warping</strong></p>
+<p>Sampling a moving image on a reference grid using a transformation between their coordinates. Each output pixel looks up a location in the source image.</p>
 <p><strong>Siamese network</strong></p>
 <p>A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.</p>
 </section>
@@ -1192,8 +1202,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="15. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Prediction and post-processing</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="16. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">16. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

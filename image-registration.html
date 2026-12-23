@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>How do I align two images of the same place? – Deep learning with satellite &amp; aerial imagery</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./prediction.html" rel="next">
+<link href="./image-preprocessing.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-registration.html">15. Image registration</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">From images to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Classification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Semantic segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Change detection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Counting and measuring</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Object detection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Instance segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Pixelwise regression</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Crops through time</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Foundation models</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Radar and optical imagery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Radar (SAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Data fusion</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Image quality</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Clouds and shadows</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Super-resolution</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Dataset creation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#choose-what-stays-fixed" id="toc-choose-what-stays-fixed" class="nav-link active" data-scroll-target="#choose-what-stays-fixed">Choose what stays fixed</a></li>
+  <li><a href="#tie-points" id="toc-tie-points" class="nav-link" data-scroll-target="#tie-points">Find tie points</a></li>
+  <li><a href="#how-much-can-the-image-bend" id="toc-how-much-can-the-image-bend" class="nav-link" data-scroll-target="#how-much-can-the-image-bend">How much can the image bend?</a>
+  <ul class="collapse">
+  <li><a href="#warp-the-pixels" id="toc-warp-the-pixels" class="nav-link" data-scroll-target="#warp-the-pixels">Warp the pixels</a></li>
+  </ul></li>
+  <li><a href="#rgb" id="toc-rgb" class="nav-link" data-scroll-target="#rgb">Can the images find their own matches?</a>
+  <ul class="collapse">
+  <li><a href="#measure-the-error-somewhere-else" id="toc-measure-the-error-somewhere-else" class="nav-link" data-scroll-target="#measure-the-error-somewhere-else">Measure the error somewhere else</a></li>
+  </ul></li>
+  <li><a href="#radar" id="toc-radar" class="nav-link" data-scroll-target="#radar">Put radar on an RGB basemap</a></li>
+  <li><a href="#learned" id="toc-learned" class="nav-link" data-scroll-target="#learned">Can a learned matcher do better?</a>
+  <ul class="collapse">
+  <li><a href="#take-the-result-into-a-gis" id="toc-take-the-result-into-a-gis" class="nav-link" data-scroll-target="#take-the-result-into-a-gis">Take the result into a GIS</a></li>
+  <li><a href="#what-else-can-a-network-learn" id="toc-what-else-can-a-network-learn" class="nav-link" data-scroll-target="#what-else-can-a-network-learn">What else can a network learn?</a></li>
+  </ul></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-registration.html">15. Image registration</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">How do I align two images of the same place?</h1>
+<p class="subtitle lead">Image registration across resolutions and sensors</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Follow the narrow road down to the highway in the aerial photo. Can you find the same junction in the blurrier Sentinel-2 satellite image? Why does it appear twice in the top-right overlay?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/road.jpg" class="img-fluid figure-img" alt="Two rows compare a fixed NAIP aerial photo, a Sentinel-2 satellite image and their false-colour overlay. Before registration the cyan junction lies above and to the right of the red junction. After the satellite image shifts left and down, the roads coincide." width="1782" height="827"></p>
+<figcaption>The aerial photo stays fixed. On the right, red shows the aerial photo’s brightness and cyan shows the satellite image’s brightness. Where they agree, the overlay is grey. <a href="images/image-registration/road.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p>We deliberately shifted the satellite image so you can check whether you recover the right correction. In the bottom row, the two copies of the road line up. Differences in sharpness and brightness leave some colour along the edges.</p>
+<p>Later you’ll face a harder question. <strong>Can you put a radar observation within three metres of the right spot on an RGB basemap?</strong></p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/image-registration.ipynb" class="btn btn-primary">Open the image registration lab in Colab</a></p>
+<p>You’ll need basic Python and array indexing. The seven experiments took about two minutes on a local CPU, including about 495 MB of downloads plus packages. A GPU is optional. We use pretrained models. The <a href="https://github.com/SpaceNetChallenge/SpaceNet9">SpaceNet 9 training archive</a> contains imagery for <strong>non-commercial use</strong>. Read the <a href="images/image-registration/SpaceNet9-LICENSE.txt">archive licence</a> before running.</p>
+<section id="choose-what-stays-fixed" class="level2">
+<h2 class="anchored" data-anchor-id="choose-what-stays-fixed">Choose what stays fixed</h2>
+<p><strong>Georeferencing</strong> tells us where each image belongs on a map. <strong>Reprojection</strong> expresses those locations in another coordinate reference system (CRS). <strong>Resampling</strong> estimates values on a new grid. The <a href="./image-preprocessing.html#reference-grid">preprocessing lab</a> uses the supplied coordinates to place two windows on one grid.</p>
+<p><strong>Registration</strong> uses evidence in the images to estimate how corresponding features line up. Keep the <strong>reference</strong> image still and transform the <strong>moving</strong> image to match it. Both images can agree perfectly with each other and still be displaced from a surveyed position.</p>
+<p>Our <a href="https://huggingface.co/datasets/isp-uv-es/opensr-test">OpenSR-Test</a> pair covers the same 1,210 m square on 1 May 2020 <span class="citation" data-cites="aybar2024opensr">(<a href="#ref-aybar2024opensr" role="doc-biblioref">Aybar et al. 2024</a>)</span>. The benchmark has already adjusted the aerial colours towards those of Sentinel-2.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Image</th>
+<th style="text-align: left;">RGB channels</th>
+<th style="text-align: left;">Original grid in the lab</th>
+<th style="text-align: left;">Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sentinel-2 Level-2A</td>
+<td style="text-align: left;">B04, B03, B02</td>
+<td style="text-align: left;">121 × 121 at 10 m</td>
+<td style="text-align: left;">Moving</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NAIP aerial reference</td>
+<td style="text-align: left;">Red, green, blue</td>
+<td style="text-align: left;">484 × 484 at 2.5 m</td>
+<td style="text-align: left;">Fixed</td>
+</tr>
+</tbody>
+</table>
+<p>One satellite pixel spans four reference pixels along each axis. We enlarge the satellite image to the reference grid and trim two pixels from each edge of both images. That gives the neural matcher a 480 × 480 input divisible by eight. The soft edges still reflect the coarser observation.</p>
+</section>
+<section id="tie-points" class="level2">
+<h2 class="anchored" data-anchor-id="tie-points">Find tie points</h2>
+<p>A <strong>tie point</strong> marks the same feature in two images. A ground control point links an image feature to a known map position. An independent <strong>check point</strong> lets us measure error away from the points used to fit the transformation.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/ties.jpg" class="img-fluid figure-img" alt="Six numbered crosses mark road and track junctions across a blurred satellite image and a sharper aerial image." loading="lazy" width="1405" height="738"></p>
+<figcaption>Try finding junction 2 in both views. Then follow the highway east to point 3. The black strips are outside the shifted image. <a href="images/image-registration/ties.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p><strong>Experiment 1</strong> starts with six visual picks. Choose distinctive points spread across the overlap. A whole row of points on the highway tells you little about distortion away from it. Avoid drifting shadows, moving vehicles, changing shorelines and the tops of tall buildings seen from different directions.</p>
+<p>Use <strong>(x, y) = (column, row)</strong>, with the first pixel centre at (0, 0). The moving image’s point 2 is at (214, 266). Its reference position is (190, 282). Subtract the moving coordinates from the reference coordinates. The correction is <strong>24 pixels left and 16 down</strong>. At 2.5 m per pixel that’s 60 m west and 40 m south on this north-up grid.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pick your own points in QGIS
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open the NAIP reference GeoTIFF from the lab’s <code>data/registration</code> directory. To practise on the deliberately shifted image, save it from Colab with <code>plt.imsave("moving.png", mov)</code> and download the PNG too.</li>
+<li>Choose <strong>Layer → Georeferencer</strong> and open the PNG. Use <strong>Add Point</strong> at a junction, then <strong>From map canvas</strong> to click its partner on the reference. Zoom in and repeat across the image. The reference TIFF includes the two-pixel border, so click the actual junctions.</li>
+<li>In <strong>Transformation Settings</strong> choose first-order polynomial (affine), the reference CRS, bilinear resampling and a new GeoTIFF. Start georeferencing. Toggle the result over the reference and inspect landmarks you left out.</li>
+</ol>
+<p>The <a href="https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/georeferencer.html">QGIS guide</a> explains how to save points and review residuals.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="how-much-can-the-image-bend" class="level2">
+<h2 class="anchored" data-anchor-id="how-much-can-the-image-bend">How much can the image bend?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/transforms.png" class="img-fluid figure-img" alt="Five grids illustrate a shift, uniform scaling with rotation, shear, perspective convergence and a locally curved warp." loading="lazy" width="1545" height="347"></p>
+<figcaption>Each dashed square starts in the same place. Watch the corners and the parallel grid lines as the transformation gains freedom.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Transformation</th>
+<th style="text-align: left;">What can change?</th>
+<th style="text-align: left;">Minimum pairs in a suitable arrangement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Translation</td>
+<td style="text-align: left;">Position</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Similarity</td>
+<td style="text-align: left;">Position, rotation and uniform scale</td>
+<td style="text-align: left;">2 distinct points</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Affine</td>
+<td style="text-align: left;">Also shear and unequal scaling</td>
+<td style="text-align: left;">3 non-collinear points</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Projective (homography)</td>
+<td style="text-align: left;">Also perspective on a plane</td>
+<td style="text-align: left;">4 with no three collinear</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Local warp</td>
+<td style="text-align: left;">Displacement varies across the image</td>
+<td style="text-align: left;">Depends on the model and coverage</td>
+</tr>
+</tbody>
+</table>
+<p>The lab fits an affine transformation by least squares. Each point supplies two equations for six unknowns.</p>
+<p><span class="math display">\[
+x' = ax + by + c, \qquad y' = dx + ey + f
+\]</span></p>
+<p>For our planted shift, the ideal coefficients are <code>[1, 0, -24]</code> and <code>[0, 1, 16]</code>. The hand picks give slightly different values. Extra flexibility can pull an image towards a mistaken click and distort the region between points.</p>
+<section id="warp-the-pixels" class="level3">
+<h3 class="anchored" data-anchor-id="warp-the-pixels">Warp the pixels</h3>
+<p>The equations move a <strong>point</strong> forwards. To fill a <strong>raster</strong>, start at each destination centre and work backwards. For example, to fill reference pixel (190, 282), sample moving pixel (214, 266). This avoids holes between projected source centres. Pass the forward matrix to <a href="https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html">OpenCV’s warpAffine</a> and let it handle the inverse lookup.</p>
+<p>If the lookup falls between centres, bilinear interpolation blends four neighbours. Cubic interpolation uses a wider neighbourhood and can overshoot. Use nearest neighbour for class IDs and flag uncovered areas as missing. When possible, combine transformations and sample the original raster once.</p>
+</section>
+</section>
+<section id="rgb" class="level2">
+<h2 class="anchored" data-anchor-id="rgb">Can the images find their own matches?</h2>
+<p><strong>Experiment 2 · Phase correlation.</strong> A shift changes the phase of an image’s Fourier components. Compare the phases, transform back and find the peak. A tapered window reduces the influence of frame edges. The estimated correction was (−24.17, 16.02) pixels. One offset can’t account for rotation or shear.</p>
+<p><strong>Experiment 3 · SIFT and RANSAC.</strong> The scale-invariant feature transform (SIFT) finds distinctive locations and describes the gradient patterns around them. We keep a match only if its descriptor distance is below 75% of the distance to the second choice. Repeating field boundaries can still fool it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/matches.jpg" class="img-fluid figure-img" alt="A sample of accepted matches runs almost parallel between two photographs. Rejected matches are dashed, including a long diagonal to a different field." loading="lazy" width="1545" height="815"></p>
+<figcaption>Most solid lines have a similar slope. Follow the steep dashed lines to see where a local pattern found the wrong partner. <a href="images/image-registration/matches.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p>Random sample consensus (<strong>RANSAC</strong>) fits trial affine transformations from small samples. Each candidate match that lands within three pixels of its partner supports that trial. We call it an <strong>inlier</strong>. In the CPU run, 357 of 364 matches supported the chosen fit. The lab requires at least six inliers before using an automatic fit. A cluster of inliers can still leave distant corners poorly constrained.</p>
+<section id="measure-the-error-somewhere-else" class="level3">
+<h3 class="anchored" data-anchor-id="measure-the-error-somewhere-else">Measure the error somewhere else</h3>
+<p><strong>Target registration error (TRE)</strong> is the straight-line distance from a transformed point to its reference position. In the RGB experiment we know the added displacement everywhere. Use 64 interior checks, separate from the six clicks. With no correction, the error at each is <span class="math inline">\(\sqrt{24^2+16^2}=28.84\)</span> working pixels, or about 72 m.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">RGB method</th>
+<th style="text-align: right;">Mean error (px)</th>
+<th style="text-align: right;">Mean error (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No correction</td>
+<td style="text-align: right;">28.84</td>
+<td style="text-align: right;">72.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Six visual picks + affine</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">1.34</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Phase correlation</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.42</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SIFT + RANSAC</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+</tbody>
+</table>
+<p>Recovering a planted shift to 20 cm on average <strong>doesn’t establish 20 cm location accuracy</strong>. The starting photographs could already have residual errors. Even a small shift can lower a <a href="./super-resolution.html#what-if-the-images-are-slightly-misaligned">super-resolution score</a> or create <a href="./change-detection.html#stress-test-the-alignment">false building changes</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>What if one click is 60 pixels too far right?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Predict which rows will change, then run the last notebook cell. Only the manual fit uses those six clicks. Its mean error rises from 0.54 to 19.81 pixels. The other methods never see the mistake.</p>
+</div>
+</div>
+</div>
+<p>The notebook now tries a learned RGB matcher. We’ll <a href="#learned">return to experiment 4</a> alongside the learned radar matcher so you can compare which steps the networks replace.</p>
+</section>
+</section>
+<section id="radar" class="level2">
+<h2 class="anchored" data-anchor-id="radar">Put radar on an RGB basemap</h2>
+<p>In <a href="https://www.spacenet.ai/sn9-challenge/">SpaceNet 9</a> the correspondences come from people comparing actual Umbra synthetic aperture radar (SAR) and Maxar optical observations <span class="citation" data-cites="hansch2026sn9">(<a href="#ref-hansch2026sn9" role="doc-biblioref">Hänsch et al. 2026</a>)</span>. There’s no planted offset to undo.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/radar.jpg" class="img-fluid figure-img" alt="Radar and colour images of the same neighbourhood with nine numbered crosses. Roads appear in both, while rows of buildings show bright returns and dark regions in radar." loading="lazy" width="1265" height="1159"></p>
+<figcaption>Nine supplied tie points in the same map window. Find point 9 where two roads meet. What else could you match without relying on brightness? <a href="images/image-registration/radar.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p>Radar measures returned energy. Speckle gives the image a grainy appearance. A wall and the ground can bounce energy back to the sensor. In <strong>layover</strong>, returns from elevated objects can appear closer to the sensor than their bases. In radar shadow, the sensor can’t illuminate the ground behind an obstacle. Warping can’t reveal hidden ground. Look for shared geometry.</p>
+<p><strong>Experiment 5 · Supplied points.</strong> Both files use UTM zone 37N. The optical spacing is about 0.305 m and the radar spacing about 0.409 m. We average 4 × 4 optical pixels into one working pixel, smooth the radar and use the GeoTIFF transforms to place both on a 768 × 320 grid at <strong>1.22 m per pixel</strong>. These radar values are 8-bit intensities. Check the units before reusing a <a href="./sar.html">Sentinel-1 preprocessing recipe</a>.</p>
+<p>The CSV lists row before column. We swap them, account for the half-pixel difference between raster corners and centres, and map the points to the working grid. Of the 45 pairs inside both views we fit an affine transform on nine and reserve 36 for scoring.</p>
+<p><strong>Experiment 6 · SIFT and mutual information.</strong> With the same settings as before, SIFT kept just three inliers from five candidates. We reject that fit. A second approach asks whether knowing the radar intensity tells us anything about the optical intensity at the same location. <strong>Mutual information</strong> can capture a relationship even when dark features in one view are bright in the other.</p>
+<p>We bin each image into 16 grey levels, compare joint histograms on a fixed interior and search translations up to 24 pixels per axis. The best shift we found was nine pixels right and eleven down. Some landmarks need a different correction.</p>
+</section>
+<section id="learned" class="level2">
+<h2 class="anchored" data-anchor-id="learned">Can a learned matcher do better?</h2>
+<p>A neural network can propose corresponding locations. We still have to decide which proposals agree, fit the transformation and check the result.</p>
+<p><strong>Experiment 4 · Return to RGB.</strong> <a href="https://kornia.readthedocs.io/en/latest/models/loftr.html">LoFTR</a> uses a transformer to compare coarse feature grids before refining local matches <span class="citation" data-cites="sun2021loftr">(<a href="#ref-sun2021loftr" role="doc-biblioref">Sun et al. 2021</a>)</span>. Feed it two greyscale tensors of shape <code>[1, 1, 480, 480]</code>. The outdoor model proposed 2,861 pairs. With the same RANSAC rule, its mean error was 0.25 pixels. SIFT did better on this simple shift.</p>
+<p><strong>Experiment 7 · Transfer to radar.</strong> <a href="https://github.com/OnderT/XoFTR">XoFTR</a> was designed for visible and thermal imagery <span class="citation" data-cites="tuzcuoglu2024xoftr">(<a href="#ref-tuzcuoglu2024xoftr" role="doc-biblioref">Tuzcuoğlu et al. 2024</a>)</span>. We apply it to SAR and greyscale optical data without fine-tuning. Of 420 candidates, 60 supported the affine fit.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/check.jpg" class="img-fluid figure-img" alt="A road junction in RGB followed by three radar overlays. The yellow cross approaches the turquoise circle but remains to its left." loading="lazy" width="1685" height="459"></p>
+<figcaption>The circle stays at the optical target. The cross marks the same radar landmark after each correction. Its error falls from 26.65 to 13.64 to 8.13 pixels. <a href="images/image-registration/check.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p>Here are the results for all 36 check points. The median describes a typical error. Root mean squared error (RMSE) squares distances before averaging and taking the square root, giving larger misses more influence.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Radar to RGB</th>
+<th style="text-align: right;">Mean (m)</th>
+<th style="text-align: right;">Median (px)</th>
+<th style="text-align: right;">RMSE (px)</th>
+<th style="text-align: right;">Within 2 px</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Metadata only</td>
+<td style="text-align: right;">19.02</td>
+<td style="text-align: right;">12.21</td>
+<td style="text-align: right;">17.17</td>
+<td style="text-align: right;">0/36</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Manual affine</td>
+<td style="text-align: right;">7.28</td>
+<td style="text-align: right;">4.98</td>
+<td style="text-align: right;">6.80</td>
+<td style="text-align: right;">2/36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SIFT + RANSAC</td>
+<td style="text-align: right;">Rejected</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mutual information</td>
+<td style="text-align: right;">13.76</td>
+<td style="text-align: right;">12.24</td>
+<td style="text-align: right;">12.73</td>
+<td style="text-align: right;">3/36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">XoFTR + RANSAC</td>
+<td style="text-align: right;">7.04</td>
+<td style="text-align: right;">4.69</td>
+<td style="text-align: right;">6.93</td>
+<td style="text-align: right;">4/36</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/image-registration/residuals.jpg" class="img-fluid figure-img" alt="Many long arrows point down and right before correction. Both affine fits shorten most arrows, with errors remaining near the junctions." loading="lazy" width="1535" height="543"></p>
+<figcaption>Each arrow points from a transformed radar location to its optical target. The same corner of the map is shown at the same scale. <a href="images/image-registration/residuals.jpg">View full size</a></figcaption>
+</figure>
+</div>
+<p><strong>Would you use this to locate a road within three metres?</strong> I wouldn’t. Only <strong>5 of 36</strong> XoFTR checks fell within 3 m. That tolerance spans about 2.46 working pixels. The example junction still misses by nearly ten metres with XoFTR. The learned fit has a slightly smaller mean than the manual fit, while the manual fit has a slightly smaller RMSE. These clustered landmarks in one selected window don’t settle which method transfers to a new city.</p>
+<section id="take-the-result-into-a-gis" class="level3">
+<h3 class="anchored" data-anchor-id="take-the-result-into-a-gis">Take the result into a GIS</h3>
+<p>The notebook exports the manual fit by default. It combines the original radar-to-grid mapping with the residual affine correction and samples the smoothed source directly. Load <code>registration-rgb.tif</code> and place <code>registration-sar.tif</code> above it in QGIS. Adjust opacity and inspect the roads near point 9. Check the validity mask before using the warped data for <a href="./data-fusion.html">sensor fusion</a>.</p>
+</section>
+<section id="what-else-can-a-network-learn" class="level3">
+<h3 class="anchored" data-anchor-id="what-else-can-a-network-learn">What else can a network learn?</h3>
+<p>The earlier <a href="https://github.com/simon-donike/Siamese_ShiftNet">Siamese ShiftNet</a> predicts displacement directly. Its author has retired the implementation. A single offset is a natural choice for the first exercise. What would it miss in the radar residuals?</p>
+<p>Explore the <a href="https://github.com/satellite-image-deep-learning/techniques#image-registration">registration collection</a> and the <a href="https://github.com/isaaccorley/rsim">benchmark code from Corley and colleagues</a> <span class="citation" data-cites="corley2026registration">(<a href="#ref-corley2026registration" role="doc-biblioref">Corley et al. 2026</a>)</span>. Compare their tiling, geometric filtering and scoring grid with ours before comparing pixel errors.</p>
+</section>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#image-registration-evidence">run record</a> gives the CPU environment, exact window and checks. Independent Colab review and GPU timings are pending. AI assisted with code, writing, plots and example selection.</p>
+<p>Contains modified Copernicus Sentinel data (2020) and USDA NAIP imagery via <a href="images/super-resolution/OpenSR-Test-LICENSE.txt">OpenSR-Test</a>. SpaceNet Partners supplied the correspondence data. The radar and optical plots use cropped, resampled and annotated Umbra and Maxar Open Data Program images under the <a href="images/image-registration/SpaceNet9-LICENSE.txt">training archive terms</a>. See <a href="https://github.com/satellite-image-deep-learning/course/blob/main/images/image-registration/ATTRIBUTION.md">figure credits</a>.</p>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-aybar2024opensr" class="csl-entry" role="listitem">
+Aybar, Cesar, David Montero, Simon Donike, Freddie Kalaitzis, and Luis Gómez-Chova. 2024. <span>“A Comprehensive Benchmark for Optical Remote Sensing Image Super-Resolution.”</span> <em>IEEE Geoscience and Remote Sensing Letters</em> 21: 1–5. <a href="https://doi.org/10.1109/LGRS.2024.3401394">https://doi.org/10.1109/LGRS.2024.3401394</a>.
+</div>
+<div id="ref-corley2026registration" class="csl-entry" role="listitem">
+Corley, Isaac, Alex Stoken, and Gabriele Berton. 2026. <span>“Are Pretrained Image Matchers Good Enough for <span>SAR</span>-Optical Satellite Registration?”</span> <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops</em>. <a href="https://arxiv.org/abs/2604.10217">https://arxiv.org/abs/2604.10217</a>.
+</div>
+<div id="ref-hansch2026sn9" class="csl-entry" role="listitem">
+Hänsch, Ronny, Jacob Arndt, Abhishek Potnis, et al. 2026. <span>“<span>SpaceNet 9</span>—Cross-Sensor Alignment of Optical and <span>SAR</span> Imagery.”</span> <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em> 19. <a href="https://doi.org/10.1109/JSTARS.2026.3666103">https://doi.org/10.1109/JSTARS.2026.3666103</a>.
+</div>
+<div id="ref-sun2021loftr" class="csl-entry" role="listitem">
+Sun, Jiaming, Zehong Shen, Yuang Wang, Hujun Bao, and Xiaowei Zhou. 2021. <span>“<span>LoFTR</span>: Detector-Free Local Feature Matching with Transformers.”</span> <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition</em>. <a href="https://arxiv.org/abs/2104.00680">https://arxiv.org/abs/2104.00680</a>.
+</div>
+<div id="ref-tuzcuoglu2024xoftr" class="csl-entry" role="listitem">
+Tuzcuoğlu, Önder, Aybora Köksal, Buğra Sofu, Sinan Kalkan, and A. Aydın Alatan. 2024. <span>“<span>XoFTR</span>: Cross-Modal Feature Matching Transformer.”</span> <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops</em>. <a href="https://arxiv.org/abs/2404.09692">https://arxiv.org/abs/2404.09692</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+(() => {
+  // Keep Quarto's keyboard handling, switch state and saved theme preference.
+  const toggle = document.querySelector("#quarto-sidebar .quarto-color-scheme-toggle");
+  const header = document.getElementById("quarto-header");
+  if (!toggle || !header) return;
+
+  toggle.setAttribute("aria-label", "Dark mode");
+  toggle.innerHTML = `
+    <span class="bi-moon" aria-hidden="true"></span>
+    <span class="bi-sun" aria-hidden="true"></span>`;
+  const updateTitle = () => {
+    toggle.title = document.body.classList.contains("quarto-dark")
+      ? "Switch to light mode" : "Switch to dark mode";
+  };
+  updateTitle();
+  toggle.addEventListener("click", updateTitle);
+
+  // The centred desktop layout ends at the contents column, or the title on Welcome.
+  const desktop = window.matchMedia("(min-width: 992px)");
+  const corner = document.getElementById("TOC") || document.getElementById("title-block-header");
+  const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
+  placeToggle();
+  desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./image-preprocessing.html" class="pagination-link" aria-label="14. Image preprocessing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">14. Image preprocessing</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./prediction.html" class="pagination-link" aria-label="16. Prediction and post-processing">
+        <span class="nav-page-text">16. Prediction and post-processing</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -514,8 +514,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Prediction and post-processing</span></a>
+ <span class="menu-text">16. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -656,7 +662,7 @@ window.Quarto = {
 <li><strong>Time.</strong> Inspect the <a href="https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson">event metadata</a>. Both Paraguay acquisitions are dated 31 October 2018. In Sri Lanka the optical observation was on 28 May 2017 and radar on 30 May. A shoreline can move in two days, even with perfect registration.</li>
 <li><strong>Coverage.</strong> Require a usable label, finite radar values, valid optical measurements and a positive denominator for the water index below. Score every method on this same set of pixels.</li>
 </ol>
-<p>These files already share a grid. If yours differ, <a href="./image-preprocessing.html#reference-grid">align them to a reference grid</a> before stacking. Even on matching grids, a riverbank can move between acquisitions. Inspect stable features as well as the water itself.</p>
+<p>These files already share a grid. If yours differ, <a href="./image-preprocessing.html#reference-grid">align them to a reference grid</a> before stacking. Even on matching grids, a riverbank can move between acquisitions. Use <a href="./image-registration.html#radar">stable landmarks to check radar against optical imagery</a> before interpreting the water boundary.</p>
 <section id="what-went-into-the-reference-map" class="level3">
 <h3 class="anchored" data-anchor-id="what-went-into-the-reference-map">What went into the reference map?</h3>
 <p>The <a href="https://github.com/cloudtostreet/Sen1Floods11">Sen1Floods11 authors</a> started with an optical water classification. Analysts used Sentinel-2 composites and Sentinel-1 VH to correct it and excluded uncertain areas. Chips with majority cloud cover were removed during selection <span class="citation" data-cites="bonafilia2020">(<a href="#ref-bonafilia2020" role="doc-biblioref">Bonafilia et al. 2020</a>)</span>.</p>

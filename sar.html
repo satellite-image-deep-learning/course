@@ -514,8 +514,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Prediction and post-processing</span></a>
+ <span class="menu-text">16. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -649,7 +655,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="start-at-the-right-processing-stage">Start at the right processing stage</h2>
 <p>The name <em>Sentinel-1</em> alone doesn’t tell you what numbers are in a file. A single look complex (SLC) product retains amplitude and phase in slant-range geometry. A ground range detected (GRD) product has been detected, averaged over looks and projected onto ground range. The original phase is unavailable in GRD.</p>
 <p><a href="https://github.com/cloudtostreet/Sen1Floods11">Sen1Floods11</a> supplies processed Interferometric Wide swath (IW) GRD imagery. The dataset points to the <a href="https://developers.google.com/earth-engine/guides/sentinel1">Earth Engine Sentinel-1 processing guide</a>. Its processing chain uses orbit information for positioning, removes border and thermal noise where applicable, calibrates the signal to a backscatter coefficient and uses terrain information to geocode the image. The resulting sigma nought (<span class="math inline">\(\sigma^0\)</span>) values are stored here in decibels. Geometric terrain correction and radiometric correction for local slope are distinct operations.</p>
-<p>For this lab, <strong>do not calibrate the values again or take another logarithm</strong>. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides.</p>
+<p>For this lab, <strong>do not calibrate the values again or take another logarithm</strong>. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides. The <a href="./image-registration.html#radar">image registration lab</a> shows why this matters when matching radar to an optical basemap.</p>
 </section>
 <section id="do-the-arithmetic-in-the-right-units" class="level2">
 <h2 class="anchored" data-anchor-id="do-the-arithmetic-in-the-right-units">Do the arithmetic in the right units</h2>

@@ -90,7 +90,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./prediction.html" rel="next">
+<link href="./image-registration.html" rel="next">
 <link href="./dataset-creation.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -485,8 +485,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Prediction and post-processing</span></a>
+ <span class="menu-text">16. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -647,7 +653,7 @@ div.csl-indent {
 </tbody>
 </table>
 <p>The second result is a consistency check. We know the answer because we cut both windows from one scene. The remaining 2,400 pixels fall outside the comparison.</p>
-<p><strong>What if the coordinates themselves are wrong?</strong> Inspect stable features such as road junctions in both images. If they disagree, you may need to estimate a shift from matching features or ground control points. Resampling onto a common grid relies on the supplied positions. The <a href="./change-detection.html">change detection lab</a> measures the effect of residual shifts, while the <a href="./data-fusion.html">fusion lab</a> checks grids supplied by the dataset.</p>
+<p><strong>What if the coordinates themselves are wrong?</strong> Inspect stable features such as road junctions in both images. If they disagree, <a href="./image-registration.html#tie-points">estimate a correction from tie points</a>. Resampling onto a common grid relies on the supplied positions. The <a href="./change-detection.html">change detection lab</a> measures the effect of residual shifts, while the <a href="./data-fusion.html">fusion lab</a> checks grids supplied by the dataset.</p>
 </section>
 <section id="missing-dates" class="level2">
 <h2 class="anchored" data-anchor-id="missing-dates">What happens on a cloudy date?</h2>
@@ -762,7 +768,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<p>Once you have aligned the inputs, keep the grid with the predictions. In <a href="./prediction.html#export">prediction and post-processing</a>, you’ll use its transform to put field outlines back on the map.</p>
+<p>In <a href="./image-registration.html">image registration</a> you’ll measure the error left after aligning grids. Keep the reference grid with the predictions. In <a href="./prediction.html#export">prediction and post-processing</a>, you’ll use its transform to put field outlines back on the map.</p>
 <p>For a worked example of finding matching aerial and satellite observations, <a href="./dataset-creation.html#acquire">acquire a pair with rslearn</a>.</p>
 </section>
 <section id="further-reading" class="level2">
@@ -1347,8 +1353,8 @@ Aybar, Cesar, Lesly Bautista, David Montero, et al. 2024. <span>“<span>CloudSE
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./prediction.html" class="pagination-link" aria-label="15. Prediction and post-processing">
-        <span class="nav-page-text">15. Prediction and post-processing</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./image-registration.html" class="pagination-link" aria-label="15. Image registration">
+        <span class="nav-page-text">15. Image registration</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
