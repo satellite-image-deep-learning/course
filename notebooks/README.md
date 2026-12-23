@@ -28,7 +28,7 @@ See the [individual setup instructions](../README.md#run-the-classification-labs
 
 ## How long should I allow?
 
-These are elapsed times for [one GitHub Actions run on Ubuntu CPUs](https://github.com/satellite-image-deep-learning/course/actions/runs/51373426616), including setup and downloads, before the ship example was added. Use them to compare workloads. Colab hardware, network speeds and dataset choices can change the timings substantially. For example, super-resolution uses eight scenes on CPU and 62 on CUDA.
+These are elapsed times for [one GitHub Actions run on Ubuntu CPUs](https://github.com/satellite-image-deep-learning/course/actions/runs/51373426616), including setup and downloads, before the lorry example was added. Use them to compare workloads. Colab hardware, network speeds and dataset choices can change the timings substantially. For example, super-resolution uses eight scenes on CPU and 62 on CUDA.
 
 | Chapter | Notebook | CPU job |
 |---|---|---:|

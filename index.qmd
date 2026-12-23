@@ -38,7 +38,7 @@ Use the [glossary](glossary.qmd) as you go, or jump to the [six steps for your o
 
 ### Counting and measuring
 
-4. [**How many aircraft are parked here?**](object-detection.qmd) Avoid counting the same aircraft twice and compare [rotated boxes](object-detection.qmd#rotated-boxes) around a ship and a jet.
+4. [**How many aircraft are parked here?**](object-detection.qmd) Avoid counting the same aircraft twice and compare [rotated boxes](object-detection.qmd#rotated-boxes) around two lorries and a jet.
 5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
 6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
