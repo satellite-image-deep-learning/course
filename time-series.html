@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.">
 
 <title>Which crop is growing here? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -166,6 +167,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Which crop is growing here? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Which crop is growing here? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -362,8 +375,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -628,7 +641,7 @@ window.Quarto = {
 </div>
 <p>The <a href="./instance-segmentation.html">field delineation lesson</a> asks where one field ends. Here we predict <strong>one crop or background class per pixel for the season</strong>. You will plot seasonal vegetation patterns, compare three ways of making a crop map and examine which dates a temporal attention model emphasises.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/time-series.ipynb" class="btn btn-primary">Open the time-series lab in Colab</a></p>
-<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Choose a fresh GPU runtime if available. The notebook also runs on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.</p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. For U-TAE the lab uses 64 × 64 crops on GPU and 48 × 48 on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.</p>
 <section id="read-the-calendar-before-the-images" class="level2">
 <h2 class="anchored" data-anchor-id="read-the-calendar-before-the-images">Read the calendar before the images</h2>
 <p>PASTIS pairs satellite image sequences from France with agricultural parcel labels <span class="citation" data-cites="garnot2021">(<a href="#ref-garnot2021" role="doc-biblioref">Sainte Fare Garnot and Landrieu 2021</a>)</span>. Its extension PASTIS-R adds Sentinel-1 radar <span class="citation" data-cites="garnot2022">(<a href="#ref-garnot2022" role="doc-biblioref">Sainte Fare Garnot et al. 2022</a>)</span>. The lab uses the optical Sentinel-2 observations from <a href="https://huggingface.co/datasets/torchgeo/PASTIS-R-100">TorchGeo’s 100-patch subset</a>. The archive includes radar data, which you can leave aside.</p>
@@ -723,7 +736,7 @@ window.Quarto = {
 <section id="train-and-compare" class="level2">
 <h2 class="anchored" data-anchor-id="train-and-compare">Train and compare</h2>
 <p>Sections 6–8 standardise inputs using training statistics, give extra weight to rare classes and save each model at its lowest validation loss. Lightning runs the training loops. The notebook reloads the weights in regular PyTorch for prediction.</p>
-<p>The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Crops are 64 × 64 on GPU and 48 × 48 on CPU. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.</p>
+<p>The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.</p>
 </section>
 <section id="how-much-did-the-extra-dates-help" class="level2">
 <h2 class="anchored" data-anchor-id="how-much-did-the-extra-dates-help">How much did the extra dates help?</h2>
@@ -841,23 +854,13 @@ window.Quarto = {
 </div>
 <p>Section 10 requests attention alongside the prediction. On this patch, 1 June has mean weight 0.158, compared with 1 / 16 = 0.0625 for uniform weighting. Some parts of the patch may use that date much more than others. The average hides those differences.</p>
 <p>A high attention weight does not establish how much accuracy depends on a date. To investigate that question, remove the observation, retrain with the same split and compare validation scores over several seeds.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Could we issue this map on 1 June?
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Could we issue this map on 1 June?
+</summary>
 <p>The model uses observations through September. Hiding the late images in the figure would still leave future information in the predictions.</p>
 <p>For an early-season experiment, keep only dates available by 1 June, choose an available snapshot and recompute band statistics on those training observations. Retrain all three models and select checkpoints on validation patches. Compare winter wheat and maize separately. Which crop suffers more when the model can no longer observe the late rise in maize greenness?</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 <section id="further-experiments" class="level2">
 <h2 class="anchored" data-anchor-id="further-experiments">Further experiments</h2>
@@ -914,6 +917,24 @@ Sainte Fare Garnot, Vivien, Loic Landrieu, and Nesrine Chehata. 2022. <span>“M
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1037,7 +1058,7 @@ Sainte Fare Garnot, Vivien, Loic Landrieu, and Nesrine Chehata. 2022. <span>“M
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

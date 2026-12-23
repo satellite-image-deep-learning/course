@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Separate touching fields with watershed and turn each field into a polygon.">
 
 <title>Where does one field end and another begin? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -137,6 +138,18 @@ div.csl-indent {
 
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Where does one field end and another begin? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Separate touching fields with watershed and turn each field into a polygon.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Where does one field end and another begin? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Separate touching fields with watershed and turn each field into a polygon.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -333,8 +346,8 @@ div.csl-indent {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -589,7 +602,7 @@ div.csl-indent {
 </div>
 <p>In <a href="./segmentation.html">semantic segmentation</a>, every field pixel can share a class. In <a href="./object-detection.html">object detection</a>, each object gets a box. Here the curved fields would put parts of several neighbours inside one box. <strong>Instance segmentation</strong> gives each field its own mask. You will train a network to recognise field interiors and boundaries, separate individual fields and export their outlines to a map.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/instance-segmentation.ipynb" class="btn btn-primary">Open the field lab in Colab</a></p>
-<p>Use a fresh GPU runtime if available. You should be comfortable with Python and image tensors. Allow 3 GB of disk plus Python packages. The Luxembourg archive is 669 MB and the pretrained encoder adds about 47 MB. There is a smaller CPU training path.</p>
+<p>Use a fresh GPU runtime if available. You should be comfortable with Python and image tensors. Allow 3 GB of disk plus Python packages. The Luxembourg archive is 669 MB and the pretrained encoder adds about 47 MB. On CPU you train on 160 × 160 crops from 320 tiles for eight epochs. On GPU you use all training tiles at 256 × 256 for 12 epochs.</p>
 <section id="two-seasons-eight-channels" class="level2">
 <h2 class="anchored" data-anchor-id="two-seasons-eight-channels">Two seasons, eight channels</h2>
 <p><a href="https://fieldsofthe.world/">Fields of The World</a> pairs satellite imagery with labelled agricultural parcels <span class="citation" data-cites="kerner2024">(<a href="#ref-kerner2024" role="doc-biblioref">Kerner et al. 2024</a>)</span>. We use the Luxembourg benchmark subset. Its 2022 configuration defines <strong>window B</strong> from June to August and <strong>window A</strong> from September to November. TorchGeo 0.10.1 stacks B first. Check that order before applying the model to new imagery.</p>
@@ -654,7 +667,7 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="train-a-u-net">Train a U-Net</h2>
 <p>Section 4 uses TorchGeo and Lightning to fine-tune a U-Net with a ResNet-18 encoder <span class="citation" data-cites="ronneberger2015">(<a href="#ref-ronneberger2015" role="doc-biblioref">Ronneberger et al. 2015</a>)</span>. ImageNet weights initialise the encoder, with its first convolution adapted to eight channels. The decoder combines broad spatial context with finer detail from earlier layers.</p>
 <p>On GPU, a batch of shape <code>[16, 8, 256, 256]</code> becomes <code>[16, 3, 256, 256]</code>. At every pixel, softmax converts three scores into probabilities for background, interior and boundary. Thin boundaries occupy few pixels, so the cross-entropy loss gives a boundary pixel four times the weight of an interior or background pixel.</p>
-<p>GPU training uses all training tiles for 12 epochs with mixed precision. CPU training uses the central 160 × 160 crop of 320 tiles for eight epochs. Both keep the epoch with the lowest validation loss and evaluate complete tiles. The notebook saves the network weights so you can make predictions without a Lightning trainer.</p>
+<p>The GPU run uses mixed precision. Both schedules keep the epoch with the lowest validation loss and evaluate complete tiles. The notebook saves the network weights so you can make predictions without a Lightning trainer.</p>
 </section>
 <section id="turn-probabilities-into-fields" class="level2">
 <h2 class="anchored" data-anchor-id="turn-probabilities-into-fields">Turn probabilities into fields</h2>
@@ -675,23 +688,13 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="did-we-separate-the-right-fields">Did we separate the right fields?</h2>
 <p>A predicted field can have ID 7 while its reference has ID 139016. Comparing the numbers directly tells us nothing. Instead, section 6 counts pixels shared by each pair of regions and divides by their union.</p>
 <p>For this lab a match requires intersection over union (IoU) <strong>strictly greater than 0.50</strong>. Each prediction and each reference can participate in at most one match. Two disjoint predictions cannot both cover more than half the same reference field.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Two equal fields merge into one perfect outline. What are the scores?
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Two equal fields merge into one perfect outline. What are the scores?
+</summary>
 <p>Suppose each reference field covers four pixels. The prediction covers all eight pixels in one region.</p>
 <p><strong>Field IoU</strong> is 8 / 8 = 1 when we ignore IDs. The merged prediction overlaps each field by 4 / 8 = 0.50. Neither passes our strict threshold, so <strong>instance F1</strong> is zero. <strong>Absolute count error</strong> is |1 − 2| = 1. Try the matching checks in section 6.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 <section id="what-changed-on-the-test-tiles" class="level2">
 <h2 class="anchored" data-anchor-id="what-changed-on-the-test-tiles">What changed on the test tiles?</h2>
@@ -807,6 +810,24 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -930,7 +951,7 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

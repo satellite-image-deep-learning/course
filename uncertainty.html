@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Check whether a classifier gets nine out of ten predictions right when it reports 90% confidence. Decide which tiles to send for review.">
 
 <title>Which predictions need a second look? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -166,6 +167,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Which predictions need a second look? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Check whether a classifier gets nine out of ten predictions right when it reports 90% confidence. Decide which tiles to send for review.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Which predictions need a second look? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Check whether a classifier gets nine out of ten predictions right when it reports 90% confidence. Decide which tiles to send for review.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -362,8 +375,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -587,6 +600,7 @@ window.Quarto = {
   <li><a href="#review" id="toc-review" class="nav-link" data-scroll-target="#review">Which 400 would you check?</a></li>
   <li><a href="#what-can-you-tell-the-person-using-the-map" id="toc-what-can-you-tell-the-person-using-the-map" class="nav-link" data-scroll-target="#what-can-you-tell-the-person-using-the-map">What can you tell the person using the map?</a></li>
   <li><a href="#exercise-with-half-the-review-time" id="toc-exercise-with-half-the-review-time" class="nav-link" data-scroll-target="#exercise-with-half-the-review-time">Exercise with half the review time</a></li>
+  <li><a href="#project-checklist" id="toc-project-checklist" class="nav-link" data-scroll-target="#project-checklist">Take one map from imagery to review</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
   <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -724,18 +738,10 @@ window.Quarto = {
 </div>
 <p>The network got <strong>236 of 277 right both times</strong> (85.20%). With <span class="math inline">\(T = 0.86\)</span>, its mean confidence rose from 79.98% to 85.41%. Scaling brought the estimate closer to the measured accuracy without changing a single predicted label.</p>
 <p>Why doesn’t the blue point near 85% in the reliability diagram show the same result? The diagram groups tiles by each method’s own scores. As scores change, tiles can move into a different interval. Here we kept the group fixed.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check these numbers in the notebook
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check these numbers in the notebook
+</summary>
 <p>Run this after the lab creates <code>clean</code> and <code>y</code>. Use the same filter for all three measurements. Your training run may give slightly different numbers.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>original, prediction <span class="op">=</span> clean[<span class="st">"Single"</span>].<span class="bu">max</span>(<span class="dv">1</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>adjusted <span class="op">=</span> clean[<span class="st">"Scaled"</span>].amax(<span class="dv">1</span>)</span>
@@ -745,9 +751,7 @@ window.Quarto = {
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Original confidence </span><span class="sc">{</span>original[group]<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Adjusted confidence </span><span class="sc">{</span>adjusted[group]<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Observed accuracy </span><span class="sc">{</span>correct<span class="sc">.</span>double()<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss"> (</span><span class="sc">{</span>correct<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>group<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-</div>
+</details>
 <p>A good match in one group can hide a larger gap elsewhere. In the 50–60% interval only 103 of 218 scaled predictions were correct (47.25%) against 54.73% mean confidence.</p>
 <p><strong>Expected calibration error (ECE)</strong> summarises those gaps. Take each absolute gap in percentage points, multiply by the fraction of test tiles in that group and add the results. The 80–90% group contributes about <span class="math inline">\(0.21 \times 277 / 2000 = 0.03\)</span> points. Bin boundaries matter. A single average can also hide poor results for a small class.</p>
 </section>
@@ -920,23 +924,26 @@ window.Quarto = {
 <section id="exercise-with-half-the-review-time" class="level2">
 <h2 class="anchored" data-anchor-id="exercise-with-half-the-review-time">Exercise with half the review time</h2>
 <p>Your team can now inspect only 200 tiles. You want fewer than 15% errors among those accepted automatically. How many errors can remain? Run <code>review(clean["Ensemble"], y, 200)</code> to check the decision.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check your answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your answer
+</summary>
 <p>You accept 1,800 tiles. Exactly 15% would be 270 errors, so the limit is <strong>269</strong>. In this run, 119 of the 439 errors went to review, leaving <strong>320 / 1,800</strong> or 17.8%. The smaller budget misses the target.</p>
 <p>At 400 reviews the observed risk was below 15%. To set a policy, choose the budget or threshold with validation data and check it on an independent sample from the deployment area. Trying budgets on this test set makes it part of your design process.</p>
-</div>
-</div>
-</div>
+</details>
+</section>
+<section id="project-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="project-checklist">Take one map from imagery to review</h2>
+<p>Pick a map someone could use, such as a flood extent map for a local council. The last six labs use different datasets. Apply these checks to your map and keep a short record of each decision.</p>
+<ol type="1">
+<li><a href="./dataset-creation.html">Define the dataset</a>. What counts as flooded? Reserve a separate area or event for the final test.</li>
+<li><a href="./image-preprocessing.html">Prepare the imagery</a>. Record pixel size, band order, units and how you mark missing observations.</li>
+<li><a href="./image-registration.html">Check registration</a>. Measure the offset at landmarks you did not use for alignment.</li>
+<li><a href="./augmentation.html">Test an augmentation</a>. Choose a plausible variation and compare validation results with and without it.</li>
+<li><a href="./prediction.html#rustgis">Export the map</a>. Open it in a GIS. Trace one feature across a tile join and inspect the edges.</li>
+<li><a href="#review">Choose a review rule</a>. Use separate validation data to decide what needs a second look. On the held-out area, report how much of the map you accepted, how often it was wrong and where the errors clustered.</li>
+</ol>
+<p>Give the reader the map, its date and a short statement of where it is safe to rely on the result. Explain when they should check the original imagery.</p>
 </section>
 <section id="further-reading" class="level2">
 <h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
@@ -999,6 +1006,24 @@ Ovadia, Yaniv, Emily Fertig, Jie Ren, et al. 2019. <span>“Can You Trust Your M
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1122,7 +1147,7 @@ Ovadia, Yaniv, Emily Fertig, Jie Ren, et al. 2019. <span>“Can You Trust Your M
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

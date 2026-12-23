@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.">
 
 <title>How do I turn tiled predictions into a map? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -137,6 +138,18 @@ div.csl-indent {
 
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="How do I turn tiled predictions into a map? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="How do I turn tiled predictions into a map? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -333,8 +346,8 @@ div.csl-indent {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -852,7 +865,7 @@ div.csl-indent {
 </section>
 <section id="rustgis" class="level2">
 <h2 class="anchored" data-anchor-id="rustgis">Inspect the map in RustGIS</h2>
-<p>Use the <a href="images/prediction/prediction-map.zip">example ZIP</a> or download <code>prediction-map.zip</code> from the Files panel in Colab. Unzip it on your computer. The following steps use <a href="https://rustgis.app/user-guide/data/">RustGIS desktop</a>.</p>
+<p>Use the <a href="images/prediction/prediction-map.zip">example ZIP</a> or download <code>prediction-map.zip</code> from the Files panel in Colab. Unzip it on your computer. Use <a href="https://github.com/opengeos/RustGIS/releases/tag/v0.12.0">RustGIS desktop 0.12.0</a> and follow the <a href="https://rustgis.app/user-guide/data/">data guide</a>.</p>
 <ol type="1">
 <li>Start a new project. Use <strong>Home → Add Data</strong> to open <code>scene.tif</code>, then <code>scores.tif</code> and <code>field_ids.tif</code>. Add <code>fields.geojson</code> and finally <code>tiles.geojson</code>. For each GeoJSON layer choose <strong>Copy into the project</strong> and <strong>Add</strong> if prompted.</li>
 <li>In <strong>Layers</strong>, untick the ID and score rasters. Select <strong>fields</strong>, open <strong>Style</strong> and choose <strong>No Fill</strong>. Keep <strong>tiles</strong> at the top. The two straight lines mark the original joins. The map looks taller than the notebook plots because the GIS displays the geographic extent and the plots show rows and columns.</li>
@@ -862,7 +875,7 @@ div.csl-indent {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/prediction/rustgis.jpg" class="img-fluid figure-img" alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes." loading="lazy" width="2960" height="1780"></p>
-<figcaption>The cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.</figcaption>
+<figcaption>In this RustGIS 0.9.0 screenshot, the cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.</figcaption>
 </figure>
 </div>
 <p>The mean score summarises pixels inside the outline. It cannot tell you the probability that the entire parcel is correct. If RustGIS marks a raster <strong>changed on disk</strong> as in the screenshot, right-click it and choose <strong>Reload Data</strong> before checking the overlay again.</p>
@@ -884,44 +897,24 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="how-much-overlap-can-we-afford">How much overlap can we afford?</h2>
 <p>A 256 × 256 chip is small enough to hold all the scores in memory. For a large scene, <a href="https://rasterio.readthedocs.io/en/stable/topics/windowed-rw.html">read windows with Rasterio</a>, predict a batch at a time and write rows as soon as no later window can contribute to them. Keep the running sums and weights for unfinished rows. If you also split watershed into blocks, reconcile objects across block edges or the original problem returns.</p>
 <p>In section 11, halve the overlap from 64 to 32 pixels. How many 128-pixel windows will you need? Will the original cross still catch every seam? Compare the linear result with the first run, then decide whether you would use the faster layout.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check your reasoning
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your reasoning
+</summary>
 <p>The stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis give <strong>nine windows instead of sixteen</strong>. The last window extends beyond the source. The number of model calls depends on how many windows you batch together.</p>
 <p>For the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 <section id="would-you-deliver-this-map-in-a-new-district" class="level2">
 <h2 class="anchored" data-anchor-id="would-you-deliver-this-map-in-a-new-district">Would you deliver this map in a new district?</h2>
 <p>A client wants field boundaries for a district you’ve never mapped. Which <a href="./dataset-creation.html#splits">locations would you hold out</a>? How would you <a href="./image-preprocessing.html#reference-grid">check the image grids</a>? Pick a field crossing a tile join in <a href="#rustgis">the GIS example</a> and explain what that check tells you about the new district.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check your decision
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your decision
+</summary>
 <p>Keep entire districts apart and check that no parcel crosses a split. Compare the image grids and inspect stable landmarks before combining the two seasons. In the supplied map, clicking on either side of the join returns field 10. The export has preserved one field across the seam.</p>
 <p>How well would those boundaries match a survey in the new district? The <a href="./instance-segmentation.html">Luxembourg example</a> has 472 parcel IDs in common between the full training and test splits. Compare predictions with independently reviewed boundaries in a held-out district before promising the client a level of accuracy.</p>
-</div>
-</div>
-</div>
+</details>
 <p>Blending overlapping windows can change the scores you deliver. In the <a href="./uncertainty.html">uncertainty and calibration lab</a>, you’ll test confidence against labels and decide which predictions need review.</p>
 </section>
 <section id="further-reading" class="level2">
@@ -935,7 +928,7 @@ div.csl-indent {
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
 <p>The default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need <code>aircraft.pt</code> from the <a href="./object-detection.html">object detection lab</a> or <code>fields.pt</code> from the <a href="./instance-segmentation.html">instance segmentation lab</a>. Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#prediction-and-post-processing-evidence">run record</a> for versions and checks. Independent Colab review and GPU timings are pending.</p>
-<p>NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via <a href="https://fieldsofthe.world/">Fields of The World</a>. Luxembourg reference parcels come from ASTA under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. We inspected the example in RustGIS 0.9.0 on macOS. AI assisted with writing, code, tests and figures.</p>
+<p>NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via <a href="https://fieldsofthe.world/">Fields of The World</a>. Luxembourg reference parcels come from ASTA under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. We captured the desktop view in RustGIS 0.9.0 on macOS and rechecked the five layers and field 10 with the RustGIS 0.12.0 command line. AI assisted with writing, code, tests and figures.</p>
 </section>
 <section id="references" class="level2">
 
@@ -991,6 +984,24 @@ Su, Hao, Shunjun Wei, Min Yan, Chen Wang, Jun Shi, and Xiaoling Zhang. 2019. <sp
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1114,7 +1125,7 @@ Su, Hao, Shunjun Wei, Min Yan, Chen Wang, Jun Shi, and Xiaoling Zhang. 2019. <sp
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

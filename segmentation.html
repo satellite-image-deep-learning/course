@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.">
 
 <title>Where are the buildings? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -137,6 +138,18 @@ div.csl-indent {
 
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Where are the buildings? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Where are the buildings? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -333,8 +346,8 @@ div.csl-indent {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -806,27 +819,17 @@ div.csl-indent {
 <li>Suppose an analyst must review each predicted building. Would you try a higher or lower threshold first? Run the comparison on <strong>validation</strong> chips.</li>
 <li>What would change if you wanted separate building counts instead of total building area?</li>
 </ol>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check your reasoning
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your reasoning
+</summary>
 <p>A shifted prediction would tend to miss the western edge and include extra pixels on the eastern edge. Raising the threshold can remove false positives but may also erode or break up roofs. Compare precision and recall, then inspect whole objects. Counting buildings requires separating adjacent structures. Start with an instance-labelled validation set and measure object-level errors.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 </section>
 <section id="further-viewing-and-code" class="level2">
 <h2 class="anchored" data-anchor-id="further-viewing-and-code">Further viewing and code</h2>
-<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=0I1TOOGfdZ0">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/0I1TOOGfdZ0" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=0I1TOOGfdZ0">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/0I1TOOGfdZ0" title="Satellite image segmentation with Dan Buscombe using the Doodleverse Segmentation Gym" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 <ul>
 <li>The <a href="https://github.com/satellite-image-deep-learning/techniques#segmentation">segmentation collection</a> groups examples by target. Compare a road network with a compact building. A small break can disconnect a road with little effect on IoU.</li>
 <li><a href="https://github.com/kyanchen/buildingextraction/blob/1a3f54ba8356ec466395d1c91c9e3a1dcec81689/README.md">BuildingExtraction</a> documents a transformer approach on WHU. Inspect how it prepares a separate benchmark and reports IoU and F1. Its scores use different data.</li>
@@ -877,6 +880,24 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1000,7 +1021,7 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

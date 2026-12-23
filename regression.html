@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Predict a height in metres for every pixel and check the errors against airborne lidar.">
 
 <title>How tall is the canopy? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -166,6 +167,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="How tall is the canopy? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Predict a height in metres for every pixel and check the errors against airborne lidar.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="How tall is the canopy? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Predict a height in metres for every pixel and check the errors against airborne lidar.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -362,8 +375,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -621,7 +634,7 @@ window.Quarto = {
 </div>
 <p>In <a href="./segmentation.html">semantic segmentation</a> we assigned a category to each pixel. Here we predict a continuous number of metres. This is <strong>pixelwise regression</strong>. By the end you’ll be able to build a height map, measure how much neighbouring pixels help and check whether a low average error holds up for tall trees.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/regression.ipynb" class="btn btn-primary">Open the canopy height lab in Colab</a></p>
-<p>You’ll need basic PyTorch and familiarity with U-Net. Select a fresh GPU runtime and run the cells in order. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.</p>
+<p>You’ll need basic PyTorch and familiarity with U-Net. The U-Net trains for 16 epochs on 192 × 192 crops on GPU or eight epochs on 128 × 128 crops on CPU. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.</p>
 <section id="how-do-we-measure-height-from-above" class="level2">
 <h2 class="anchored" data-anchor-id="how-do-we-measure-height-from-above">How do we measure height from above?</h2>
 <p>Imagine two trees of equal height on opposite sides of a hill. Their tops can have very different elevations. To measure each tree we need a second measurement under its crown.</p>
@@ -790,18 +803,10 @@ h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
 <section id="exercise" class="level2">
 <h2 class="anchored" data-anchor-id="exercise">Exercise</h2>
 <p>Four pixels have reference heights of 0, 20, 25 and missing. Predictions are 2, 17, 18 and 30 m. Calculate MAE, RMSE and bias. Which prediction contributes most to squared error?</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check your calculation
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your calculation
+</summary>
 <p>Keep the genuine zero and drop the missing measurement. The residuals are <span class="math inline">\(+2\)</span>, <span class="math inline">\(-3\)</span> and <span class="math inline">\(-7\)</span> m.</p>
 <ul>
 <li>MAE is <span class="math inline">\((2+3+7)/3 = 4\)</span> m.</li>
@@ -809,9 +814,7 @@ h = z_{\mathrm{surface}} - z_{\mathrm{terrain}} = 152 - 132 = 20\ \mathrm{m}.
 <li>Bias is <span class="math inline">\((2-3-7)/3 \approx -2.67\)</span> m.</li>
 </ul>
 <p>The 25 m crown contributes 49 of the 62 square metres of squared error. Including the missing measurement as zero would invent a 30 m error.</p>
-</div>
-</div>
-</div>
+</details>
 <p><strong>Try a registration error.</strong> Shift the validation heights and masks two pixels east, a distance of 3 m. Drop the uncovered strip and compare the original and shifted errors on the same valid pixels. Look at forest edges first. Which changes more, a pixel inside a uniform field or one beside a tall crown?</p>
 </section>
 <section id="further-reading" class="level2">
@@ -866,6 +869,24 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -989,7 +1010,7 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

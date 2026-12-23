@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.">
 
 <title>How do I align two images of the same place? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -69,9 +70,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,6 +132,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="How do I align two images of the same place? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="How do I align two images of the same place? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -327,8 +340,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -641,27 +654,17 @@ window.Quarto = {
 </div>
 <p><strong>Experiment 1</strong> starts with six visual picks. Choose distinctive points spread across the overlap. A whole row of points on the highway tells you little about distortion away from it. Avoid drifting shadows, moving vehicles, changing shorelines and the tops of tall buildings seen from different directions.</p>
 <p>Use <strong>(x, y) = (column, row)</strong>, with the first pixel centre at (0, 0). The moving image’s point 2 is at (214, 266). Its reference position is (190, 282). Subtract the moving coordinates from the reference coordinates. The correction is <strong>24 pixels left and 16 down</strong>. At 2.5 m per pixel that’s 60 m west and 40 m south on this north-up grid.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Pick your own points in QGIS
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Pick your own points in QGIS
+</summary>
 <ol type="1">
 <li>Open the NAIP reference GeoTIFF from the lab’s <code>data/registration</code> directory. To practise on the deliberately shifted image, save it from Colab with <code>plt.imsave("moving.png", mov)</code> and download the PNG too.</li>
 <li>Choose <strong>Layer → Georeferencer</strong> and open the PNG. Use <strong>Add Point</strong> at a junction, then <strong>From map canvas</strong> to click its partner on the reference. Zoom in and repeat across the image. The reference TIFF includes the two-pixel border, so click the actual junctions.</li>
 <li>In <strong>Transformation Settings</strong> choose first-order polynomial (affine), the reference CRS, bilinear resampling and a new GeoTIFF. Start georeferencing. Toggle the result over the reference and inspect landmarks you left out.</li>
 </ol>
 <p>The <a href="https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/georeferencer.html">QGIS guide</a> explains how to save points and review residuals.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 <section id="how-much-can-the-image-bend" class="level2">
 <h2 class="anchored" data-anchor-id="how-much-can-the-image-bend">How much can the image bend?</h2>
@@ -769,22 +772,12 @@ x' = ax + by + c, \qquad y' = dx + ey + f
 </tbody>
 </table>
 <p>Recovering a planted shift to 20 cm on average <strong>doesn’t establish 20 cm location accuracy</strong>. The starting photographs could already have residual errors. Even a small shift can lower a <a href="./super-resolution.html#what-if-the-images-are-slightly-misaligned">super-resolution score</a> or create <a href="./change-detection.html#stress-test-the-alignment">false building changes</a>.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>What if one click is 60 pixels too far right?
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+What if one click is 60 pixels too far right?
+</summary>
 <p>Predict which rows will change, then run the last notebook cell. Only the manual fit uses those six clicks. Its mean error rises from 0.54 to 19.81 pixels. The other methods never see the mistake.</p>
-</div>
-</div>
-</div>
+</details>
 <p>The notebook now tries a learned RGB matcher. We’ll <a href="#learned">return to experiment 4</a> alongside the learned radar matcher so you can compare which steps the networks replace.</p>
 </section>
 </section>
@@ -935,6 +928,24 @@ Tuzcuoğlu, Önder, Aybora Köksal, Buğra Sofu, Sinan Kalkan, and A. Aydın Ala
   desktop.addEventListener("change", placeToggle);
 })();
 </script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -1056,7 +1067,7 @@ Tuzcuoğlu, Önder, Aybora Köksal, Buğra Sofu, Sinan Kalkan, and A. Aydın Ala
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.">
 
 <title>What kind of land does this image show? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -137,6 +138,18 @@ div.csl-indent {
 
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="What kind of land does this image show? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="What kind of land does this image show? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -333,8 +346,8 @@ div.csl-indent {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -546,6 +559,7 @@ div.csl-indent {
   <li><a href="#example-1.-train-a-cnn-in-plain-pytorch" id="toc-example-1.-train-a-cnn-in-plain-pytorch" class="nav-link active" data-scroll-target="#example-1.-train-a-cnn-in-plain-pytorch">Example 1. Train a CNN in plain PyTorch</a>
   <ul class="collapse">
   <li><a href="#what-is-the-prediction" id="toc-what-is-the-prediction" class="nav-link" data-scroll-target="#what-is-the-prediction">What is the prediction?</a></li>
+  <li><a href="#reading-a-tile" id="toc-reading-a-tile" class="nav-link" data-scroll-target="#reading-a-tile">Read the tile in four steps</a></li>
   <li><a href="#decide-how-to-test-the-model" id="toc-decide-how-to-test-the-model" class="nav-link" data-scroll-target="#decide-how-to-test-the-model">Decide how to test the model</a></li>
   <li><a href="#follow-one-batch" id="toc-follow-one-batch" class="nav-link" data-scroll-target="#follow-one-batch">Follow one batch</a></li>
   <li><a href="#choose-a-checkpoint" id="toc-choose-a-checkpoint" class="nav-link" data-scroll-target="#choose-a-checkpoint">Choose a checkpoint</a></li>
@@ -590,7 +604,7 @@ div.csl-indent {
 
 <p>A motorway runs diagonally across a field. Most pixels show vegetation. If you had to file the entire image under one heading, would you choose <strong>Highway</strong> or <strong>HerbaceousVegetation</strong>?</p>
 <p>That choice matters before you write any code. A transport planner searching for roads and an ecologist measuring grassland could want different answers from the same pixels. In this lesson the dataset supplies one label per tile, and we train a model to predict that label.</p>
-<p>Start with the manual PyTorch loop or jump to <a href="#torchgeo">example 2, comparing RGB and multispectral imagery</a>.</p>
+<p>New to satellite imagery? <a href="#reading-a-tile">Read the tile in four steps</a>. If you already know the PyTorch training loop, jump to <a href="#torchgeo">the multispectral comparison</a>.</p>
 <section id="example-1.-train-a-cnn-in-plain-pytorch" class="level2">
 <h2 class="anchored" data-anchor-id="example-1.-train-a-cnn-in-plain-pytorch">Example 1. Train a CNN in plain PyTorch</h2>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/classification.ipynb" class="btn btn-primary">Open the PyTorch lab in Colab</a></p>
@@ -606,6 +620,15 @@ div.csl-indent {
 </figure>
 </div>
 <p>Look for the regular outlines of fields and the fine texture of rooftops. <strong>Forest</strong> describes a type of cover. <strong>Industrial</strong> describes how an area is used. The latter can require clues from several objects and their surroundings. A single roof may tell you very little.</p>
+</section>
+<section id="reading-a-tile" class="level3">
+<h3 class="anchored" data-anchor-id="reading-a-tile">Read the tile in four steps</h3>
+<ol type="1">
+<li><strong>Check the scale.</strong> The visible Sentinel-2 bands sample the ground every 10 m. A 64-pixel side spans about 640 m. A narrow road may share a pixel with grass.</li>
+<li><strong>Check the bands.</strong> Red, green and blue describe visible colour. Near-infrared can help distinguish vegetation, but you cannot recover that measurement from this JPEG.</li>
+<li><strong>Check the date.</strong> The same field can look green in spring and bare after harvest. Consult the source metadata before interpreting colour as a permanent difference.</li>
+<li><strong>Check the neighbours.</strong> Nearby tiles can include the same road or field. A random split may make a model look better than it will in a new region. See <a href="./dataset-creation.html#splits">how to hold out places and dates</a>.</li>
+</ol>
 </section>
 <section id="decide-how-to-test-the-model" class="level3">
 <h3 class="anchored" data-anchor-id="decide-how-to-test-the-model">Decide how to test the model</h3>
@@ -751,22 +774,12 @@ div.csl-indent {
 <li>A colleague wants to use this classifier to find every highway tile. Calculate Highway recall from the figure. Would you deploy it?</li>
 <li>Why save weights as training progresses instead of keeping the last epoch?</li>
 </ol>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Check your reasoning
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your reasoning
+</summary>
 <p>The Highway row has 11 correct predictions out of 30. At 36.7% recall this model misses 19 highways. It would be a poor choice for finding every road. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 </section>
 </section>
@@ -774,7 +787,7 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="torchgeo">Example 2. Does colour tell the whole story?</h2>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/classification-torchgeo.ipynb" class="btn btn-primary">Open the TorchGeo and Lightning lab in Colab</a></p>
 <p>The first CNN confused crops and other vegetation. Would information beyond visible light help? Before you run this experiment, pick two classes you expect to benefit and write down why.</p>
-<p>Select a GPU runtime in Colab if available. <a href="https://github.com/torchgeo/torchgeo">TorchGeo</a> downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.</p>
+<p>Choose a CPU to compare RGB and all 13 bands once with seed 42, or a GPU to repeat the comparison with three seeds. <a href="https://github.com/torchgeo/torchgeo">TorchGeo</a> downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.</p>
 <p>The two examples now use <strong>exactly the same tile IDs and split assignments</strong>. The notebook reconstructs the first lab’s CSV from the TIFF filenames and checks its SHA-256 digest. This guards against accidentally placing a training tile into the test set. Each class contributes 100 training tiles, 20 validation tiles and 30 test tiles.</p>
 <section id="what-the-frameworks-do" class="level3">
 <h3 class="anchored" data-anchor-id="what-the-frameworks-do">What the frameworks do</h3>
@@ -913,6 +926,24 @@ Helber, Patrick, Benjamin Bischke, Andreas Dengel, and Damian Borth. 2019. <span
   desktop.addEventListener("change", placeToggle);
 })();
 </script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -1034,7 +1065,7 @@ Helber, Patrick, Benjamin Bischke, Andreas Dengel, and Damian Borth. 2019. <span
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

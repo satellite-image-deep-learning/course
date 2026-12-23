@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.">
 
 <title>Can we train a better model without collecting more labels? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -166,6 +167,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Can we train a better model without collecting more labels? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Can we train a better model without collecting more labels? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -362,8 +375,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -627,7 +640,7 @@ window.Quarto = {
 </div>
 <p><strong>Data augmentation</strong> gives the model different views of its training examples. You’ll try five ways to train the same water mapper, test them on an unseen event in Bolivia and see what happens if the near-infrared band goes missing. Then you’ll try a way to use rotated images without retraining.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/augmentation.ipynb" class="btn btn-primary mb-2">Open the augmentation lab in Colab</a></p>
-<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Use a fresh GPU runtime if available. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the <a href="./data-fusion.html">data fusion lab’s</a> cache. CPU runs all five comparisons with a shorter training schedule.</p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the <a href="./data-fusion.html">data fusion lab’s</a> cache. All five runs use ten epochs on 192 × 192 crops on GPU or six epochs on 128 × 128 crops on CPU.</p>
 <section id="geometry" class="level2">
 <h2 class="anchored" data-anchor-id="geometry">What should move with the image?</h2>
 <p>Imagine rotating a EuroSAT tile labelled <em>Forest</em>. You’d still want the <a href="./classification.html">classifier</a> to say <em>Forest</em>. This is <strong>invariance</strong>. Now rotate the river. The water is still water, but the pixels containing it have moved. We want the predicted map to turn by the same amount. This is <strong>equivariance</strong>.</p>
@@ -1007,23 +1020,13 @@ window.Quarto = {
 <section id="exercise-which-bank-is-water" class="level2">
 <h2 class="anchored" data-anchor-id="exercise-which-bank-is-water">Exercise · Which bank is water?</h2>
 <p>A pixel has water probabilities 0.90, 0.42, 0.41 and 0.39 after you undo the four rotations. At a threshold of 0.5, would averaging probabilities and taking a majority vote give the same label? Would repeating the prediction on four copies of the original image give the same benefit?</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check your answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check your answer
+</summary>
 <p>The mean is 2.12 / 4 = 0.53, so the averaged prediction is water. Only one of the four views reaches 0.5. A majority vote would call it land. The average retains information about how confident the model was in each view.</p>
 <p>A deterministic model in evaluation mode gives the same prediction every time you pass it the unchanged input. Even with rotations, a perfectly equivariant model would give four identical maps after you undo the turns. In either case averaging cannot improve the decision.</p>
-</div>
-</div>
-</div>
+</details>
 </section>
 <section id="further-reading" class="level2">
 <h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
@@ -1080,6 +1083,24 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1203,7 +1224,7 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

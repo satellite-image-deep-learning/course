@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Look up satellite imagery, deep learning and evaluation terms with examples from the course, from pixel size to precision, recall and calibration.">
 
 <title>Glossary – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -49,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -111,6 +112,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Glossary – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Look up satellite imagery, deep learning and evaluation terms with examples from the course, from pixel size to precision, recall and calibration.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Glossary – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Look up satellite imagery, deep learning and evaluation terms with examples from the course, from pixel size to precision, recall and calibration.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -307,8 +320,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -517,7 +530,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#imagery-and-evaluation" id="toc-imagery-and-evaluation" class="nav-link active" data-scroll-target="#imagery-and-evaluation">Imagery and evaluation</a></li>
+  <li><a href="#imagery-and-evaluation" id="toc-imagery-and-evaluation" class="nav-link active" data-scroll-target="#imagery-and-evaluation">Imagery and evaluation</a>
+  <ul class="collapse">
+  <li><a href="#measuring-predictions" id="toc-measuring-predictions" class="nav-link" data-scroll-target="#measuring-predictions">Measuring predictions</a></li>
+  </ul></li>
   <li><a href="#from-images-to-maps" id="toc-from-images-to-maps" class="nav-link" data-scroll-target="#from-images-to-maps">From images to maps</a></li>
   <li><a href="#counting-and-measuring" id="toc-counting-and-measuring" class="nav-link" data-scroll-target="#counting-and-measuring">Counting and measuring</a></li>
   <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Time series and embeddings</a></li>
@@ -592,6 +608,21 @@ window.Quarto = {
 <p>Accept some predictions and defer the rest. Coverage is the fraction accepted. Selective risk here is the fraction of accepted predictions that are wrong.</p>
 <p><strong>Confusion matrix</strong></p>
 <p>Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.</p>
+<section id="measuring-predictions" class="level3">
+<h3 class="anchored" data-anchor-id="measuring-predictions">Measuring predictions</h3>
+<p><strong>Precision</strong></p>
+<p>Of the detections we kept, what fraction matched a reference object? In the <a href="./object-detection.html#what-changed-after-training">aircraft test</a>, 79 of 96 reported boxes matched (82.3%). A second box on an already matched plane counts as a false alarm. For a ranked list, see <a href="#precision-at-k">precision at k</a>.</p>
+<p><strong>Recall</strong></p>
+<p>Of the reference objects, what fraction did we find? The <a href="./object-detection.html#what-changed-after-training">aircraft detector</a> found 79 of 88 labelled aircraft (89.8%) and missed nine.</p>
+<p><strong>F1 score</strong></p>
+<p>The harmonic mean of precision and recall. Count each hit twice and divide by twice the hits plus false alarms and misses. For the <a href="./object-detection.html#what-changed-after-training">aircraft detections</a> this gives 158 / (158 + 17 + 9) = 0.859.</p>
+<p><strong>Macro F1</strong></p>
+<p>Calculate F1 separately for each class, then take the simple average. In the <a href="./foundation-models.html#give-each-crop-equal-weight">crop comparison</a> a rare crop counts as much as a common one.</p>
+<p><strong>Mean absolute error (MAE)</strong></p>
+<p>Average the sizes of the errors, ignoring their signs. In a <a href="./regression.html#score-all-128-test-patches">canopy height map</a>, two errors of −1 m and +3 m would give an MAE of 2 m.</p>
+<p><strong>Root mean squared error (RMSE)</strong></p>
+<p>Square the errors, average them, then take the square root. Those same <a href="./regression.html#score-all-128-test-patches">height errors</a> give <span class="math inline">\(\sqrt{(1 + 9)/2} \approx 2.24\)</span> m. Large misses have more influence here than in MAE.</p>
+</section>
 </section>
 <section id="from-images-to-maps" class="level2">
 <h2 class="anchored" data-anchor-id="from-images-to-maps">From images to maps</h2>
@@ -659,8 +690,8 @@ window.Quarto = {
 <p>A model that connects images and text. In the <a href="./vision-language-models.html">image search lab</a>, CLIP represents a phrase and a satellite image as vectors in a shared space.</p>
 <p><strong>Text-to-image retrieval</strong></p>
 <p>Ranking existing images by how well they match a written query. A search for “a river” returns a shortlist of tiles. You still have to check whether the feature is present.</p>
-<p><strong>Precision at k</strong></p>
-<p>The fraction of the first <span class="math inline">\(k\)</span> results that are relevant. If six of the first ten match the request, precision at ten is 0.6.</p>
+<p><span id="precision-at-k"><strong>Precision at k</strong></span></p>
+<p>The fraction of the <a href="./vision-language-models.html#look-beyond-the-first-page">first <span class="math inline">\(k\)</span> search results</a> that are relevant. If six of the first ten match the request, precision at ten is 0.6.</p>
 <p><strong>Average precision (retrieval)</strong></p>
 <p>Average the precision at each rank where a relevant item appears, using the full list. Moving a relevant image nearer the top can improve this score even when the same ten images are on the first page.</p>
 </section>
@@ -771,6 +802,24 @@ window.Quarto = {
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -894,7 +943,7 @@ window.Quarto = {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

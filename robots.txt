@@ -1,0 +1,1 @@
+Sitemap: https://satellite-image-deep-learning.github.io/course/sitemap.xml

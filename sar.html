@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.">
 
 <title>Where is the water when clouds hide the ground? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,9 +105,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -166,6 +167,18 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Where is the water when clouds hide the ground? – Deep learning with satellite &amp; aerial imagery">
+<meta property="og:description" content="Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Where is the water when clouds hide the ground? – Deep learning with satellite &amp; aerial imagery">
+<meta name="twitter:description" content="Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -362,8 +375,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -633,7 +646,7 @@ window.Quarto = {
 </div>
 <p>We’ll use <strong>synthetic aperture radar</strong> (SAR) to map water during flood events. You’ll learn to read Sentinel-1’s two polarisation channels, prepare decibel measurements for a network and test whether a second channel improves a water map.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/sar.ipynb" class="btn btn-primary">Open the Sentinel-1 lab in Colab</a></p>
-<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Use a fresh GPU runtime if available. The shorter training schedule runs on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.</p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Each network trains for 12 epochs on 256 × 256 crops on GPU or six epochs on 128 × 128 crops on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.</p>
 <section id="what-makes-a-pixel-bright" class="level2">
 <h2 class="anchored" data-anchor-id="what-makes-a-pixel-bright">What makes a pixel bright?</h2>
 <p>An optical sensor such as Sentinel-2 measures reflected sunlight. Sentinel-1 sends its own C-band microwave pulses and listens for echoes. It works at night and through most cloud. The antenna looks sideways. Combining echoes acquired from successive positions along the orbit creates a much longer effective antenna, the <em>synthetic aperture</em>.</p>
@@ -643,7 +656,7 @@ window.Quarto = {
 <li><strong>Vegetation</strong> scatters energy among leaves, branches and stems. The returning wave can have a different polarisation.</li>
 <li><strong>Double bounce</strong> occurs when a pulse reflects off two surfaces, such as water and a wall or upright trunk. Flooding can increase the return.</li>
 </ul>
-<p>A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (<em>foreshortening</em>). On a steep slope the top can appear closer than the foot (<em>layover</em>). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. See <a href="https://airsar.jpl.nasa.gov/documents/genairsar/radar.html">NASA’s radar interpretation guide</a>.</p>
+<p>A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (<em>foreshortening</em>). On a steep slope the top can appear closer than the foot (<em>layover</em>). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. Compare the three slopes in <a href="https://step.esa.int/docs/tutorials/S1TBX%20SAR%20Basics%20Tutorial.pdf#page=9">figure 11 of ESA’s SAR Basics tutorial</a>.</p>
 </section>
 <section id="read-both-letters" class="level2">
 <h2 class="anchored" data-anchor-id="read-both-letters">Read both letters</h2>
@@ -1010,23 +1023,13 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <section id="exercise" class="level2">
 <h2 class="anchored" data-anchor-id="exercise">Exercise</h2>
 <p>A pixel has VV of −12 dB and VH of −18 dB. What is its linear VV/VH power ratio? Would either threshold predict water? What if both returns fell by 10 dB?</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check the ratio and the decisions
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<details class="course-answer">
+<summary>
+Check the ratio and the decisions
+</summary>
 <p>The difference is <span class="math inline">\(-12 - (-18) = 6\)</span> dB. The linear ratio is <span class="math inline">\(10^{6/10} \approx 3.98\)</span>. Neither measurement is below its water cutoff.</p>
 <p>After the change, VV is −22 dB and VH is −28 dB. Both rules now predict water. The ratio is still 3.98. Relying on the ratio alone would discard the change in absolute brightness.</p>
-</div>
-</div>
-</div>
+</details>
 <p><strong>Try it on validation.</strong> Find a chip where the two thresholds disagree. Mark pixels where only one rule predicts water and inspect them alongside the reference. How many lie along banks? A third input channel containing VV minus VH would make the contrast explicit, but it carries no additional measurement.</p>
 </section>
 <section id="is-this-newly-flooded-land" class="level2">
@@ -1037,12 +1040,12 @@ D = 10\log_{10}(P), \qquad P = 10^{D/10}.
 <h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
 <li><a href="https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html">Sen1Floods11 paper</a> describes the hand and weak labels. We use only the hand-labelled splits.</li>
-<li><a href="https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf">JRC global flood monitoring report</a> examines how wind, vegetation and imaging geometry complicate radar water mapping.</li>
+<li><a href="https://global-flood.emergency.copernicus.eu/technical-information/glofas-gfm">Copernicus Global Flood Monitoring</a> explains why its Sentinel-1 flood maps include advisory flags for conditions such as wind, snow and dry soil.</li>
 <li><a href="https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection">ETCI flood segmentation</a> explores using model predictions to label extra training data. Consider which false positives could be reinforced.</li>
 <li><a href="https://github.com/taylor-millin-reade/Flood-Mapping">Flood-Mapping</a> compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.</li>
 </ul>
 <p>For a longer introduction to interpreting radar imagery, watch Iain Woodhouse on <em>Minds Behind Maps</em>.</p>
-<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=WaY8e7YqaWI">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/WaY8e7YqaWI" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
+<div class="quarto-video ratio ratio-16x9"><a href="https://www.youtube.com/watch?v=WaY8e7YqaWI">Watch on YouTube</a><template class="youtube-player"><iframe loading="lazy" data-external="1" src="https://www.youtube.com/embed/WaY8e7YqaWI" title="Understanding radar with Iain Woodhouse on Minds Behind Maps" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></template></div>
 </section>
 <section id="run-notes-and-credits" class="level2">
 <h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
@@ -1088,6 +1091,24 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1211,7 +1232,7 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

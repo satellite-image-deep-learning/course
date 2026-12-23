@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Train a land-cover classifier, map buildings and floods, and test which predictions you can trust in 21 worked chapters and 23 runnable notebooks.">
 
 <title>Welcome – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -49,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +83,18 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Deep learning with satellite and aerial imagery">
+<meta property="og:description" content="Train a land-cover classifier, map buildings and floods, and test which predictions you can trust in 21 worked chapters and 23 runnable notebooks.">
+<meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
+<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Deep learning with satellite and aerial imagery">
+<meta name="twitter:description" content="Train a land-cover classifier, map buildings and floods, and test which predictions you can trust in 21 worked chapters and 23 runnable notebooks.">
+<meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
+<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="nav-sidebar floating fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -278,8 +291,8 @@ ul.task-list li input[type="checkbox"] {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="Course home" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
@@ -511,9 +524,14 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="./classification.html" class="btn btn-primary mb-2 me-1">Start chapter 1</a> <a href="#course-guide" class="btn btn-outline-primary mb-2">Find a question</a></p>
 <section id="how-to-use-the-course" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-use-the-course">How to use the course</h2>
-<p><strong>Working through the course in order?</strong> You’ll need basic Python and some familiarity with tensors. Start with a single land-cover label for each image. Then map individual building pixels and compare two dates to see which buildings changed. Later chapters build on these skills to follow crops through a season and combine radar and optical imagery.</p>
-<p><strong>Already have a project in mind?</strong> The <a href="#working-on-your-own-project">final six chapters</a> cover dataset design, image preprocessing, registration, augmentation, making a map and checking model confidence. Each chapter stands on its own, with a worked example, a notebook and an exercise.</p>
-<p><strong>Ready to experiment?</strong> The <a href="./classification.html">first lab</a> walks through a plain PyTorch training loop on CPU with a 95 MB download. The <a href="./classification.html#torchgeo">second lab</a> introduces TorchGeo and Lightning and downloads 2.07 GB. You’ll compare RGB with all 13 Sentinel-2 bands on the same tiles. You can follow the figures and results without installing anything. Keep the <a href="./glossary.html">glossary</a> handy as you go.</p>
+<p><strong>Start with your first model.</strong> If you know basic Python and tensors, <a href="./classification.html">chapter 1</a> takes you from an image to a land-cover label. The first lab runs on CPU with a 95 MB download and walks through a PyTorch training loop. Then <a href="./classification.html#torchgeo">compare RGB with all 13 Sentinel-2 bands</a> using TorchGeo and Lightning (2.07 GB).</p>
+<p><strong>Start with a map.</strong> <a href="./prediction.html#rustgis">Open the finished map in chapter 20</a> and check whether a field stays intact across a tile boundary. To make the map yourself, run the lab on CPU with saved predictions (about 8 MB plus packages). You can skip training entirely.</p>
+</section>
+<section id="getting-started" class="level2">
+<h2 class="anchored" data-anchor-id="getting-started">Before you run a lab</h2>
+<p>You can follow the figures and results in your browser. To experiment, open the chapter’s notebook in a fresh Colab runtime, choose the suggested hardware and run the cells in order. Download any files you want to keep before ending the session.</p>
+<p>Allow extra disk space for packages and unpacked data. Results vary with hardware and training. Some GPU runs use more data. Check the chapter’s run notes when comparing your results. The <a href="https://github.com/satellite-image-deep-learning/course/tree/main/notebooks#how-long-should-i-allow">notebook guide</a> lists measured CPU times including setup. Independent Colab checks are still pending.</p>
+<p>Use the <a href="./glossary.html">glossary</a> as you go, or jump to the <a href="./uncertainty.html#project-checklist">six steps for your own mapping project</a>.</p>
 </section>
 <section id="course-guide" class="level2">
 <h2 class="anchored" data-anchor-id="course-guide">Find a question</h2>
@@ -528,7 +546,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="counting-and-measuring" class="level3">
 <h3 class="anchored" data-anchor-id="counting-and-measuring">Counting and measuring</h3>
 <ol start="4" type="1">
-<li><a href="./object-detection.html"><strong>How many aircraft are parked here?</strong></a> Avoid counting the same aircraft twice and see when a <a href="./object-detection.html#rotated-boxes">rotated box</a> helps.</li>
+<li><a href="./object-detection.html"><strong>How many aircraft are parked here?</strong></a> Avoid counting the same aircraft twice and compare <a href="./object-detection.html#rotated-boxes">rotated boxes</a> around a ship and a jet.</li>
 <li><a href="./instance-segmentation.html"><strong>Where does one field end and another begin?</strong></a> Separate touching fields with watershed and turn each field into a polygon.</li>
 <li><a href="./regression.html"><strong>How tall is the canopy?</strong></a> Predict a height in metres for every pixel and check the errors against airborne lidar.</li>
 </ol>
@@ -537,7 +555,7 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="crops-through-time">Time series and embeddings</h3>
 <ol start="7" type="1">
 <li><a href="./time-series.html"><strong>Which crop is growing here?</strong></a> Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.</li>
-<li><a href="./foundation-models.html"><strong>How many labelled fields do we need?</strong></a> Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.</li>
+<li><a href="./foundation-models.html"><strong>How many labelled fields do we need?</strong></a> Reuse features from the OlmoEarth foundation model and measure how macro F1 changes as you collect more labels.</li>
 <li><a href="./active-learning.html"><strong>Which fields should we label next?</strong></a> Spend the same survey budget four ways, then export ten fields for review in RustGIS.</li>
 <li><a href="./vision-language-models.html"><strong>Can I search satellite images with words?</strong></a> Describe a scene, compare CLIP and RemoteCLIP and check which results you’d keep.</li>
 </ol>
@@ -559,7 +577,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="working-on-your-own-project" class="level3">
 <h3 class="anchored" data-anchor-id="working-on-your-own-project">Working on your own project</h3>
-<p>Follow the six labs from collecting data to checking which predictions need a second look.</p>
+<p>These six labs use different datasets. Apply the same questions to one map of your own.</p>
 <ol start="16" type="1">
 <li><a href="./dataset-creation.html"><strong>How do I build a dataset I can trust?</strong></a> Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.</li>
 <li><a href="./image-preprocessing.html"><strong>Can I stack these images?</strong></a> Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.</li>
@@ -603,6 +621,24 @@ ul.task-list li input[type="checkbox"] {
   const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
   placeToggle();
   desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script>
+(() => {
+  // A keyboard user can pan a wide table or equation with the arrow keys.
+  // Keep it out of the tab order when the whole thing fits.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      // Ignore a one-pixel difference from rounding fractional column widths.
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+  document.querySelectorAll("main table.table, main .math.display")
+    .forEach(element => observer.observe(element));
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -726,7 +762,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/satellite-image-deep-learning\.github\.io\/course\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
