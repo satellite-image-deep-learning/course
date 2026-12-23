@@ -187,6 +187,13 @@ canopy-*.tif
 /canopy-*.png
 /notebooks/canopy-*.png
 
+# Active learning lab
+active-results/
+/field-review.zip
+/notebooks/field-review.zip
+/reviewed.geojson
+/notebooks/reviewed.geojson
+
 # OlmoEarth lab
 olmo-fields.npz
 /olmo-*.png

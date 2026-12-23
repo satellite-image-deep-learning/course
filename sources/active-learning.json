@@ -1,0 +1,76 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Active learning",
+  "pattern": "DIAL|AL4EO|whales",
+  "items": [
+    {
+      "line": 3379,
+      "entry": "🟡 [DIAL](https://github.com/alteia-ai/DIAL) -> DIAL: Deep Interactive and Active Learning for Semantic Segmentation in Remote Sensing · *Labels and evaluation list per training stage unclear.*",
+      "links": [
+        "https://github.com/alteia-ai/DIAL"
+      ],
+      "assessments": [
+        {
+          "Repository": "alteia-ai/dial",
+          "Rating": "Yellow",
+          "Experiment": "DIAL — DIAL: Deep Interactive and Active Learning for Semantic Segmentation in Remote Sensing",
+          "Reason": "Match the prepared labels and evaluation list to the selected training stage.",
+          "Date": "2026-12-15",
+          "Revision": "3750a5720020a51cd3e2ca33a0ae486059cef1da",
+          "Source": "https://github.com/alteia-ai/dial/blob/3750a5720020a51cd3e2ca33a0ae486059cef1da/README.md",
+          "Related passage": "https://github.com/alteia-ai/dial/blob/3750a5720020a51cd3e2ca33a0ae486059cef1da/README.md#L29",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/alteia-ai/dial/blob/3750a5720020a51cd3e2ca33a0ae486059cef1da/LICENSE",
+          "Reuse notes": "Check possible conflict between the named licence and additional use restrictions.",
+          "Terms source": "https://github.com/alteia-ai/dial/blob/3750a5720020a51cd3e2ca33a0ae486059cef1da/README.md#L44"
+        }
+      ]
+    },
+    {
+      "line": 3381,
+      "entry": "🟡 [whales](https://github.com/microsoft/whales) -> An active learning pipeline for identifying whales in high-resolution satellite imagery, by Microsoft · *Survey sample and held-out animal labels unclear.*",
+      "links": [
+        "https://github.com/microsoft/whales"
+      ],
+      "assessments": [
+        {
+          "Repository": "microsoft/whales",
+          "Rating": "Yellow",
+          "Experiment": "whales — An active learning pipeline for identifying whales in high-resolution satellite imagery, by Microsoft",
+          "Reason": "Recover the survey sample and held-out animal annotations.",
+          "Date": "2026-12-15",
+          "Revision": "10a6d5c1369f2924473c481803d03918a53cc8a9",
+          "Source": "https://github.com/microsoft/whales/blob/10a6d5c1369f2924473c481803d03918a53cc8a9/README.md",
+          "Related passage": "https://github.com/microsoft/whales/blob/10a6d5c1369f2924473c481803d03918a53cc8a9/README.md#L46",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/microsoft/whales/blob/10a6d5c1369f2924473c481803d03918a53cc8a9/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3383,
+      "entry": "🟡 [AL4EO](https://github.com/Romain3Ch216/AL4EO) -> a QGIS plug-in to run Active Learning techniques on Earth observation data · *Learning curve split and acquisition settings unclear.*",
+      "links": [
+        "https://github.com/Romain3Ch216/AL4EO"
+      ],
+      "assessments": [
+        {
+          "Repository": "romain3ch216/al4eo",
+          "Rating": "Yellow",
+          "Experiment": "AL4EO active learning on Pavia University",
+          "Reason": "The benchmark branch requires a named split. Identify the split and acquisition settings for the reported learning curve.",
+          "Date": "2026-12-15",
+          "Revision": "2f5f70ec4cfdfa1f9d4c9855b07e5b7efbce37e5",
+          "Source": "https://github.com/romain3ch216/al4eo/blob/2f5f70ec4cfdfa1f9d4c9855b07e5b7efbce37e5/README.md#L107",
+          "Related passage": "https://github.com/romain3ch216/al4eo/blob/2f5f70ec4cfdfa1f9d4c9855b07e5b7efbce37e5/README.md#L112",
+          "Code licence indicator": "GPL-3.0",
+          "Licence source": "https://github.com/romain3ch216/al4eo/blob/2f5f70ec4cfdfa1f9d4c9855b07e5b7efbce37e5/License.txt",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}

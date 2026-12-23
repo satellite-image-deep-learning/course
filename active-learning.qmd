@@ -1,0 +1,178 @@
+---
+title: "Which fields should we label next?"
+subtitle: "Active learning with Sentinel-2, PASTIS100 and OlmoEarth"
+toc: true
+---
+
+You’re mapping crops in northern France. You have field boundaries, a season of satellite images and 30 confirmed crop labels. A colleague can check ten more fields this week. Which ten would you send?
+
+![Would you visit the narrow strip on the left or the field partly obscured in July? The bars show the model’s crop probabilities before the visit. The yellow lines mark known field boundaries.](images/active-learning/choices.png){fig-alt="April and July Sentinel-2 images of three fields. For the strip on the left, no crop gets more than 30 percent probability. The classifier favours meadow for the other two fields."}
+
+Look at the left column. The strip changes from green to brown between April and July. The model gives maize about 0.30 probability and meadow 0.21. Several other crops are still in contention. In the middle column a bright cloud obscures much of the July view, yet the model gives meadow 0.97. It saw eight dates, including six we haven’t shown.
+
+**Active learning** puts the model to work choosing examples for someone to label. You’ll compare four ways to spend the same survey budget, see how much the starting labels matter and send a batch to RustGIS for review.
+
+[Open the active learning lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/active-learning.ipynb){.btn .btn-primary .mb-2 .me-1} [Download the review pack](images/active-learning/field-review.zip){.btn .btn-outline-primary .mb-2 download="field-review.zip"}
+
+Start with Python and basic classification. The notebook runs on CPU or GPU. Allow 6 GB of disk space plus packages. A fresh run downloads 2.04 GB of data and 107 MB of weights. If you only want to try the survey workflow, [open the example in RustGIS](#rustgis).
+
+## What does one label buy?
+
+In the [foundation models chapter](foundation-models.qmd) we could request ten examples of every crop. That’s useful for comparing models. In the field, finding the tenth spring barley parcel might mean visiting dozens of farms.
+
+Here we start with 30 random fields. One label buys the crop identity of **one field in one season**. The people who prepared [PASTIS-R](https://github.com/VSainteuf/pastis-benchmark) already did the labelling [@garnot2022]. We can replay a survey by hiding their answers and revealing a crop only when a strategy requests that field.
+
+We use TorchGeo’s [PASTIS100 subset](https://huggingface.co/datasets/torchgeo/PASTIS-R-100). A field means the part of a parcel inside a 128 × 128 pixel patch. Each patch covers 1.28 km on a side. The identifier `10007-28` means instance 28 within patch 10007. Another patch can have its own instance 28.
+
+| Fold | Fields | How we use them |
+|:--|--:|:--|
+| 1–3 | 1,430 | Draw 30 initial labels and choose new fields from the remaining 1,400. |
+| 4 | 792 | Track progress after every round. |
+| 5 | 717 | Compare all four methods once the budget reaches 90. |
+
+We used the reference labels to construct a **six-crop benchmark**. We kept field fragments with at least 16 pixels and a single crop code for meadow, winter wheat, maize, winter barley, winter rapeseed or spring barley. A real survey would need a way to record other crops and mixed fields. The budget here excludes boundary collection, this initial filtering and the labels needed for independent evaluation.
+
+Keep entire patches together when splitting. A neighbouring field could share the same soil, weather and acquisition conditions. Even a [spatial split](dataset-creation.qmd#splits) needs care if a field crosses a patch boundary.
+
+## Train once or train every round?
+
+The expensive part runs once. **Encode each patch once** passes eight Sentinel-2 dates from October 2018 to August 2019 through Ai2’s frozen OlmoEarth v1.2 Tiny encoder [@olmoearth12]. We use the same band approximations as the [foundation models lab](foundation-models.qmd). B02 stands in for the missing B01, and B8A for B09.
+
+Average the features across dates, then weight each feature cell by how much of the field falls inside it. The result is a 192-number **embedding** per field. The training pool fits in a matrix of shape `[1430, 192]`.
+
+The cheap part runs every round. Fit a scaler and logistic regression classifier on the 30 labelled rows. Predict probabilities for the 1,400 remaining rows. Request ten labels, remove those rows from the available pool and fit again on 40 rows. Repeat until you have **30 + 6 × 10 = 90 labels**.
+
+In **Spend the same budget four ways**, the classifier learns from `oracle[bought]`. The array called `oracle` stands in for the survey team. The selection function receives the current model and the indices already bought. It can inspect the unlabelled embeddings but never the answers.
+
+## Four ways to choose ten fields {#strategies}
+
+### 1. Pick at random
+
+Sample ten different fields uniformly without replacement. Random choice is inexpensive and gives fields a chance to be seen even when the model is confidently wrong. It’s the baseline an active strategy has to beat.
+
+### 2. Ask where the model is unsure
+
+**Predictive entropy** measures how spread out the model’s probabilities are. For two crops, a 50–50 prediction has higher entropy than a 99–1 prediction. The same idea works with six classes.
+
+$$
+H(p) = -\sum_c p_c \log p_c
+$$
+
+In **Which ten would you visit?**, each row of `probs` contains the probabilities of the crops the model has seen. We use natural logarithms, so the units are called *nats*. The small lower bound avoids taking the logarithm of zero.
+
+```python
+def entropy(p):
+    return -(p * np.log(np.maximum(p, 1e-15))).sum(axis=1)
+
+ranking = np.argsort(-entropy(probs))
+queue = available[ranking[:10]]
+```
+
+The opening strip scores 1.630. For six equally likely crops the score would be $\log(6) \approx 1.792$. The right-hand field scores just 0.002. We ask about the strip first.
+
+There’s a blind spot. In one of our ten starts, the first 30 fields contained **no winter barley**. Until someone supplies an example, this classifier can only distribute its probability among the other five classes. It could give a winter barley field a confident but wrong label. Entropy alone cannot tell you that a class is missing.
+
+### 3. Look for a different example
+
+Suppose the ten most uncertain fields all look like the same strip of farmland. How much will you learn from the tenth answer?
+
+**Diversity sampling** asks which field is least like those you’ve already chosen. We use a greedy version of the core-set idea [@sener2018]. For each candidate, find the most similar labelled field using cosine similarity. Convert that similarity to a distance by subtracting it from one.
+
+| Candidate | Similarity to nearest labelled field | Distance |
+|:--|--:|--:|
+| A | 0.98 | 0.02 |
+| B | 0.71 | 0.29 |
+| C | 0.74 | 0.26 |
+
+Pick B. Now include B among the examples covered before choosing the second field. If C is very similar to B it could drop to the bottom of the list. We can update the distances straight away, before the reviewer sends back any crop names.
+
+This strategy can spend a scarce label on an unusual cloud, a tiny fragment or an odd field edge. An unusual embedding might tell us little about the boundary between two common crops.
+
+### 4. Combine uncertainty and diversity
+
+The **hybrid** rule takes the 50 highest-entropy candidates and picks ten from that shortlist using the same diversity rule. It can avoid asking a batch of almost identical questions. The shortlist size is a design choice. A shortlist of ten gives exactly the entropy batch, possibly in a different order.
+
+## Did the extra effort pay off? {#results}
+
+We used ten random starts. Within each start all four strategies received identical initial labels, embeddings and evaluation fields. Each strategy then earned its own training set through the choices it made.
+
+We score each crop separately using F1, the harmonic mean of precision and recall. Then we average the six scores. This **macro F1** gives spring barley the same weight as meadow even though the test fold contains only 29 spring barley fields alongside 325 meadows.
+
+![On the left, compare strategies at the same label budget. The bands show one standard deviation across starting sets. On the right, each bar compares entropy with random sampling from the same 30 starting fields.](images/active-learning/curves.png){fig-alt="All methods start at 0.693 validation macro F1. At 60 labels entropy and hybrid reach about 0.812. Entropy beats random in all ten paired starts, by very different amounts."}
+
+| Strategy | 30 labels | 60 labels | 90 labels |
+|:--|--:|--:|--:|
+| Random | 0.693 | 0.737 | 0.793 |
+| Entropy | 0.693 | 0.812 | 0.846 |
+| Diversity | 0.693 | 0.711 | 0.767 |
+| Hybrid | 0.693 | 0.812 | 0.844 |
+
+These are **validation** results. With 60 labels, entropy beat random sampling in all ten paired runs. Its mean score also exceeded the random baseline with 90 labels. Look at the right panel before budgeting 30 fewer visits. The gain in one run was barely visible.
+
+### Hold back a final check
+
+We used the validation curves to explore this question. We fixed the final comparison at 90 labels and evaluated the four strategies on fold 5. The last column counts wins against random sampling at the same budget and starting set.
+
+| Strategy | Mean test macro F1 | Standard deviation | Wins out of 10 |
+|:--|--:|--:|--:|
+| Random | 0.789 | 0.065 | — |
+| Entropy | 0.854 | 0.024 | 9 |
+| Diversity | 0.764 | 0.066 | 3 |
+| Hybrid | **0.873** | 0.027 | 9 |
+
+The hybrid had the highest mean on the test patches. Entropy was slightly ahead on validation at 90 labels. I’d take both forward to a second region. The ten runs vary the initial labels, but all ten share the same evaluation landscape and growing season.
+
+## Ten labels can mean ten journeys
+
+![The first ten requests from the same starting set. Grey dots are training patch centres. A larger ring means the team can check two fields at one location.](images/active-learning/visits.png){fig-alt="Maps of northern France in UTM coordinates. Random and entropy each request ten fields across eight patches. Diversity covers nine patches and the hybrid covers ten."}
+
+The hybrid and entropy batches share only two fields even though both start with the same ranking. Entropy sends the team to eight patches. The hybrid sends it to ten. Diversity in embedding space tells us how different the **measurements** are. It says nothing about the distance between farm gates.
+
+If someone can label fields from existing records, charging per label might be reasonable. If the work involves travel, record the places visited and time spent too. You could restrict each round to a survey district or ask for several fields near a high-priority stop. Evaluate the resulting accuracy at the same cost.
+
+## Review the first batch in RustGIS {#rustgis}
+
+For this walkthrough, go back to the first 30 labels. We export the ten highest-entropy requests from seed 0. The reviewer gets outlines and images without model guesses or reference crop names. That leaves them free to make an independent judgement.
+
+![Two of the ten requests lie on the same patch near the coast. Toggle between April and July. The narrow northern strip is the high-entropy field from the opening figure.](images/active-learning/review.png){fig-alt="Two RGB views of patch 10007. The northern parcel 10007-28 sits directly above 10007-22. The yellow boundaries stay in place as the colours change."}
+
+1. Unzip the [example review pack](images/active-learning/field-review.zip) or download `field-review.zip` from the Colab Files panel. The example contains ten polygons and two [Sentinel-2 views](image-preprocessing.qmd) for each of eight patches.
+2. In [RustGIS 0.12.0](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0), use **Home → Add Data** to open `10007-2019-04-22.tif`, then `10007-2019-07-16.tif`. Add `fields.geojson` last. Choose **Copy into the project** if prompted.
+3. Zoom to the **raster** layer. The full vector layer spans eight locations, so zooming to all the polygons can make the individual fields hard to see. Keep the fields layer on top and choose **Style → No Fill**. Toggle July off and on.
+4. Select **fields** and use **Home → Identify** on the northern strip. Look for `field_id` **10007-28** and `crop` **pending**. The strip below it is **10007-22**. The two records need separate answers.
+5. In the [attribute table](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md), double-click a `crop` cell. Use the exact name from `README.txt` only when you have independent evidence for the 2019 crop. Enter `unsure` when the evidence is inconclusive. Leave unreviewed fields as `pending`. Keep the IDs unchanged.
+6. Clear any selection and use **Export Features** to save the whole layer as `reviewed.geojson`. If you generated the pack yourself, upload the file beside the notebook and rerun **Bring back the labels**. The cell matches IDs even if you sorted the table. It adds only the confirmed answers to the original 30.
+
+Use the pack from your own run for the return trip. Small differences in encoder output can change the ranking. A file with a missing, duplicated or unexpected ID stops the import. The optional manual update stays separate from the four simulated campaigns.
+
+### Check the grid before sending a team
+
+The patch corners in the metadata use Lambert-93. The squares look slightly tilted in that coordinate system. Using their bounding rectangles as image grids would place some pixels on the wrong side of a boundary.
+
+In **Recover the image grid**, we transform the corners back to the tile’s native UTM zone 30N and check that each side spans 1,280 m. The GeoTIFFs use that 10 m grid. The GeoJSON outlines use longitude and latitude. We read the exported outlines back, [rasterise them](dataset-creation.qmd#annotate) and check every pixel against its original instance mask. All ten matched in this run. That checks our conversion. It cannot verify the original survey boundaries.
+
+## Exercise · Is the hybrid worth two more stops?
+
+Suppose reaching a patch costs 20 minutes and checking a field takes five minutes. A team can spend four hours on the first round. Which of the entropy and hybrid batches in the map fits? How would you change the comparison?
+
+::: {.callout-note collapse="true"}
+## Check your answer
+
+The entropy batch takes $8 \times 20 + 10 \times 5 = 210$ minutes. The hybrid takes $10 \times 20 + 10 \times 5 = 250$ minutes, ten minutes beyond the allowance.
+
+We compared the two strategies at equal numbers of labels. For a four-hour survey, stop each policy at 240 minutes and plot validation macro F1 against time. Reordering a route may help if travel times vary. Under our simple assumption, you must visit fewer places or inspect fewer fields.
+:::
+
+## Further reading
+
+- [Sener and Savarese](https://arxiv.org/abs/1708.00489) explain the motivation for selecting examples that cover a representation space. Our greedy cosine-distance rule is a small illustration.
+- [DIAL](https://github.com/alteia-ai/DIAL) combines active learning and interactive segmentation. A reviewer can improve part of a mask instead of returning one class per field.
+- [Microsoft’s whale detection pipeline](https://github.com/microsoft/whales) applies active learning to finding rare objects in aerial imagery. [AL4EO](https://github.com/Romain3Ch216/AL4EO) takes the workflow into QGIS. These projects appear in the [techniques collection](https://github.com/satellite-image-deep-learning/techniques#active-learning). We haven’t reproduced their experiments.
+
+## Run notes and credits
+
+The local CPU run took 65 seconds with packages, PASTIS100 and weights cached. Encoding took 46 seconds and the four selection strategies together took about two seconds across ten starts. A fresh Colab download takes additional time. Independent review and GPU timing are pending. Please record the device, elapsed time and scores when reviewing the notebook.
+
+Contains modified Copernicus Sentinel data (2018–2019). PASTIS-R by Vivien Sainte Fare Garnot and Loic Landrieu is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ai2 supplied OlmoEarth v1.2 Tiny. Follow the [OlmoEarth Artifact License](images/foundation-models/OlmoEarth-Artifact-License.txt) and require Section 2 restrictions in downstream distributions of derivatives. See the [figure and data credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/active-learning/ATTRIBUTION.md) and [reproduction notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#active-learning-evidence). AI assisted with research, writing, code and figures.
+
+## References
