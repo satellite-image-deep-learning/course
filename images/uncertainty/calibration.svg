@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 365" font-family="system-ui, sans-serif" fill="#193449" font-size="19">
+  <title>Temperature scaling moves confidence closer to measured accuracy</title>
+  <desc>On the same 277 tiles, the mean confidence increases from 79.98% to 85.41%. The observed accuracy stays at 85.20%, with 236 correct labels. The original estimate is 5.22 percentage points low. The adjusted estimate is 0.21 points high.</desc>
+  <rect width="900" height="365" fill="#f4f7fa" rx="12"/>
+  <text x="26" y="41" font-weight="700" font-size="24">Same 277 tiles, same 236 correct predictions</text>
+
+  <!-- Both rows use the same scale. 75% starts at x=240, with 40 units per percentage point. -->
+  <g stroke="#d1dce5" stroke-width="1.5">
+    <path d="M240 106V306 M440 106V306 M640 106V306 M840 106V306"/>
+    <path d="M240 151H312 M648 151H840 M240 255H648 M780 255H840"/>
+  </g>
+  <path d="M647.94 96V306" stroke="#007268" stroke-width="3" stroke-dasharray="7 5"/>
+  <text x="647.94" y="83" text-anchor="middle" fill="#006b62" font-weight="700" font-size="20">Observed accuracy 85.20%</text>
+  <g font-size="18" fill="#455e72" text-anchor="middle">
+    <text x="240" y="336">75%</text>
+    <text x="440" y="336">80%</text>
+    <text x="640" y="336">85%</text>
+    <text x="840" y="336">90%</text>
+  </g>
+
+  <g font-weight="700" font-size="21">
+    <text x="26" y="146">Before scaling</text>
+    <text x="26" y="250">After scaling</text>
+  </g>
+  <g font-size="18" fill="#455e72">
+    <text x="26" y="173">Mean confidence</text>
+    <text x="26" y="277">Mean confidence</text>
+  </g>
+
+  <g fill="#245688">
+    <path d="M439 151H647.94" stroke="#245688" stroke-width="5"/>
+    <circle cx="439" cy="151" r="9"/>
+    <text x="420" y="158" text-anchor="end" font-size="24" font-weight="700">79.98%</text>
+    <text x="543" y="185" text-anchor="middle">5.22 points low</text>
+  </g>
+  <g fill="#ab4317">
+    <path d="M647.94 255H656.29" stroke="#ba481a" stroke-width="5"/>
+    <rect x="650.29" y="249" width="12" height="12"/>
+    <text x="677" y="262" font-size="24" font-weight="700">85.41%</text>
+    <text x="677" y="290">0.21 points high</text>
+  </g>
+</svg>
