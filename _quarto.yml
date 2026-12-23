@@ -79,6 +79,8 @@ website:
             href: augmentation.qmd
           - text: "20. Prediction and post-processing"
             href: prediction.qmd
+          - text: "21. Uncertainty and calibration"
+            href: uncertainty.qmd
       - glossary.qmd
 
 format:

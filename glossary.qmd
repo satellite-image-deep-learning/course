@@ -49,6 +49,26 @@ Nearby or overlapping samples can share information across splits, making perfor
 
 Correct predictions divided by all predictions. Overall accuracy gives frequent classes more influence.
 
+**Confidence**
+
+For a classifier that chooses one label, the largest predicted class probability. A model can assign high confidence to the wrong label.
+
+**Calibration**
+
+Agreement between predicted probabilities and observed frequencies. For a well-calibrated top prediction, about 80 in every 100 predictions with 80% confidence should be correct.
+
+**Temperature scaling**
+
+Dividing all of a classifier’s raw scores (logits) by one positive number before applying softmax. Fit that number on separate calibration data. It changes the probabilities while preserving the winning class.
+
+**Deep ensemble**
+
+Several independently trained networks whose predictions are combined. For classification we average their class probabilities. They can agree on the same mistake.
+
+**Selective classification**
+
+Accept some predictions and defer the rest. Coverage is the fraction accepted. Selective risk here is the fraction of accepted predictions that are wrong.
+
 **Confusion matrix**
 
 Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.

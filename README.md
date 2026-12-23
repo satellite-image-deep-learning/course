@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 20 chapters and 22 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 21 chapters and 23 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -17,10 +17,11 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 18 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
 | 19 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
 | 20 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 21 | [Decide which land-cover predictions to review](uncertainty.qmd) | Uncertainty, temperature scaling, ensembles and selective classification |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
-For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab), [register the images](#run-the-image-registration-lab), [compare augmentations](#run-the-data-augmentation-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). Each lab runs independently and includes a CPU option.
+For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab), [register the images](#run-the-image-registration-lab), [compare augmentations](#run-the-data-augmentation-lab), [combine predictions into a map](#run-the-prediction-and-post-processing-lab) and [check model confidence](#run-the-uncertainty-and-calibration-lab). Each lab runs independently and includes a CPU option.
 
 Created by [Robin Cole](https://www.linkedin.com/in/robmarkcole/).
 
@@ -254,6 +255,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Open `prediction-map.zip` from the notebook or [download the example map](images/prediction/prediction-map.zip) to follow the [RustGIS walkthrough](prediction.qmd#rustgis). See the [run notes](sources/README.md#prediction-and-post-processing-evidence).
+
+## Run the uncertainty and calibration lab
+
+Open [uncertainty.ipynb](notebooks/uncertainty.ipynb) in a fresh Colab runtime or use the local CPU setup above. The lab downloads the 95 MB EuroSAT RGB archive unless it’s already cached. It trains three small classifiers from scratch. No chapter 1 checkpoint is needed.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/uncertainty.ipynb
+```
+
+Keep the split, figures and review queue in `uncertainty-results/` local. See the [run notes](sources/README.md#uncertainty-and-calibration-evidence) and [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt).
 
 ## Prepare chapter sources
 

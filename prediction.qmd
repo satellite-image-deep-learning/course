@@ -201,6 +201,8 @@ Keep entire districts apart and check that no parcel crosses a split. Compare th
 How well would those boundaries match a survey in the new district? The [Luxembourg example](instance-segmentation.qmd) has 472 parcel IDs in common between the full training and test splits. Compare predictions with independently reviewed boundaries in a held-out district before promising the client a level of accuracy.
 :::
 
+Blending overlapping windows can change the scores you deliver. In the [uncertainty and calibration lab](uncertainty.qmd), you’ll test confidence against labels and decide which predictions need review.
+
 ## Further reading
 
 - The [SAHI slicing options](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/predict.py#L196-L199) and [merge code](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/postprocess/utils.py#L408-L438) show how the library handles matching and combining predictions. Our single-class experiment uses a short independent implementation.

@@ -1,0 +1,53 @@
+{
+  "revision": "8a640ca9f0e9d66ddf2de88b8151aa7fa2601455",
+  "section": "Regression",
+  "pattern": "GEDI-BDL|calibrated-spatial-uq",
+  "items": [
+    {
+      "line": 1587,
+      "entry": "🟡 [GEDI-BDL](https://github.com/langnico/GEDI-BDL) -> Global canopy height regression and uncertainty estimation from GEDI LIDAR waveforms with deep ensembles · *Full GEDI training and uncertainty settings unclear.*",
+      "links": [
+        "https://github.com/langnico/GEDI-BDL"
+      ],
+      "assessments": [
+        {
+          "Repository": "langnico/gedi-bdl",
+          "Rating": "Yellow",
+          "Experiment": "GEDI-BDL — Global canopy height regression and uncertainty estimation from GEDI LIDAR waveforms with deep ensembles",
+          "Reason": "The GEDI orbit demo does not establish the full training and uncertainty evaluation settings.",
+          "Date": "2026-12-15",
+          "Revision": "d9f91db73dabfa8ff930194279839cec01a31132",
+          "Source": "https://github.com/langnico/gedi-bdl/blob/d9f91db73dabfa8ff930194279839cec01a31132/README.md",
+          "Related passage": "https://github.com/langnico/gedi-bdl/blob/d9f91db73dabfa8ff930194279839cec01a31132/README.md#L70",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 1623,
+      "entry": "🟡 [calibrated-spatial-uq](https://github.com/dpjohnsoIU/calibrated-spatial-uq) -> estimates calibrated per-pixel prediction intervals for NDVI and land surface temperature from frozen OlmoEarth embeddings. Code for paper: Calibrated spatial uncertainty for Earth observation foundation models via Matérn-motivated latent stochastic regularization · *Aligned imagery and embeddings need reconstruction.*",
+      "links": [
+        "https://github.com/dpjohnsoIU/calibrated-spatial-uq"
+      ],
+      "assessments": [
+        {
+          "Repository": "dpjohnsoiu/calibrated-spatial-uq",
+          "Rating": "Yellow",
+          "Experiment": "Marion County spatial holdout",
+          "Reason": "Public sources and holdout scripts exist. Recreate the aligned imagery and embedding snapshot used by the four-quadrant comparison.",
+          "Date": "2026-12-15",
+          "Revision": "90bf204ecf75a8f933303fd7a4c9a47dc12facf2",
+          "Source": "https://github.com/dpjohnsoiu/calibrated-spatial-uq/blob/90bf204ecf75a8f933303fd7a4c9a47dc12facf2/README.md",
+          "Related passage": "https://github.com/dpjohnsoiu/calibrated-spatial-uq/blob/90bf204ecf75a8f933303fd7a4c9a47dc12facf2/README.md#L166",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/dpjohnsoiu/calibrated-spatial-uq/blob/90bf204ecf75a8f933303fd7a4c9a47dc12facf2/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
