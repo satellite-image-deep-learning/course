@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Avoid counting the same aircraft twice and compare rotated boxes around a ship and a jet.">
+<meta name="description" content="Avoid counting the same aircraft twice and compare rotated boxes around two lorries and a jet.">
 
 <title>How many aircraft are parked here? – Deep learning with satellite &amp; aerial imagery</title>
 <style>
@@ -104,16 +104,16 @@ div.csl-indent {
 
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="How many aircraft are parked here? – Deep learning with satellite &amp; aerial imagery">
-<meta property="og:description" content="Avoid counting the same aircraft twice and compare rotated boxes around a ship and a jet.">
+<meta property="og:description" content="Avoid counting the same aircraft twice and compare rotated boxes around two lorries and a jet.">
 <meta property="og:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
 <meta property="og:site_name" content="Deep learning with satellite &amp; aerial imagery">
-<meta property="og:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta property="og:image:alt" content="A practical course in deep learning with satellite and aerial imagery. Aerial views of cropland, a residential area, a lake and forest.">
 <meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
 <meta name="twitter:title" content="How many aircraft are parked here? – Deep learning with satellite &amp; aerial imagery">
-<meta name="twitter:description" content="Avoid counting the same aircraft twice and compare rotated boxes around a ship and a jet.">
+<meta name="twitter:description" content="Avoid counting the same aircraft twice and compare rotated boxes around two lorries and a jet.">
 <meta name="twitter:image" content="https://satellite-image-deep-learning.github.io/course/images/course-preview.jpg">
-<meta name="twitter:image:alt" content="Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach.">
+<meta name="twitter:image:alt" content="A practical course in deep learning with satellite and aerial imagery. Aerial views of cropland, a residential area, a lake and forest.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
@@ -573,7 +573,7 @@ div.csl-indent {
 </div>
 <p>I count <strong>four aircraft</strong>. Look at the jet beside the grass. One box surrounds most of it and a second covers its tail. Both scored highly enough to keep. <a href="#why-the-second-best-box-disappears">Why did both survive?</a></p>
 <p>The aim of <strong>object detection</strong> is to put one bounding box around each aircraft. A classifier could tell us whether an image contains aircraft. A <a href="./segmentation.html">segmentation map</a> could outline them. A detector gives us locations and a count we can check. To establish which stands are occupied, we would also need stand locations and a way to distinguish parked aircraft from moving ones.</p>
-<p>You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft. An optional <a href="#rotated-boxes">second lab</a> uses RF-DETR-Seg to compare rotated boxes around a ship and the same jet.</p>
+<p>You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft. An optional <a href="#rotated-boxes">second lab</a> uses RF-DETR-Seg to compare rotated boxes around two lorries and the same jet.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb" class="btn btn-primary">Open the aircraft lab in Colab</a></p>
 <p>Start with basic Python and tensors. A GPU helps, and a CPU works too. Allow about 245 MB of downloads including detector weights, plus Python packages. The lab uses <a href="https://gcheng-nwpu.github.io/">NWPU VHR-10</a> <strong>for research only</strong>. Read the dataset terms before running.</p>
 <p>The opening photograph comes from USDA’s National Agriculture Imagery Program (NAIP). We ran the trained detector on this image to show how it behaves at a new airport. The count is a visual check. All validation and test scores below use NWPU VHR-10.</p>
@@ -774,15 +774,16 @@ Predict the result at 0.25 and 0.90
 </section>
 <section id="rotated-boxes" class="level3">
 <h3 class="anchored" data-anchor-id="rotated-boxes">When does a rotated box help?</h3>
-<p>Look at the Queen Mary in Long Beach. How much of the car park and water would you include if you drew a box along the image edges?</p>
-<p><a href="https://github.com/roboflow/rf-detr/tree/1.13.2">RF-DETR-Seg</a> uses <strong>instance segmentation</strong> to predict a mask for each object it detects. Fit two rectangles around the same mask. One follows the image edges. The other, an <strong>oriented bounding box (OBB)</strong>, can turn to enclose the selected pixels in the smallest possible area.</p>
+<p>Two lorries travel in separate lanes. Why do their boxes overlap?</p>
+<p><a href="https://github.com/roboflow/rf-detr/tree/1.13.2">RF-DETR-Seg</a> uses <strong>instance segmentation</strong> to predict a mask for each object. Fit two rectangles around each mask. One follows the image edges. The other, an <strong>oriented bounding box (OBB)</strong>, turns to enclose the same pixels in the smallest possible area.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/object-detection/ship-rotated.png" class="img-fluid figure-img" alt="A ship lies diagonally along a quay. A gold rectangle encloses the cyan mask first upright, then tilted to fit the hull closely." loading="lazy" width="1817" height="479"></p>
-<figcaption>The upright box includes parked cars and open water. Turning the box to follow the hull cuts its area by 57.3%, from 103,207 to 44,081 square pixels. USDA NAIP, 6 May 2024.</figcaption>
+<p><img src="images/object-detection/lorries-rotated.png" class="img-fluid figure-img" alt="Two long lorries on a diagonal motorway. The gold and turquoise rectangles intersect when upright. After rotation a strip of road separates them." loading="lazy" width="1667" height="607"></p>
+<figcaption>The upright boxes overlap on the road between the lorries. The rotated boxes follow the lanes and use 61.5% less area for the left lorry and 61.0% less for the right. Aerial image © Samenwerkingsverband Beeldmateriaal, 2024, via <a href="https://www.pdok.nl/-/nu-hoge-resolutie-luchtfoto-2024-bij-pdok">PDOK</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We added the masks and boxes.</figcaption>
 </figure>
 </div>
-<p>The model gave the ship a low <code>boat</code> score of <strong>0.261</strong>. We lowered the cutoff to 0.20 after inspecting this image to illustrate the geometry. At 0.50 there would be no ship to box. Without an independent label we can measure the area saved, but we cannot say whether the box is more accurate.</p>
+<p>The <strong>IoU between the two boxes</strong> falls from 0.082 to zero. Suppose we applied the <a href="#why-the-second-best-box-disappears">NMS rule from the first lab</a> to the upright boxes. At a threshold of 0.50 both would survive. At 0.05 we would lose a real lorry. RF-DETR-Seg itself did not need that suppression step.</p>
+<p>The model scored the two <code>truck</code> detections 0.480 and 0.472. We chose this crop and a <strong>score cutoff of 0.40</strong> after inspecting the masks. A cutoff of 0.50 would remove both vehicles before we could fit any boxes. We can measure how much the boxes overlap each other, but we have no independent labels here to measure accuracy.</p>
 <p>Now return to the Hayward jet. We have a label drawn along the fuselage. Will the smallest rectangle follow it?</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -793,7 +794,7 @@ Predict the result at 0.25 and 0.90
 <p>At Hayward the box shrank from 2,058 to 1,838 square pixels, <strong>10.7% less area</strong>. Yet its IoU with the <a href="./dataset-creation.html#rotated-box">illustrative RustGIS label</a> fell from 0.67 to 0.63. The wingtips and tail constrain the fit. If you need to know which way the jet faces, label the nose and tail separately.</p>
 <p>Here the angle comes from fitting the rectangle. For a model that learns the angle directly, see the <a href="https://github.com/roboflow/rf-detr/pull/921#issuecomment-5013908180">DOTA examples in RF-DETR’s proposed OBB extension</a>.</p>
 <p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/rotated-boxes.ipynb" class="btn btn-primary">Open the rotated box lab in Colab</a></p>
-<p>This standalone CPU lab downloads about 136 MB of pretrained weights and NAIP imagery plus packages. Try adding one stray pixel to the mask. How much does the box grow? See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#rotated-box-evidence">run record</a>.</p>
+<p>This standalone CPU lab downloads about 135 MB of pretrained weights and aerial imagery plus packages. Try adding one stray pixel to the mask. How much does the box grow? See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#rotated-box-evidence">run record</a>.</p>
 </section>
 </section>
 <section id="references" class="level2">
