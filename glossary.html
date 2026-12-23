@@ -436,8 +436,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Prediction and post-processing</span></a>
+ <span class="menu-text">17. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -468,6 +474,7 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#dataset-creation" id="toc-dataset-creation" class="nav-link" data-scroll-target="#dataset-creation">Dataset creation</a></li>
   <li><a href="#image-preprocessing" id="toc-image-preprocessing" class="nav-link" data-scroll-target="#image-preprocessing">Image preprocessing</a></li>
+  <li><a href="#data-augmentation" id="toc-data-augmentation" class="nav-link" data-scroll-target="#data-augmentation">Data augmentation</a></li>
   <li><a href="#prediction-and-post-processing" id="toc-prediction-and-post-processing" class="nav-link" data-scroll-target="#prediction-and-post-processing">Prediction and post-processing</a></li>
   </ul></li>
   </ul>
@@ -633,6 +640,15 @@ ul.task-list li input[type="checkbox"] {
 <p>A rule that converts pixel columns and rows into map coordinates. When you crop an image, update the transform so the new top-left corner still lands on the right patch of ground.</p>
 <p><strong>Resampling</strong></p>
 <p>Calculating values on a new pixel grid. Nearest-neighbour sampling preserves class IDs. Bilinear interpolation combines nearby values and can be useful for continuous measurements.</p>
+</section>
+<section id="data-augmentation" class="level3">
+<h3 class="anchored" data-anchor-id="data-augmentation">Data augmentation</h3>
+<p><strong>Invariance and equivariance</strong></p>
+<p>Rotating a field image should leave the crop class unchanged (invariance). A map of the field should rotate along with the input (equivariance). See the <a href="./augmentation.html#geometry">river example</a>.</p>
+<p><strong>Band dropout</strong></p>
+<p>Deliberately hiding a spectral band during training. The <a href="./augmentation.html#policies">water mapping lab</a> replaces the entire band with its training mean.</p>
+<p><strong>Test-time augmentation (TTA)</strong></p>
+<p>Predicting from several transformed views of the same input. For a map, <a href="./augmentation.html#tta">undo each transformation</a> before combining the predictions.</p>
 </section>
 <section id="prediction-and-post-processing" class="level3">
 <h3 class="anchored" data-anchor-id="prediction-and-post-processing">Prediction and post-processing</h3>
@@ -1202,8 +1218,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="16. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">16. Prediction and post-processing</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="17. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">17. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

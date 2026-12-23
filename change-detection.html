@@ -491,8 +491,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Prediction and post-processing</span></a>
+ <span class="menu-text">17. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -674,7 +680,7 @@ div.csl-indent {
 <figcaption>An unchanged rectangular roof can produce two strips of apparent change.</figcaption>
 </figure>
 </div>
-<p>In this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put.</p>
+<p>In this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put. During <a href="./augmentation.html#tasks">data augmentation</a>, apply the same crop and rotation to both dates and the change mask to avoid creating this problem.</p>
 <section id="choose-a-working-resolution" class="level3">
 <h3 class="anchored" data-anchor-id="choose-a-working-resolution">Choose a working resolution</h3>
 <p>Each source pair spans roughly 512 metres on a side. To limit memory and training time we resize both dates to 384 × 384 pixels, or about 1.33 metres per working pixel. A four-metre-wide structure now spans only three pixels. We use bilinear interpolation with antialiasing for the images and nearest-neighbour sampling for the binary mask.</p>

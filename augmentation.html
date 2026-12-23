@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Can we train a better model without collecting more labels? – Deep learning with satellite &amp; aerial imagery</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./prediction.html" rel="next">
+<link href="./image-registration.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./augmentation.html">16. Data augmentation</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">From images to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Classification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Semantic segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Change detection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Counting and measuring</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Object detection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Instance segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Pixelwise regression</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Crops through time</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Foundation models</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Radar and optical imagery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Radar (SAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Data fusion</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Image quality</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Clouds and shadows</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Super-resolution</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Dataset creation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">16. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17. Prediction and post-processing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#geometry" id="toc-geometry" class="nav-link active" data-scroll-target="#geometry">What should move with the image?</a></li>
+  <li><a href="#spectra" id="toc-spectra" class="nav-link" data-scroll-target="#spectra">Could you spot a missing band in RGB?</a>
+  <ul class="collapse">
+  <li><a href="#follow-one-vegetation-pixel" id="toc-follow-one-vegetation-pixel" class="nav-link" data-scroll-target="#follow-one-vegetation-pixel">Follow one vegetation pixel</a></li>
+  </ul></li>
+  <li><a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks">When can we combine two examples?</a>
+  <ul class="collapse">
+  <li><a href="#how-would-the-other-course-tasks-change" id="toc-how-would-the-other-course-tasks-change" class="nav-link" data-scroll-target="#how-would-the-other-course-tasks-change">How would the other course tasks change?</a></li>
+  </ul></li>
+  <li><a href="#policies" id="toc-policies" class="nav-link" data-scroll-target="#policies">Five ways to train a water mapper</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Does it help on another river?</a>
+  <ul class="collapse">
+  <li><a href="#inspect-the-mistakes" id="toc-inspect-the-mistakes" class="nav-link" data-scroll-target="#inspect-the-mistakes">Inspect the mistakes</a></li>
+  </ul></li>
+  <li><a href="#tta" id="toc-tta" class="nav-link" data-scroll-target="#tta">Would you pay for four predictions?</a></li>
+  <li><a href="#exercise-which-bank-is-water" id="toc-exercise-which-bank-is-water" class="nav-link" data-scroll-target="#exercise-which-bank-is-water">Exercise · Which bank is water?</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./augmentation.html">16. Data augmentation</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Can we train a better model without collecting more labels?</h1>
+<p class="subtitle lead">Data augmentation for multispectral images and the maps we make from them</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>You have a few hundred labelled satellite images and a request to map water after a flood in a new region. Before asking someone to trace another riverbank, you try turning each image on its side. What else needs to move?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/geometry.jpg" class="img-fluid figure-img" alt="The original river crosses the top of the scene. A flip, a quarter turn and a crop keep the yellow outline on the water. In the last view the river runs down the left but the red outline crosses the top." width="1556" height="662"></p>
+<figcaption>Find the island in the broad river in Paraguay. The top row shows Sentinel-2 inputs. The bottom row adds the water boundaries. In the last column we deliberately left the mask behind.</figcaption>
+</figure>
+</div>
+<p><strong>Data augmentation</strong> gives the model different views of its training examples. You’ll try five ways to train the same water mapper, test them on an unseen event in Bolivia and see what happens if the near-infrared band goes missing. Then you’ll try a way to use rotated images without retraining.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/augmentation.ipynb" class="btn btn-primary mb-2">Open the augmentation lab in Colab</a></p>
+<p>Start with basic PyTorch and <a href="./segmentation.html">semantic segmentation</a>. Use a fresh GPU runtime if available. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the <a href="./data-fusion.html">data fusion lab’s</a> cache. CPU runs all five comparisons with a shorter training schedule.</p>
+<section id="geometry" class="level2">
+<h2 class="anchored" data-anchor-id="geometry">What should move with the image?</h2>
+<p>Imagine rotating a EuroSAT tile labelled <em>Forest</em>. You’d still want the <a href="./classification.html">classifier</a> to say <em>Forest</em>. This is <strong>invariance</strong>. Now rotate the river. The water is still water, but the pixels containing it have moved. We want the predicted map to turn by the same amount. This is <strong>equivariance</strong>.</p>
+<p>In the opening figure, compare the third and fifth columns. They have identical input pixels. The fifth would teach the model to call some dry fields water. Even a perfectly <a href="./image-registration.html">registered image pair</a> can acquire this error in the training code.</p>
+<p>In <strong>Which transformations preserve a label?</strong> we use the last two dimensions for height and width. A quarter turn just rearranges the pixels.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spatial(t, turns, mirror):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> t.rot90(turns, (<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t.flip(<span class="op">-</span><span class="dv">1</span>) <span class="cf">if</span> mirror <span class="cf">else</span> t</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> spatial(x, turns, mirror)  <span class="co"># [6, height, width]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> spatial(y, turns, mirror)  <span class="co"># [height, width], including ignored pixels</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Draw the two settings <strong>once per example</strong>. Apply them to every band, the label and any separate validity mask. A choice of four rotations followed by an optional reflection gives eight orientations. If you zoom in on the cropped image in the figure, the river looks wider because we displayed fewer pixels at the same size. The crop itself hasn’t changed the ground sampling distance.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operation</th>
+<th style="text-align: left;">What to check before using it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Flips and quarter turns</td>
+<td style="text-align: left;">Does the task depend on north, the viewing direction or the direction of shadows? A rotated shadow cannot simulate a new sun angle.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Random crops</td>
+<td style="text-align: left;">Does enough context remain? Count how often a crop contains no water. Always cropping around a river would hide dry scenes from the model.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Arbitrary rotations</td>
+<td style="text-align: left;">Interpolate reflectance, use nearest neighbour for class IDs and exclude the empty corners from the loss.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Blur and resizing</td>
+<td style="text-align: left;">Smooth before downsampling. Check whether narrow channels remain visible. Enlarging the result cannot restore lost detail.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perspective or elastic warps</td>
+<td style="text-align: left;">Inspect building shapes and straight roads. A plausible camera effect may be a poor fit for an orthorectified map.</td>
+</tr>
+</tbody>
+</table>
+<p>Treat these as temporary views in memory. If you save a transformed chip as a GeoTIFF, its old pixel-to-map transform may now point to the wrong place. See <a href="./image-preprocessing.html#reference-grid">how the grid locates a pixel</a>.</p>
+</section>
+<section id="spectra" class="level2">
+<h2 class="anchored" data-anchor-id="spectra">Could you spot a missing band in RGB?</h2>
+<p>The lab reads six <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED">Sentinel-2 bands</a> by name. Blue, green, red and near-infrared (B2, B3, B4 and B8) have 10 m sampling. The two shortwave infrared bands (B11 and B12) have 20 m sampling. Sen1Floods11 supplies them on a common 10 m grid.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/radiometry.jpg" class="img-fluid figure-img" alt="Two rows of the same river show shared gain, independent band gains, missing near-infrared, a square gap, blur and noise. The dark river turns green in the false-colour image with B8 missing." loading="lazy" width="1696" height="538"></p>
+<figcaption>Compare Original and No NIR. The RGB view is unchanged. In the lower row we sent B12, B8 and B4 to the red, green and blue display channels, so losing B8 removes the contrast in green.</figcaption>
+</figure>
+</div>
+<p>In <strong>Same geometry, different measurements</strong>, the same display stretch applies across columns. Stretching each image independently could hide a change in brightness. Try looking at the two rows in turn.</p>
+<ul>
+<li><strong>Shared gain</strong> multiplies all six measurements by the same positive number. Spectral ratios stay the same until clipping.</li>
+<li><strong>Independent gains</strong> can change the shape of a spectrum. RGB hue and saturation controls assume three visible colours. Applying them to an arbitrary group of infrared bands has no equivalent physical interpretation.</li>
+<li><strong>Band dropout</strong> hides a whole band. We replace it with its training mean. Zero after standardisation represents an average value, while zero reflectance would be unusually dark.</li>
+<li><strong>A gap</strong> hides a patch across all bands. It can test lost coverage. Real clouds scatter light and cast shadows, and a filled square can’t reproduce those effects. See <a href="./clouds.html">clouds and shadows</a>.</li>
+<li><strong>Blur and noise</strong> change sharpness and local contrast. The Gaussian examples here illustrate sensitivity. To match a particular instrument, estimate its blur and noise from measurements.</li>
+</ul>
+<section id="follow-one-vegetation-pixel" class="level3">
+<h3 class="anchored" data-anchor-id="follow-one-vegetation-pixel">Follow one vegetation pixel</h3>
+<p>Suppose red reflectance is 0.10 and near-infrared reflectance is 0.50. The normalised difference vegetation index (NDVI) is the difference divided by the sum.</p>
+<p><span class="math display">\[
+\mathrm{NDVI} = \frac{\mathrm{NIR}-\mathrm{red}}{\mathrm{NIR}+\mathrm{red}}
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Change</th>
+<th style="text-align: right;">Red</th>
+<th style="text-align: right;">NIR</th>
+<th style="text-align: right;">NDVI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Multiply both by 0.8</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Multiply only NIR by 0.8</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+</tbody>
+</table>
+<p>A common multiplier cancels. Changing just one band could make the very same plant appear less green to a model using NDVI.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/spectra.png" class="img-fluid figure-img" alt="Median reflectance curves for water, green vegetation and bright land. A shared gain lifts each curve proportionally. Separate gains change its shape." loading="lazy" width="1416" height="492"></p>
+<figcaption>Read across each spectrum in band order. In the middle panel the independent gains reduce the near-infrared peak at B8 while increasing red at B4.</figcaption>
+</figure>
+</div>
+<p>Only water and land have reference labels here. For the illustration we picked high-NDVI land as a proxy for green vegetation and bright, low-NDVI land as a possible example of exposed soil. Buildings can also pass the second test. The positions on the horizontal axis show band order, with uneven distances in wavelength.</p>
+<p><strong>Order matters.</strong> Convert the stored values to reflectance by dividing by 10,000. Change the reflectance, recalculate any derived indices, then apply the fixed training statistics. If you hide B8 while keeping an NDVI layer made from the original B8, the model still has information from the missing band. Our model takes only the six measured bands.</p>
+</section>
+</section>
+<section id="tasks" class="level2">
+<h2 class="anchored" data-anchor-id="tasks">When can we combine two examples?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/mixing.png" class="img-fluid figure-img" alt="Toy scenes over water targets. MixUp fades a river to half strength. CutMix clips a river. Mosaic joins four tiles. Copy-Paste places a whole pond in a dry area." loading="lazy" width="1136" height="609"></p>
+<figcaption>Look for the river that stops at the edge of the pasted rectangle. The target agrees with the pixels, but the scene makes little geographical sense.</figcaption>
+</figure>
+</div>
+<p><strong>MixUp</strong> blends images and targets with the same weights. Where just one source contains water, an equal blend gives a soft target of 0.5. Our loss tests whether the target equals one, so it would discard that fractional water signal. You’d need a loss that accepts soft targets and a rule for missing labels.</p>
+<p><strong>CutMix</strong> replaces a rectangle and the matching labels. <strong>Mosaic</strong> joins several examples. Check the new edges for cut-off objects or abrupt changes in scale. <strong>Copy-Paste</strong> moves a whole object such as a ship. Check depth, surroundings, shadows and overlaps. A ship on a runway is an easy mistake to make if you only check its outline.</p>
+<p>Another option is to use a second observation of the <strong>same place</strong>. MixChannel substitutes selected bands from another acquisition <span class="citation" data-cites="illarionova2021">(<a href="#ref-illarionova2021" role="doc-biblioref">Illarionova et al. 2021</a>)</span>. Forest type may remain stable between visits. A riverbank can move overnight. Check that the label still applies on both dates.</p>
+<section id="how-would-the-other-course-tasks-change" class="level3">
+<h3 class="anchored" data-anchor-id="how-would-the-other-course-tasks-change">How would the other course tasks change?</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">What must stay consistent?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="./object-detection.html">Detection</a> and <a href="./instance-segmentation.html">instances</a></td>
+<td style="text-align: left;">Transform the box corners or instance masks with the image. Clip at the crop boundary and decide how much of an object must remain. Give pasted instances new IDs.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./change-detection.html">Change detection</a></td>
+<td style="text-align: left;">Crop and turn both dates and the change mask together. Moving just one date can create apparent change around every roof.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./time-series.html">Time series</a></td>
+<td style="text-align: left;">Remove a date along with its observations. Keep the correct timestamps for the remaining images and mark gaps explicitly.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="./sar.html">SAR</a> and <a href="./data-fusion.html">fusion</a></td>
+<td style="text-align: left;">Keep radar and optical pixels paired. Respect radar look direction. A gain in linear power becomes an addition in dB. Multiplying negative dB values like optical reflectance changes the experiment.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="./super-resolution.html">Super-resolution</a></td>
+<td style="text-align: left;">Degrade the low-resolution input while preserving the high-resolution target. Apply spatial transforms in matching ground coordinates.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="policies" class="level2">
+<h2 class="anchored" data-anchor-id="policies">Five ways to train a water mapper</h2>
+<p>The <a href="https://github.com/cloudtostreet/Sen1Floods11">Sen1Floods11</a> analysts used an optical water classification, Sentinel-2 composites and radar to prepare the labels <span class="citation" data-cites="bonafilia2020">(<a href="#ref-bonafilia2020" role="doc-biblioref">Bonafilia et al. 2020</a>)</span>. We predict <strong>visible water at each pixel</strong>. A river that was already there before the flood still counts. We can’t infer the newly flooded area from this target alone.</p>
+<p>Use the published hand-labelled splits <strong>before</strong> drawing any crops. Putting one view of a chip in training and a rotated copy in validation would reward memorisation. The <a href="./dataset-creation.html#splits">dataset creation chapter</a> shows why nearby samples can also give an optimistic result.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split</th>
+<th style="text-align: right;">Chips</th>
+<th style="text-align: left;">Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Training</td>
+<td style="text-align: right;">252</td>
+<td style="text-align: left;">Estimate band statistics and learn weights. One chip has no usable labels.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Validation</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: left;">Select an epoch on fixed 256 × 256 centre crops.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Standard test</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: left;">Map new chips from ten familiar events.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bolivia</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">Map a flood event absent from the training pool.</td>
+</tr>
+</tbody>
+</table>
+<p>In <strong>Change one decision at a time</strong>, every run starts with identical weights and sees the same sequence of crops. We draw all random settings on every visit, even those the current run ignores. Otherwise an extra draw for brightness could change the next crop. The code checks that the transformed labels agree across B to E.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Run</th>
+<th style="text-align: left;">Training recipe</th>
+<th style="text-align: left;">Compare with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Random crops only</td>
+<td style="text-align: left;">Baseline</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">A plus quarter turns and optional reflection</td>
+<td style="text-align: left;">A to isolate orientation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">B plus one multiplier drawn uniformly from 0.85 to 1.15</td>
+<td style="text-align: left;">B to test shared gain</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">B plus six independent multipliers over the same range</td>
+<td style="text-align: left;">C to test the effect of breaking the common ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">C plus a 1 in 2 chance of hiding one randomly chosen band</td>
+<td style="text-align: left;">C to isolate dropout</td>
+</tr>
+</tbody>
+</table>
+<p>The multipliers are an experiment in sensitivity. A calibration study would need measured sensor errors. In E each band disappears on about one crop in twelve. The model still receives six channels.</p>
+<p>For a GPU batch, the TorchGeo U-Net <span class="citation" data-cites="ronneberger2015">(<a href="#ref-ronneberger2015" role="doc-biblioref">Ronneberger et al. 2015</a>)</span> takes <code>[16, 6, 192, 192]</code> and returns <code>[16, 1, 192, 192]</code>. Lightning updates the ResNet-18 encoder and decoder using binary cross-entropy and soft Dice. Pixels labelled −1 and pixels with missing measurements contribute to neither term. Deliberately hidden bands leave the reference labels intact.</p>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Does it help on another river?</h2>
+<p>These results come from one CPU run. In <strong>Train five matched U-Nets</strong>, follow a line from left to right. Training loss measures how well the network fits the augmented examples. Validation always uses unmodified centre crops. Keep the epoch with the highest validation water intersection over union (IoU) for each run.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/training.png" class="img-fluid figure-img" alt="Training loss falls for every run. Validation IoU for C and E dips sharply before recovering. A and B finish close to 0.77." loading="lazy" width="1276" height="478"></p>
+<figcaption>Training loss and water IoU on fixed validation crops over six CPU epochs.</figcaption>
+</figure>
+</div>
+<p>Look at the purple line for E. Training loss falls between epochs two and three while validation IoU drops below 0.2. E reaches its best validation IoU of 0.743 at epoch five. If we kept only the last weights we’d miss that checkpoint. The plain crop baseline A reaches 0.773 at epoch six.</p>
+<p>We call a pixel water at a probability of 0.5 or higher. <strong>Precision</strong> asks what fraction of predicted water agrees with the reference. <strong>Recall</strong> asks how much of the reference water we found. <strong>Water IoU</strong> divides the correctly identified water pixels by all pixels marked water in either map. Pool the counts over full 512 × 512 chips, including dry chips. A false alarm on a dry chip still counts.</p>
+<p>Read across each row. The last column repeats the standard test with B8 hidden everywhere. The reference pixels stay the same. The Bolivia column uses all six bands.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Run</th>
+<th style="text-align: right;">Standard IoU</th>
+<th style="text-align: right;">Bolivia IoU</th>
+<th style="text-align: right;">Standard without B8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A · Crops</td>
+<td style="text-align: right;">0.796</td>
+<td style="text-align: right;">0.748</td>
+<td style="text-align: right;">0.398</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B · Geometry</td>
+<td style="text-align: right;">0.771</td>
+<td style="text-align: right;">0.105</td>
+<td style="text-align: right;">0.280</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C · Shared gain</td>
+<td style="text-align: right;">0.751</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">0.415</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D · Independent gains</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.636</td>
+<td style="text-align: right;">0.415</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E · Band dropout</td>
+<td style="text-align: right;">0.782</td>
+<td style="text-align: right;">0.740</td>
+<td style="text-align: right;">0.487</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/scores.png" class="img-fluid figure-img" alt="Five groups of bars. Crops alone score highest on the standard test and in Bolivia. E leads when B8 is missing. B falls from 0.771 on familiar events to 0.105 in Bolivia." loading="lazy" width="1075" height="505"></p>
+<figcaption>Compare C with E to isolate band dropout. Compare B with A to see the effect of changing orientation.</figcaption>
+</figure>
+</div>
+<p><strong>Would you keep the rotations?</strong> On the standard test, A and B score 0.796 and 0.771. In Bolivia, B falls to 0.105 even though it has precision of 0.959. When B marks water it is usually right. Its recall of 0.106 means it misses almost nine in ten reference water pixels.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/bolivia.png" class="img-fluid figure-img" alt="Most of the centre is labelled water. A and E recover much of it, while B marks only small fragments and scores 0.06 IoU." loading="lazy" width="1556" height="352"></p>
+<figcaption>This Bolivia chip has the most labelled water in the event. Blue is water, cream is land and grey marks excluded pixels. All three models see the same six bands.</figcaption>
+</figure>
+</div>
+<p><strong>What about colour?</strong> With the same spatial transforms, C scores higher than D on both complete tests. D changes the ratios between bands. Neither gain strategy beats A here. One short training run per recipe cannot tell us whether that ordering would survive another seed or a longer schedule.</p>
+<p><strong>What if we expect B8 to fail?</strong> Compare C and E. Dropout lifts water IoU from 0.415 to 0.487 without B8. Recall rises from 0.420 to 0.497 and precision slips from 0.968 to 0.957. Even the best result here misses about half the water. If that matters to your application, <a href="./data-fusion.html">adding radar</a> is another experiment to try.</p>
+<section id="inspect-the-mistakes" class="level3">
+<h3 class="anchored" data-anchor-id="inspect-the-mistakes">Inspect the mistakes</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/examples.png" class="img-fluid figure-img" alt="For the Sri Lanka chip, water IoU rises from 0.04 to 0.43. For the Spain chip it drops from 0.22 to 0.13." loading="lazy" width="1416" height="772"></p>
+<figcaption>Two standard test scenes with B8 missing. The input column shows RGB. Blue on the maps represents water.</figcaption>
+</figure>
+</div>
+<p>In Sri Lanka the reference marks almost the entire chip as water. C finds just a few patches close to the coast. E recovers much more of the left side but still misses most of the upper right. In Spain, look for the small blue patches below and left of centre. E loses several that C found.</p>
+<p>We selected these two chips <em>after</em> scoring to show the extremes of the change from C to E among chips with at least 1,000 reference water pixels. Give the pooled scores more weight than either example. The notebook prints precision and recall for all 15 comparisons and saves them in <code>augmentation-results/scores.csv</code>.</p>
+</section>
+</section>
+<section id="tta" class="level2">
+<h2 class="anchored" data-anchor-id="tta">Would you pay for four predictions?</h2>
+<p><strong>Test-time augmentation (TTA)</strong> asks a trained model to look at the same place several ways. Use B because it trained on quarter turns. We make that choice before inspecting test scores. Keep the network in evaluation mode so its batch normalisation statistics stay fixed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>):</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    view <span class="op">=</span> torch.rot90(z, k, (<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    probability <span class="op">=</span> net(view).squeeze(<span class="dv">1</span>).sigmoid()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> total <span class="op">+</span> torch.rot90(probability, <span class="op">-</span>k, (<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>water <span class="op">=</span> total <span class="op">/</span> <span class="dv">4</span> <span class="op">&gt;=</span> <span class="fl">0.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Follow the minus sign. A pixel on the top bank might appear on the left of the rotated image. Averaging the arrays directly would combine predictions for different places. <strong>Is four-view inference worth the time?</strong> first checks the inverse operation on a small numbered grid, then times both approaches on the same standard test chips.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/augmentation/views.png" class="img-fluid figure-img" alt="The channel crosses the image diagonally. It runs almost vertically after a quarter turn. Undoing the turn puts it back over the original river. The four-view mean looks very similar." loading="lazy" width="1416" height="394"></p>
+<figcaption>Follow the main channel in Paraguay. Only the second panel is in a different orientation. Darker blue indicates a higher water probability.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Views of each chip</th>
+<th style="text-align: right;">Water IoU</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">CPU inference for 90 chips</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original</td>
+<td style="text-align: right;">0.7710</td>
+<td style="text-align: right;">0.9337</td>
+<td style="text-align: right;">0.8156</td>
+<td style="text-align: right;">31.5 s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Four quarter-turn orientations</td>
+<td style="text-align: right;">0.7723</td>
+<td style="text-align: right;">0.9346</td>
+<td style="text-align: right;">0.8164</td>
+<td style="text-align: right;">99.7 s</td>
+</tr>
+</tbody>
+</table>
+<p>For this model I’d use a single view. The gain was 0.0013 IoU for 3.16 times the inference time. The timer includes rotations and averaging, and excludes data preparation, transfers and scoring. Repeat the measurement on your deployment hardware before budgeting a large survey.</p>
+<p>The order of operations also matters when <a href="./prediction.html">combining predictions across tile edges</a>. Locate each score on the common grid, average the scores and apply the decision threshold once.</p>
+</section>
+<section id="exercise-which-bank-is-water" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-which-bank-is-water">Exercise · Which bank is water?</h2>
+<p>A pixel has water probabilities 0.90, 0.42, 0.41 and 0.39 after you undo the four rotations. At a threshold of 0.5, would averaging probabilities and taking a majority vote give the same label? Would repeating the prediction on four copies of the original image give the same benefit?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The mean is 2.12 / 4 = 0.53, so the averaged prediction is water. Only one of the four views reaches 0.5. A majority vote would call it land. The average retains information about how confident the model was in each view.</p>
+<p>A deterministic model in evaluation mode gives the same prediction every time you pass it the unchanged input. Even with rotations, a perfectly equivariant model would give four identical maps after you undo the turns. In either case averaging cannot improve the decision.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://docs.torchgeo.org/en/stable/tutorials/transforms.html">TorchGeo’s multispectral transforms</a> combine band calculations with Kornia operations. Use <a href="https://kornia.readthedocs.io/en/latest/augmentation.container.html">Kornia’s augmentation containers</a> to share a transformation across images, masks, boxes and keypoints.</li>
+<li><a href="https://isprs-archives.copernicus.org/articles/XLIII-B3-2022/25/2022/">Ayala and colleagues</a> use repeat Sentinel-1 and Sentinel-2 observations for building and road segmentation. Which of your labels could you reuse across dates?</li>
+<li><a href="https://github.com/justchenhao/IAug_CDNet">Instance augmentation for building change detection</a> creates pairs with building changes. This example from the <a href="https://github.com/satellite-image-deep-learning/techniques">techniques collection</a> illustrates a more specialised form of object insertion. We haven’t reproduced its generator or detector results.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The local Apple M1 Pro CPU run took about 13 minutes after imports with data and weights cached. It used six epochs of 128 × 128 crops. CUDA uses ten epochs of 192 × 192 crops and mixed precision. The GPU schedule aims for a few minutes of training on Colab. Colab timing and independent verification are pending. Please record the device, elapsed time and results when reviewing the lab.</p>
+<p>Contains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for imagery and hand labels. Check permissions before sharing. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/images/augmentation/ATTRIBUTION.md">figure credits</a> and <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#data-augmentation-evidence">reproduction notes</a>. AI assisted with research, writing, code and figures.</p>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bonafilia2020" class="csl-entry" role="listitem">
+Bonafilia, Derrick, Beth Tellman, Tyler Anderson, and Erica Issenberg. 2020. <span>“<span>Sen1Floods11</span>: A Georeferenced Dataset to Train and Test Deep Learning Flood Algorithms for <span>Sentinel-1</span>.”</span> <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops</em>. <a href="https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html">https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html</a>.
+</div>
+<div id="ref-illarionova2021" class="csl-entry" role="listitem">
+Illarionova, Svetlana, Sergey Nesteruk, Dmitrii Shadrin, Vladimir Ignatiev, Maria Pukalchik, and Ivan Oseledets. 2021. <span>“<span>MixChannel</span>: Advanced Augmentation for Multispectral Satellite Images.”</span> <em>Remote Sensing</em> 13 (11): 2181. <a href="https://doi.org/10.3390/rs13112181">https://doi.org/10.3390/rs13112181</a>.
+</div>
+<div id="ref-ronneberger2015" class="csl-entry" role="listitem">
+Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net</span>: Convolutional Networks for Biomedical Image Segmentation.”</span> <em>Medical Image Computing and Computer-Assisted Intervention</em>. <a href="https://arxiv.org/abs/1505.04597">https://arxiv.org/abs/1505.04597</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+(() => {
+  // Keep Quarto's keyboard handling, switch state and saved theme preference.
+  const toggle = document.querySelector("#quarto-sidebar .quarto-color-scheme-toggle");
+  const header = document.getElementById("quarto-header");
+  if (!toggle || !header) return;
+
+  toggle.setAttribute("aria-label", "Dark mode");
+  toggle.innerHTML = `
+    <span class="bi-moon" aria-hidden="true"></span>
+    <span class="bi-sun" aria-hidden="true"></span>`;
+  const updateTitle = () => {
+    toggle.title = document.body.classList.contains("quarto-dark")
+      ? "Switch to light mode" : "Switch to dark mode";
+  };
+  updateTitle();
+  toggle.addEventListener("click", updateTitle);
+
+  // The centred desktop layout ends at the contents column, or the title on Welcome.
+  const desktop = window.matchMedia("(min-width: 992px)");
+  const corner = document.getElementById("TOC") || document.getElementById("title-block-header");
+  const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
+  placeToggle();
+  desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./image-registration.html" class="pagination-link" aria-label="15. Image registration">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Image registration</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./prediction.html" class="pagination-link" aria-label="17. Prediction and post-processing">
+        <span class="nav-page-text">17. Prediction and post-processing</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

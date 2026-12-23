@@ -520,8 +520,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Prediction and post-processing</span></a>
+ <span class="menu-text">17. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -788,7 +794,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>modes <span class="op">=</span> {<span class="st">"S1"</span>: [<span class="dv">1</span>, <span class="dv">1</span>] <span class="op">+</span> [<span class="dv">0</span>]<span class="op">*</span><span class="dv">6</span>, <span class="st">"S2"</span>: [<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">+</span> [<span class="dv">1</span>]<span class="op">*</span><span class="dv">6</span>, <span class="st">"Early"</span>: [<span class="dv">1</span>]<span class="op">*</span><span class="dv">8</span>}</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>keep <span class="op">=</span> torch.tensor(modes[mode])[:, <span class="va">None</span>, <span class="va">None</span>]</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>model_input <span class="op">=</span> standardise(x) <span class="op">*</span> keep</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.</p>
+<p>For each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. In the <a href="./augmentation.html#policies">augmentation lab</a> you’ll measure what these transformations contribute to an optical model. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.</p>
 </section>
 <section id="intermediate-fusion-uses-two-encoders" class="level3">
 <h3 class="anchored" data-anchor-id="intermediate-fusion-uses-two-encoders">Intermediate fusion uses two encoders</h3>

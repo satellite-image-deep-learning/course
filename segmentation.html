@@ -491,8 +491,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Prediction and post-processing</span></a>
+ <span class="menu-text">17. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -637,7 +643,7 @@ div.csl-indent {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> F.resize(sample[<span class="st">"image"</span>] <span class="op">/</span> <span class="dv">255</span>, [size, size], antialias<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> F.resize(sample[<span class="st">"mask"</span>][<span class="va">None</span>], [size, size], InterpolationMode.NEAREST)[<span class="dv">0</span>]</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> (mask <span class="op">==</span> <span class="dv">1</span>).<span class="bu">long</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.</p>
+<p>Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right. Try to <a href="./augmentation.html#geometry">spot a mismatched mask</a> on a rotated river image.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
