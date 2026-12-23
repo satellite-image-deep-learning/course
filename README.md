@@ -94,13 +94,13 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 
 ## Run the rotated box lab
 
-Open [rotated-boxes.ipynb](notebooks/rotated-boxes.ipynb) in a fresh CPU runtime. Compare a ship at Long Beach with aircraft at three airports. The lab downloads about 136 MB of RF-DETR-Seg Nano weights and NAIP imagery, plus Python packages. You can run it independently of the Faster R-CNN lab.
+Open [rotated-boxes.ipynb](notebooks/rotated-boxes.ipynb) in a fresh CPU runtime. Compare two lorries near Dordrecht with aircraft at three airports. The lab downloads about 135 MB of RF-DETR-Seg Nano weights and aerial imagery, plus Python packages. You can run it independently of the Faster R-CNN lab.
 
 ```sh
 jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/rotated-boxes.ipynb
 ```
 
-The lab writes `ship-rotated.png` and `hayward-rotated.png`. See the [run record](sources/README.md#rotated-box-evidence), [ship credits](images/object-detection/ATTRIBUTION.md) and [aircraft credits](images/dataset-creation/ATTRIBUTION.md).
+The lab writes `lorries-rotated.png` and `hayward-rotated.png`. See the [run record](sources/README.md#rotated-box-evidence), [lorry image credits](images/object-detection/ATTRIBUTION.md) and [aircraft credits](images/dataset-creation/ATTRIBUTION.md).
 
 ## Run the field instance segmentation lab
 

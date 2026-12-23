@@ -22,11 +22,11 @@ website:
   description: "Learn to classify land cover, map buildings and floods, and check predictions with 21 worked chapters and 23 runnable notebooks."
   open-graph:
     image: images/course-preview.jpg
-    image-alt: "Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach."
+    image-alt: "A practical course in deep learning with satellite and aerial imagery. Aerial views of cropland, a residential area, a lake and forest."
   twitter-card:
     card-style: summary_large_image
     image: images/course-preview.jpg
-    image-alt: "Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach."
+    image-alt: "A practical course in deep learning with satellite and aerial imagery. Aerial views of cropland, a residential area, a lake and forest."
   page-navigation: true
   sidebar:
     collapse-level: 2

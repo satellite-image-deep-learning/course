@@ -1,7 +1,7 @@
 ---
 title: "How many aircraft are parked here?"
 subtitle: "Object detection with Faster R-CNN, TorchGeo and Lightning"
-description: "Avoid counting the same aircraft twice and compare rotated boxes around a ship and a jet."
+description: "Avoid counting the same aircraft twice and compare rotated boxes around two lorries and a jet."
 toc: true
 ---
 
@@ -13,7 +13,7 @@ I count **four aircraft**. Look at the jet beside the grass. One box surrounds m
 
 The aim of **object detection** is to put one bounding box around each aircraft. A classifier could tell us whether an image contains aircraft. A [segmentation map](segmentation.qmd) could outline them. A detector gives us locations and a count we can check. To establish which stands are occupied, we would also need stand locations and a way to distinguish parked aircraft from moving ones.
 
-You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft. An optional [second lab](#rotated-boxes) uses RF-DETR-Seg to compare rotated boxes around a ship and the same jet.
+You’ll fine-tune Faster R-CNN, remove duplicate predictions and check the remaining boxes against labelled aircraft. An optional [second lab](#rotated-boxes) uses RF-DETR-Seg to compare rotated boxes around two lorries and the same jet.
 
 [Open the aircraft lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/object-detection.ipynb){.btn .btn-primary}
 
@@ -136,13 +136,15 @@ You still need a score cutoff. And if you divide a large airport into overlappin
 
 ### When does a rotated box help? {#rotated-boxes}
 
-Look at the Queen Mary in Long Beach. How much of the car park and water would you include if you drew a box along the image edges?
+Two lorries travel in separate lanes. Why do their boxes overlap?
 
-[RF-DETR-Seg](https://github.com/roboflow/rf-detr/tree/1.13.2) uses **instance segmentation** to predict a mask for each object it detects. Fit two rectangles around the same mask. One follows the image edges. The other, an **oriented bounding box (OBB)**, can turn to enclose the selected pixels in the smallest possible area.
+[RF-DETR-Seg](https://github.com/roboflow/rf-detr/tree/1.13.2) uses **instance segmentation** to predict a mask for each object. Fit two rectangles around each mask. One follows the image edges. The other, an **oriented bounding box (OBB)**, turns to enclose the same pixels in the smallest possible area.
 
-![The upright box includes parked cars and open water. Turning the box to follow the hull cuts its area by 57.3%, from 103,207 to 44,081 square pixels. USDA NAIP, 6 May 2024.](images/object-detection/ship-rotated.png){fig-alt="A ship lies diagonally along a quay. A gold rectangle encloses the cyan mask first upright, then tilted to fit the hull closely."}
+![The upright boxes overlap on the road between the lorries. The rotated boxes follow the lanes and use 61.5% less area for the left lorry and 61.0% less for the right. Aerial image © Samenwerkingsverband Beeldmateriaal, 2024, via [PDOK](https://www.pdok.nl/-/nu-hoge-resolutie-luchtfoto-2024-bij-pdok), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We added the masks and boxes.](images/object-detection/lorries-rotated.png){fig-alt="Two long lorries on a diagonal motorway. The gold and turquoise rectangles intersect when upright. After rotation a strip of road separates them."}
 
-The model gave the ship a low `boat` score of **0.261**. We lowered the cutoff to 0.20 after inspecting this image to illustrate the geometry. At 0.50 there would be no ship to box. Without an independent label we can measure the area saved, but we cannot say whether the box is more accurate.
+The **IoU between the two boxes** falls from 0.082 to zero. Suppose we applied the [NMS rule from the first lab](#why-the-second-best-box-disappears) to the upright boxes. At a threshold of 0.50 both would survive. At 0.05 we would lose a real lorry. RF-DETR-Seg itself did not need that suppression step.
+
+The model scored the two `truck` detections 0.480 and 0.472. We chose this crop and a **score cutoff of 0.40** after inspecting the masks. A cutoff of 0.50 would remove both vehicles before we could fit any boxes. We can measure how much the boxes overlap each other, but we have no independent labels here to measure accuracy.
 
 Now return to the Hayward jet. We have a label drawn along the fuselage. Will the smallest rectangle follow it?
 
@@ -154,6 +156,6 @@ Here the angle comes from fitting the rectangle. For a model that learns the ang
 
 [Open the rotated box lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/rotated-boxes.ipynb){.btn .btn-primary}
 
-This standalone CPU lab downloads about 136 MB of pretrained weights and NAIP imagery plus packages. Try adding one stray pixel to the mask. How much does the box grow? See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#rotated-box-evidence).
+This standalone CPU lab downloads about 135 MB of pretrained weights and aerial imagery plus packages. Try adding one stray pixel to the mask. How much does the box grow? See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#rotated-box-evidence).
 
 ## References

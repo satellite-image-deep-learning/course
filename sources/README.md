@@ -13,9 +13,20 @@ We ran the four changed notebooks with nbconvert in separate Python 3.12.11 envi
 | Clouds, 8m 09s | CloudSEN12+ 256 train, 64 validation and 128 test scenes. Lightning 2.6.6, segmentation-models-pytorch 0.6.0, Rasterio 1.5.2. | Epoch 8 selected. Test cloud F1 0.838 and shadow F1 0.544 for the course model. |
 | Dataset creation, 1m 31s | Folsom Lake and the three airport examples. Rasterio 1.5.2, Shapely 2.2.0. | All 3,600 lake pixels survived the round trip. The combined split held out the June 2024 San Luis and Millerton scenes. |
 | Prediction, 2m 27s | Saved NWPU validation and test predictions (20 images each) and Luxembourg g0_00001_7. Rasterio 1.5.2, scikit-image 0.26.0, Shapely 2.2.0. | 29 fields, 12 at the edge. All 65,536 pixels survived the round trip. |
-| Rotated boxes, 2m 22s | Four NAIP crops for illustration, no training. RF-DETR 1.13.2, supervision 0.34.2, Shapely 2.2.0. | Long Beach area reduction 57.3%. Hayward label IoU 0.672 upright and 0.630 rotated. |
+| Rotated boxes (previous ship example), 2m 22s | Four NAIP crops for illustration, no training. RF-DETR 1.13.2, supervision 0.34.2, Shapely 2.2.0. | Long Beach area reduction 57.3%. Hayward label IoU 0.672 upright and 0.630 rotated. |
 
 The [notebook guide](../notebooks/README.md) lists earlier Ubuntu CPU jobs including setup. Independent Colab checks remain open. AI assisted with code, text, figures and tests.
+
+## Course sharing image
+
+The [course preview](../images/course-preview.jpg) uses four public-domain USDA Farm Service Agency [NAIP](https://developers.google.com/earth-engine/datasets/catalog/USDA_NAIP_DOQQ#terms-of-use) RGB windows from [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip). Each uses bands 1–3 at 60 cm. Coordinates below are zero-based pixel offsets from the source image’s upper left. The labels describe the scenes for illustration. They are not model predictions or EuroSAT labels.
+
+| Scene | 2024 NAIP item | Column | Row | Side in pixels |
+|---|---|---:|---:|---:|
+| Cropland | `ca_m_3612119_se_10_060_20240530` | 6588 | 8532 | 1600 |
+| Residential | `ca_m_3812137_se_10_060_20240626` | 1023 | 3951 | 640 |
+| Lake | `ca_m_3812008_nw_10_060_20240812` | 2914 | 8404 | 1280 |
+| Forest | `ca_m_3912047_se_10_060_20240812` | 1244 | 9795 | 640 |
 
 ## Classification evidence
 
@@ -110,8 +121,8 @@ On the original validation split, the saved weights reproduced both NMS rows. At
 
 ### Rotated box evidence
 
-- The [Queen Mary window](../images/object-detection/ATTRIBUTION.md) is pinned at course commit `e04cfbbb503a1f1108c31cb234bb9d10af3e31a5`. We chose the 0.20 score cutoff after inspecting the prediction. The boat scored 0.261, with 30,361 mask pixels. Fitted areas were 103,207 and 44,081 square pixels. Run the notebook to produce `ship-rotated.png`. The [course sharing card](../images/course-preview.jpg) combines the course logo with this public-domain NAIP image and the same rectangle, with corners (118, 318), (574.8, 546.4), (613.4, 469.2) and (156.6, 240.8) in source pixels.
-
+- The [Dutch motorway image](../images/object-detection/ATTRIBUTION.md) is pinned at course commit `fb29f6a5fd0e4f72be0f04b18c69f25b92ea5ffa`. We tried buses and lorries and chose the 448 × 448 window and 0.40 cutoff after inspecting the masks. Larger windows sometimes included shadows. This example demonstrates geometry with no training or test split.
+- On 23 December 2026 the revised lab took 23 seconds on an Apple M1 Pro CPU with cached weights and installed packages. Python 3.12.11, RF-DETR 1.13.2, PyTorch 2.16.0, torchvision 0.29.2, supervision 0.34.2, NumPy 2.5.5, Shapely 2.2.0 and Matplotlib 3.11.2. From left to right the lorries scored 0.480 and 0.472. The masks had 6,857 and 6,855 pixels. Upright areas were 19,928 and 21,168 square pixels, with rotated areas of 7,666 and 8,253. Between-vehicle IoU fell from 0.082 to zero. The notebook saves `lorries-rotated.png`. AI assisted with code, writing and figures. Independent Colab verification remains pending.
 - The [RF-DETR paper](https://arxiv.org/abs/2511.09554) describes the model family. The [Nano segmentation configuration](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/config.py) uses a 312-pixel square input. The [inference implementation](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/_prediction/core.py) returns instance masks and class names. The [weight registry](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/assets/model_weights.py) identifies the COCO checkpoint. The lab downloads the Apache 2.0 Nano weights (134,545,398 bytes, SHA-256 `a44613a4ecd6b5ba61a62002c600b0b6cb7a9da2936a45317ec4b62c635fb99b`). No weights are redistributed.
 - All three 112 × 112 RGB crops come from the [USDA NAIP annotation bundle](../images/dataset-creation/ATTRIBUTION.md) at course commit `717aea5809d852ec2831c0480937f5efde6ea22d`. The notebook checks the ZIP digest. The three sites are demonstrations only. No training, split selection or comparison with Faster R-CNN was performed.
 - [Shapely’s minimum rotated rectangle](https://shapely.readthedocs.io/en/stable/reference/shapely.minimum_rotated_rectangle.html) minimises enclosing area. Both fits use the corners of all foreground pixels in one predicted instance. The upright fit is calculated independently of the network’s box output. The gold reference uses the pixel measurements in the ZIP README. Reprojecting the Hayward GeoJSON into the GeoTIFF grid reproduced the reference within 0.001 pixels. A separate check polygonised the mask with Rasterio and reproduced both areas and overlaps.
