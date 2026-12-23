@@ -415,3 +415,31 @@ A local Apple M1 Pro CPU run used Python 3.12.11, torch 2.16.0, torchvision 0.29
 See the RustGIS 0.12.0 [data](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/data.md), [editing](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md) and [CLI](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/cli.md) guides. Tile 30UXV has footprints in EPSG:2154. Their UTM 30N extents are 1,280 m squares. Use the recovered origin and 10 m spacing, then convert polygons to WGS84 longitude and latitude. Every exported mask matched the instance raster after a read-back and rasterisation check.
 
 The example ZIP uses the first ten entropy requests of seed 0 across eight patches. It contains no crop labels or model scores. The official RustGIS 0.12.0 macOS ARM CLI loaded both patch 10007 RGB rasters and the ten polygons together, rendered the aligned map and exported all ten features after two simulated attribute edits. The optional import accepted one trial label, skipped an unsure response and eight pending rows, and refitted on 31 rows. Reordering preserved the mapping. Unknown IDs, duplicates, missing features and a misspelling were rejected. These trial edits are excluded from scores and the distributed pack. AI assisted with research, prose, code, plots and tests.
+
+## Vision-language models evidence
+
+[Chapter](../vision-language-models.qmd) · [Notebook](../notebooks/vision-language-models.ipynb) · [Image credits](../images/vision-language-models/ATTRIBUTION.md)
+
+### Sources and scope
+
+- [EuroSAT RGB](https://zenodo.org/records/7711810) and the [authors’ repository](https://github.com/phelber/EuroSAT) document the Sentinel-2 imagery and ten classes. The 94.7 MB archive has the same SHA-256 as the first classification lab. The [MIT licence](../images/classification/EuroSAT-LICENSE.txt) accompanies the figures.
+- The [CLIP paper](https://proceedings.mlr.press/v139/radford21a.html) describes contrastive training and zero-shot transfer. The [OpenCLIP conversion of OpenAI ViT-B/32](https://huggingface.co/timm/vit_base_patch32_clip_224.openai/tree/a6f597a30f7b82c51704746581f9a4e41421e878) supplies the 605 MB safetensors file and specifies QuickGELU.
+- The [RemoteCLIP paper](https://doi.org/10.1109/TGRS.2024.3390838) explains caption construction and the gap between overhead pretraining imagery and small EuroSAT tiles. The [authors’ example](https://github.com/ChenDelong1999/RemoteCLIP/blob/a6a4787507e441f444c20404c90dd18520a8960d/README.md#load-remoteclip) uses the standard OpenCLIP ViT-B-32 configuration. The notebook verifies the [605 MB checkpoint](https://huggingface.co/chendelong/RemoteCLIP/tree/bf1d8a3ccf2ddbf7c875705e46373bfe542bce38) and the CLIP file against their published SHA-256 values. Both transforms use bicubic resizing, a 224-pixel crop and CLIP RGB normalisation. Keep these configurations with the weights. The comparison includes the activation difference. It cannot isolate the effect of pretraining data alone.
+- The [techniques shortlist](vision-language-models.json) points to RemoteCLIP and IBM’s [multispectral extension](https://github.com/IBM/MS-CLIP). The green assessment concerns [retrieval on paired captions](https://github.com/ChenDelong1999/RemoteCLIP/blob/a6a4787507e441f444c20404c90dd18520a8960d/retrieval.py). We use a separate EuroSAT class-relevance experiment. The multispectral checkpoint and its evaluation prompts remain unverified here. The RemoteCLIP code repository has an Apache 2.0 licence. The checkpoint page has no separate model card. Check weight and data permissions before redistributing models.
+
+### Gallery and evaluation
+
+Sort the JPEG paths and class names. Use one NumPy default generator seeded with 42 to shuffle each class in turn and take the first 100 per class. This is the first classification notebook’s training subset. Shuffle the combined paths once more using the same generator. The SHA-256 of the UTF-8 paths joined with LF and no final newline is `5e11ea956393eaac84eb893a2e71392d9327237e6d78ef52b688eba93d5a3ae8`.
+
+The two frozen encoders rank the same gallery for 30 prompts each. There is no task-specific fitting, geographic test split or guarantee the imagery was absent during pretraining. Each query has 100 class matches. Sort unrounded cosines in descending order with stable ties. P@10 counts class matches among the first ten divided by ten. AP averages precision at all 100 matching ranks. Average both measures equally over the ten prompts of each type. A random ranking has expected P@10 of 0.10. This simple label rule cannot measure all details in a phrase.
+
+### Local CPU run
+
+Python 3.12.11 on Apple M1 Pro with four PyTorch threads, torch 2.16.0, torchvision 0.29.2, open_clip_torch 3.2.0, NumPy 2.5.5, Pillow 13.0.0 and Matplotlib 3.11.2. A separate fresh Python environment with Jupyter, NumPy, Matplotlib, PyTorch and torchvision already installed took 169 seconds to run the notebook including the install cell and all three downloads. The cold and cached runs produced identical ranked lists, metrics and plots. Running all cells with packages and downloads cached took 39 seconds. Model loading and image indexing took 9.6 s for CLIP and 9.5 s for RemoteCLIP. One subsequent query took 0.025 s excluding the figure and export. Small changes in floating-point scores could reorder close results.
+
+| Model | Name P@10 / mean AP | Satellite P@10 / mean AP | Description P@10 / mean AP |
+|---|---|---|---|
+| CLIP | 0.60 / 0.399 | 0.57 / 0.330 | 0.54 / 0.399 |
+| RemoteCLIP | 0.52 / 0.346 | 0.46 / 0.324 | 0.44 / 0.337 |
+
+The lab saves ordered paths with each image index, `metrics.csv` for the 60 searches, `top10.csv` for their 600 ranked results and `shortlist.csv` for the last custom query. All stay local. Independent Colab verification and GPU timing are pending. Please run the linked notebook in a fresh Colab runtime and record hardware, elapsed time, gallery digest and scores. AI assisted with research, editing, implementation and checks.

@@ -5,7 +5,7 @@ aliases: [welcome.html, introduction.html, mlops.html]
 toc: false
 ---
 
-**Learn by example with 18 chapters and 20 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
+**Learn by example with 19 chapters and 21 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
 
 [Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
@@ -31,31 +31,32 @@ toc: false
 5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
 6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
-### Crops through time
+### Time series and embeddings {#crops-through-time}
 
 7. [**Which crop is growing here?**](time-series.qmd) Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.
 8. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.
 9. [**Which fields should we label next?**](active-learning.qmd) Spend the same survey budget four ways, then export ten fields for review in RustGIS.
+10. [**Can I search satellite images with words?**](vision-language-models.qmd) Describe a scene, compare CLIP and RemoteCLIP and check which results you’d keep.
 
 ### Radar and optical imagery
 
-10. [**Where is the water when clouds hide the ground?**](sar.qmd) Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.
-11. [**Are two satellites better than one?**](data-fusion.qmd) Combine radar and optical imagery, then test what happens as optical observations disappear.
+11. [**Where is the water when clouds hide the ground?**](sar.qmd) Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.
+12. [**Are two satellites better than one?**](data-fusion.qmd) Combine radar and optical imagery, then test what happens as optical observations disappear.
 
 ### Image quality
 
-12. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
-13. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
+13. [**Which Sentinel-2 pixels can we trust?**](clouds.qmd) Detect clouds and shadows and measure how much usable vegetation data each filter keeps.
+14. [**Can we trust the extra detail?**](super-resolution.qmd) Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.
 
 ### Working on your own project {#working-on-your-own-project}
 
 Each lab uses a different example. Follow all five to see how the decisions you make when collecting data affect the map you deliver.
 
-14. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.
-15. [**Can I stack these images?**](image-preprocessing.qmd) Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.
-16. [**How do I align two images of the same place?**](image-registration.qmd) Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.
-17. [**Can we train a better model without collecting more labels?**](augmentation.qmd) Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.
-18. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
+15. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.
+16. [**Can I stack these images?**](image-preprocessing.qmd) Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.
+17. [**How do I align two images of the same place?**](image-registration.qmd) Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.
+18. [**Can we train a better model without collecting more labels?**](augmentation.qmd) Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.
+19. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
 
 ## About the course
 

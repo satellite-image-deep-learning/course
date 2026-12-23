@@ -121,7 +121,7 @@ A grid of canopy heights above local ground level. The ground elevation can vary
 
 A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.
 
-## Crops through time
+## Time series and embeddings {#crops-through-time}
 
 **Phenology**
 
@@ -166,6 +166,22 @@ A measure of how spread out a model’s class probabilities are. A near tie amon
 **Acquisition strategy**
 
 The rule for choosing examples from an unlabelled pool. A diversity strategy can favour a field whose embedding is far from all the embeddings already selected.
+
+**Vision-language model**
+
+A model that connects images and text. In the [image search lab](vision-language-models.qmd), CLIP represents a phrase and a satellite image as vectors in a shared space.
+
+**Text-to-image retrieval**
+
+Ranking existing images by how well they match a written query. A search for “a river” returns a shortlist of tiles. You still have to check whether the feature is present.
+
+**Precision at k**
+
+The fraction of the first $k$ results that are relevant. If six of the first ten match the request, precision at ten is 0.6.
+
+**Average precision (retrieval)**
+
+Average the precision at each rank where a relevant item appears, using the full list. Moving a relevant image nearer the top can improve this score even when the same ten images are on the first page.
 
 ## Radar and optical imagery
 

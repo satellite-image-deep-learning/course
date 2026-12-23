@@ -42,7 +42,7 @@ website:
             href: instance-segmentation.qmd
           - text: "6. Pixelwise regression"
             href: regression.qmd
-      - section: "Crops through time"
+      - section: "Time series and embeddings"
         contents:
           - text: "7. Time series"
             href: time-series.qmd
@@ -50,29 +50,31 @@ website:
             href: foundation-models.qmd
           - text: "9. Active learning"
             href: active-learning.qmd
+          - text: "10. Vision-language models"
+            href: vision-language-models.qmd
       - section: "Radar and optical imagery"
         contents:
-          - text: "10. Radar (SAR)"
+          - text: "11. Radar (SAR)"
             href: sar.qmd
-          - text: "11. Data fusion"
+          - text: "12. Data fusion"
             href: data-fusion.qmd
       - section: "Image quality"
         contents:
-          - text: "12. Clouds and shadows"
+          - text: "13. Clouds and shadows"
             href: clouds.qmd
-          - text: "13. Super-resolution"
+          - text: "14. Super-resolution"
             href: super-resolution.qmd
       - section: "Working on your own project"
         contents:
-          - text: "14. Dataset creation"
+          - text: "15. Dataset creation"
             href: dataset-creation.qmd
-          - text: "15. Image preprocessing"
+          - text: "16. Image preprocessing"
             href: image-preprocessing.qmd
-          - text: "16. Image registration"
+          - text: "17. Image registration"
             href: image-registration.qmd
-          - text: "17. Data augmentation"
+          - text: "18. Data augmentation"
             href: augmentation.qmd
-          - text: "18. Prediction and post-processing"
+          - text: "19. Prediction and post-processing"
             href: prediction.qmd
       - glossary.qmd
 
