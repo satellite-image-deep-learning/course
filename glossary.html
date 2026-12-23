@@ -445,8 +445,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cloud-removal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Cloud removal</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Super-resolution</span></a>
+ <span class="menu-text">15. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -460,31 +466,31 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+ <span class="menu-text">16. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Image preprocessing</span></a>
+ <span class="menu-text">17. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Image registration</span></a>
+ <span class="menu-text">18. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Data augmentation</span></a>
+ <span class="menu-text">19. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. Prediction and post-processing</span></a>
+ <span class="menu-text">20. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -669,6 +675,10 @@ window.Quarto = {
 <p>A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns each pixel a code for a category such as vegetation, water, cloud shadow or cirrus.</p>
 <p><strong>Top-of-atmosphere reflectance</strong></p>
 <p>Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.</p>
+<p><strong>Cloud removal</strong></p>
+<p>Estimating what an optical sensor might have measured at a location hidden by cloud or shadow. In the <a href="./cloud-removal.html">cloud removal lab</a> a separate layer records which pixels are estimates.</p>
+<p><strong>Temporal interpolation</strong></p>
+<p>Estimating a missing value between observations. Linear interpolation weights the earlier and later measurements by how close each is to the missing date.</p>
 <p><strong>Super-resolution</strong></p>
 <p>Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.</p>
 <p><strong>Spectral angle</strong></p>
@@ -1273,8 +1283,8 @@ window.Quarto = {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="19. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">19. Prediction and post-processing</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="20. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">20. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

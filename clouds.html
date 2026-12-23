@@ -55,7 +55,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./super-resolution.html" rel="next">
+<link href="./cloud-removal.html" rel="next">
 <link href="./data-fusion.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -465,8 +465,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cloud-removal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Cloud removal</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Super-resolution</span></a>
+ <span class="menu-text">15. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -480,31 +486,31 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+ <span class="menu-text">16. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Image preprocessing</span></a>
+ <span class="menu-text">17. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Image registration</span></a>
+ <span class="menu-text">18. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Data augmentation</span></a>
+ <span class="menu-text">19. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. Prediction and post-processing</span></a>
+ <span class="menu-text">20. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -830,6 +836,7 @@ window.Quarto = {
 </table>
 <p>Adding shadow rejection reduced contamination by <strong>12.72 percentage points</strong> at a cost of 1.5 points of clear recall. A 7 × 7 maximum filter then expands each rejected patch by three pixels along each axis, or 30 m on this grid. This operation, called <strong>dilation</strong>, removes uncertain edges along with some good observations.</p>
 <p>The buffered mean matches the reference mean to three decimals even though 3.77% of retained pixels are contaminated. Counts and locations tell us something the mean hides. These are top-of-atmosphere measurements pooled across land and water. For vegetation monitoring, align the mask to surface reflectance, restrict it to your fields and track valid counts by date. We cannot measure the true vegetation index beneath an opaque cloud from this image.</p>
+<p>What if you need an image for that particular date? In <a href="./cloud-removal.html">cloud removal</a> you’ll hide pixels you can see, estimate their values from other dates and measure the errors in both reflectance and NDVI.</p>
 </section>
 <section id="how-much-uncertainty-can-you-accept" class="level2">
 <h2 class="anchored" data-anchor-id="how-much-uncertainty-can-you-accept">How much uncertainty can you accept?</h2>
@@ -1473,8 +1480,8 @@ Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“<span>U-Net<
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./super-resolution.html" class="pagination-link" aria-label="14. Super-resolution">
-        <span class="nav-page-text">14. Super-resolution</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./cloud-removal.html" class="pagination-link" aria-label="14. Cloud removal">
+        <span class="nav-page-text">14. Cloud removal</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

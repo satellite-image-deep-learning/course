@@ -318,7 +318,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-preprocessing.html">16. Image preprocessing</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-preprocessing.html">17. Image preprocessing</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -471,8 +471,14 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cloud-removal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Cloud removal</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Super-resolution</span></a>
+ <span class="menu-text">15. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -486,31 +492,31 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+ <span class="menu-text">16. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">16. Image preprocessing</span></a>
+ <span class="menu-text">17. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Image registration</span></a>
+ <span class="menu-text">18. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Data augmentation</span></a>
+ <span class="menu-text">19. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. Prediction and post-processing</span></a>
+ <span class="menu-text">20. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -554,7 +560,7 @@ div.csl-indent {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-preprocessing.html">16. Image preprocessing</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./image-preprocessing.html">17. Image preprocessing</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Can I stack these images?</h1>
 <p class="subtitle lead">Image preprocessing for Sentinel-2 with Rasterio, NumPy and PyTorch</p>
@@ -722,7 +728,7 @@ div.csl-indent {
 </figure>
 </div>
 <p>Across the patch, 132 pixels have just one usable observation. The three clear measurements at our example pixel are all in summer. <strong>We still cannot answer the winter question.</strong> Even a correctly computed mean of clear observations can miss an entire season.</p>
-<p>The <a href="./clouds.html">clouds lab</a> explores how to obtain a quality mask when expert labels are unavailable. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.</p>
+<p>The <a href="./clouds.html">clouds lab</a> explores how to obtain a quality mask when expert labels are unavailable. The <a href="./cloud-removal.html">cloud removal lab</a> shows how to estimate a value for a specific missing date while keeping a record of the gap. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.</p>
 </section>
 <section id="what-should-the-model-receive" class="level2">
 <h2 class="anchored" data-anchor-id="what-should-the-model-receive">What should the model receive?</h2>
@@ -1366,13 +1372,13 @@ Aybar, Cesar, Lesly Bautista, David Montero, et al. 2024. <span>“<span>CloudSE
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./dataset-creation.html" class="pagination-link" aria-label="15. Dataset creation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">15. Dataset creation</span>
+      <a href="./dataset-creation.html" class="pagination-link" aria-label="16. Dataset creation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">16. Dataset creation</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./image-registration.html" class="pagination-link" aria-label="17. Image registration">
-        <span class="nav-page-text">17. Image registration</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./image-registration.html" class="pagination-link" aria-label="18. Image registration">
+        <span class="nav-page-text">18. Image registration</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

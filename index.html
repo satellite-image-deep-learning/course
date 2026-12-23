@@ -416,8 +416,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cloud-removal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Cloud removal</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Super-resolution</span></a>
+ <span class="menu-text">15. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -431,31 +437,31 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Dataset creation</span></a>
+ <span class="menu-text">16. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Image preprocessing</span></a>
+ <span class="menu-text">17. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Image registration</span></a>
+ <span class="menu-text">18. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Data augmentation</span></a>
+ <span class="menu-text">19. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. Prediction and post-processing</span></a>
+ <span class="menu-text">20. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -495,7 +501,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><strong>Learn by example with 19 chapters and 21 runnable notebooks.</strong> Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.</p>
+<p><strong>Learn by example with 20 chapters and 22 runnable notebooks.</strong> Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.</p>
 <p><a href="./classification.html" class="btn btn-primary mb-2 me-1">Start chapter 1</a> <a href="#course-guide" class="btn btn-outline-primary mb-2">Find a question</a></p>
 <section id="how-to-use-the-course" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-use-the-course">How to use the course</h2>
@@ -541,13 +547,14 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="image-quality">Image quality</h3>
 <ol start="13" type="1">
 <li><a href="./clouds.html"><strong>Which Sentinel-2 pixels can we trust?</strong></a> Detect clouds and shadows and measure how much usable vegetation data each filter keeps.</li>
+<li><a href="./cloud-removal.html"><strong>What can we recover beneath a cloud?</strong></a> Hide clear pixels to test four ways of filling gaps, then mark which parts of a reconstructed image you actually observed.</li>
 <li><a href="./super-resolution.html"><strong>Can we trust the extra detail?</strong></a> Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.</li>
 </ol>
 </section>
 <section id="working-on-your-own-project" class="level3">
 <h3 class="anchored" data-anchor-id="working-on-your-own-project">Working on your own project</h3>
 <p>Each lab uses a different example. Follow all five to see how the decisions you make when collecting data affect the map you deliver.</p>
-<ol start="15" type="1">
+<ol start="16" type="1">
 <li><a href="./dataset-creation.html"><strong>How do I build a dataset I can trust?</strong></a> Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.</li>
 <li><a href="./image-preprocessing.html"><strong>Can I stack these images?</strong></a> Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.</li>
 <li><a href="./image-registration.html"><strong>How do I align two images of the same place?</strong></a> Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.</li>
