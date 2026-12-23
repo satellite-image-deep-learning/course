@@ -4,11 +4,13 @@ subtitle: "Image registration across resolutions and sensors"
 toc: true
 ---
 
-Follow the narrow road down to the highway. In the middle panel the road seems to split in two. If you were updating a map, which junction would you mark?
+Follow the narrow road down to the highway in the aerial photo. Can you find the same junction in the blurrier Sentinel-2 satellite image? Why does it appear twice in the top-right overlay?
 
-![The aerial photograph supplies red, the satellite image supplies cyan. The two copies of the junction come together after we shift the satellite image.](images/image-registration/road.jpg){fig-alt="A farm track meets a highway. The red and cyan copies are far apart in the first overlay and almost coincide in the corrected overlay."}
+![The aerial photo stays fixed. On the right, red shows the aerial photo’s brightness and cyan shows the satellite image’s brightness. Where they agree, the overlay is grey. [View full size](images/image-registration/road.jpg)](images/image-registration/road.jpg){fig-alt="Two rows compare a fixed NAIP aerial photo, a Sentinel-2 satellite image and their false-colour overlay. Before registration the cyan junction lies above and to the right of the red junction. After the satellite image shifts left and down, the roads coincide."}
 
-There’s one junction. We deliberately displaced the satellite image so that you can check whether you recover the right correction. Later you’ll face a harder question. **Can you put a radar observation within three metres of the right spot on an RGB basemap?**
+We deliberately shifted the satellite image so you can check whether you recover the right correction. In the bottom row, the two copies of the road line up. Differences in sharpness and brightness leave some colour along the edges.
+
+Later you’ll face a harder question. **Can you put a radar observation within three metres of the right spot on an RGB basemap?**
 
 [Open the image registration lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/image-registration.ipynb){.btn .btn-primary}
 

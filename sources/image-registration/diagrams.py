@@ -35,11 +35,20 @@ def points(ax, locations):
                     bbox=dict(boxstyle="round,pad=.22", fc=ink, ec="none"))
 
 
-fig, axes = canvas(3, 11, 3.9)
-crop = np.s_[132:384, 96:348]
-panel(axes[0], "Aerial reference", ref[crop])
-panel(axes[1], "Before registration", overlay(mov, ref, identity)[crop])
-panel(axes[2], "After phase correlation", overlay(mov, ref, phase)[crop])
+# Use the same reference window for both rows. Warp before cropping so the
+# corrected Sentinel-2 view can draw on pixels outside that window.
+crop = np.s_[172:348, 80:320]
+fig, axes = plt.subplots(2, 3, figsize=(12, 5.95), layout="constrained")
+for row, label, correction in zip(axes, ["Before", "After"], [identity, phase]):
+    satellite = warp(mov, correction, ref)
+    comparison = overlay(mov, ref, correction)
+    for ax, image in zip(row, [ref, satellite, comparison]):
+        ax.imshow(image[crop])
+        ax.axis("off")
+    row[0].text(-0.045, 0.5, label, transform=row[0].transAxes, ha="right",
+                va="center", fontsize=15, weight="bold", color=ink)
+for ax, title in zip(axes[0], ["NAIP aerial photo", "Sentinel-2 satellite", "False-colour overlay"]):
+    ax.set_title(title, pad=10, fontsize=15, weight="bold", color=ink)
 save(fig, "road.jpg")
 
 fig, axes = canvas(2, 10, 5.4)
