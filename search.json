@@ -400,7 +400,7 @@
     "href": "index.html",
     "title": "Deep learning with satellite and aerial imagery",
     "section": "",
-    "text": "Learn by example with 17 chapters and 19 runnable notebooks. Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.\nStart chapter 1 Find a question",
+    "text": "Learn by example with 18 chapters and 20 runnable notebooks. Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.\nStart chapter 1 Find a question",
     "crumbs": [
       "Welcome"
     ]
@@ -420,7 +420,7 @@
     "href": "index.html#course-guide",
     "title": "Deep learning with satellite and aerial imagery",
     "section": "Find a question",
-    "text": "Find a question\n\nFrom images to maps\n\nWhat kind of land does this image show? Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.\nWhere are the buildings? Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.\nWhich buildings changed? Compare paired images with a shared network and measure how a small shift affects the change map.\n\n\n\nCounting and measuring\n\nHow many aircraft are parked here? Avoid counting the same aircraft twice and see when a rotated box helps.\nWhere does one field end and another begin? Separate touching fields with watershed and turn each field into a polygon.\nHow tall is the canopy? Predict a height in metres for every pixel and check the errors against airborne lidar.\n\n\n\nCrops through time\n\nWhich crop is growing here? Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.\nHow many labelled fields do we need? Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.\n\n\n\nRadar and optical imagery\n\nWhere is the water when clouds hide the ground? Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.\nAre two satellites better than one? Combine radar and optical imagery, then test what happens as optical observations disappear.\n\n\n\nImage quality\n\nWhich Sentinel-2 pixels can we trust? Detect clouds and shadows and measure how much usable vegetation data each filter keeps.\nCan we trust the extra detail? Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.\n\n\n\nWorking on your own project\nEach lab uses a different example. Follow all five to see how the decisions you make when collecting data affect the map you deliver.\n\nHow do I build a dataset I can trust? Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.\nCan I stack these images? Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.\nHow do I align two images of the same place? Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.\nCan we train a better model without collecting more labels? Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.\nHow do I turn tiled predictions into a map? Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.",
+    "text": "Find a question\n\nFrom images to maps\n\nWhat kind of land does this image show? Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up.\nWhere are the buildings? Train a U-Net to label pixels and measure how well the predicted footprints overlap the reference map.\nWhich buildings changed? Compare paired images with a shared network and measure how a small shift affects the change map.\n\n\n\nCounting and measuring\n\nHow many aircraft are parked here? Avoid counting the same aircraft twice and see when a rotated box helps.\nWhere does one field end and another begin? Separate touching fields with watershed and turn each field into a polygon.\nHow tall is the canopy? Predict a height in metres for every pixel and check the errors against airborne lidar.\n\n\n\nCrops through time\n\nWhich crop is growing here? Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.\nHow many labelled fields do we need? Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.\nWhich fields should we label next? Spend the same survey budget four ways, then export ten fields for review in RustGIS.\n\n\n\nRadar and optical imagery\n\nWhere is the water when clouds hide the ground? Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks.\nAre two satellites better than one? Combine radar and optical imagery, then test what happens as optical observations disappear.\n\n\n\nImage quality\n\nWhich Sentinel-2 pixels can we trust? Detect clouds and shadows and measure how much usable vegetation data each filter keeps.\nCan we trust the extra detail? Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real.\n\n\n\nWorking on your own project\nEach lab uses a different example. Follow all five to see how the decisions you make when collecting data affect the map you deliver.\n\nHow do I build a dataset I can trust? Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.\nCan I stack these images? Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.\nHow do I align two images of the same place? Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.\nCan we train a better model without collecting more labels? Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region.\nHow do I turn tiled predictions into a map? Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.",
     "crumbs": [
       "Welcome"
     ]
@@ -443,7 +443,7 @@
     "text": "A forest manager wants to know whether the vegetation in this part of Oregon became less green over winter. You have five satellite images. How many measurements of the forest do you actually have?\nStart with November. The satellite took a picture, but the whole patch was obscured. Recording zero greenness for that date would make a healthy forest appear to decline.\nOpen the preprocessing lab in Colab\nUse a fresh CPU runtime. You’ll need basic Python and familiarity with array shapes. The lab downloads 15.2 MB plus any missing packages. You’ll prepare one sequence for a model, check that each label lands on the correct pixel and measure how much a missing-data decision changes a vegetation estimate.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -454,7 +454,7 @@
     "text": "What does one number mean?\nCloudSEN12+ supplies Sentinel-2 images and expert cloud labels (Aybar et al. 2024). We use two locations in Oregon. Lane County supplies training statistics. We apply them unchanged in Jackson County, the location shown above. Each location has its own calendar.\nIn Read five dates, look up the bands by name. We take red (B04), green (B03), blue (B02) and near infrared (B08), all sampled at 10 m. The archive pads each image to 512 × 512. The three extra rows at the bottom and columns on the right carry zero values and a label of “clear”. We remove the padding from the image and mask together.\n\n\n\n\n\n\n\n\nArray\nShape\nWhat one value means\n\n\n\n\nImage sequence\n[5, 4, 509, 509]\nA recorded number for one date, band, row and column\n\n\nCloud labels\n[5, 509, 509]\nClear (0), thick cloud (1), thin cloud (2) or shadow (3)\n\n\nUsable pixels\n[5, 509, 509]\nTrue where the view is clear and all four bands have finite values\n\n\n\n\nConvert before subtracting\nThe image data type (dtype) is uint16, an unsigned 16-bit integer. It stores values from 0 to 65,535. On 20 September, row 0 and column 412 have red 7,356 and near infrared 7,344. Predict the difference before running these lines.\n(nir - red)[0, 412]                                      # 65524\n(nir.astype(\"float32\") - red.astype(\"float32\"))[0, 412]  # -12.0\nThe first subtraction wraps around because the array cannot store −12. Converting the result afterwards preserves the error. This particular pixel is thick cloud. It is useful for testing arithmetic and will drop out of our vegetation calculation.\n\n\nConvert to physical units\nThese Level-1C observations measure top-of-atmosphere reflectance. For these archived scenes, cast to float32 and divide by 10,000. A red value of 416 becomes 0.0416. The lab brightens the colours for display only.\nFor a new product, check its processing level, scale and offsets. A surface reflectance product such as Sentinel-2 Level-2A is a better starting point for comparing vegetation across dates. Dividing by a scale factor does not remove atmospheric effects. Keep class IDs as integers throughout.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -465,7 +465,7 @@
     "text": "Do these pixels cover the same ground?\nAll five original images at each location already share a grid with their labels. To test our code against a known answer, we cut two different windows from the September scene. Both are 200 × 200 pixels. One starts 120 m farther east.\n\n\n\nRed covers pixels labelled cloud or shadow. Compare the right edge of the central cloud. Grey marks the strip excluded from all three panels.\n\n\nBefore stacking two rasters, check their coordinate reference system (CRS), transform and shape. The CRS tells us how to interpret coordinates. The transform maps column and row positions to those coordinates. Here the CRS is WGS 84 / UTM zone 10 north (EPSG:32610). The windows’ upper-left corners have eastings of 486,820 m and 486,940 m.\nChoose the western window as the reference. In Make a grid mismatch, Rasterio’s reproject finds where each destination pixel falls in the other window. We give it the transform for each crop. Reusing the parent image’s transform for both would erase the offset.\n\nFor class IDs, nearest-neighbour sampling takes the label of one source pixel. Averaging IDs 0 and 2 could invent thick cloud (1).\nFor continuous reflectance, bilinear interpolation combines nearby values. Here the centres coincide wherever the windows overlap. For a fractional shift, expect interpolation to change the values. Declare any source no-data values before interpolating.\nFor uncovered pixels, reserve 255 in the label mask and NaN in the reflectance array. The twelve westernmost columns have no corresponding observation.\n\n\n\n\n\n\n\n\nHow we place the mask\nWrong class IDs on the same 37,600 overlapping pixels\n\n\n\n\nMatch row and column numbers directly\n9,998 (26.59%)\n\n\nMatch map coordinates\n0 (0%)\n\n\n\nThe second result is a consistency check. We know the answer because we cut both windows from one scene. The remaining 2,400 pixels fall outside the comparison.\nWhat if the coordinates themselves are wrong? Inspect stable features such as road junctions in both images. If they disagree, estimate a correction from tie points. Resampling onto a common grid relies on the supplied positions. The change detection lab measures the effect of residual shifts, while the fusion lab checks grids supplied by the dataset.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -476,7 +476,7 @@
     "text": "What happens on a cloudy date?\nReturn to the original five images. For every clear pixel with a positive denominator, calculate the normalised difference vegetation index, NDVI. Subtract red from near infrared and divide by their sum. Keep missing values as NaN for now.\n\n\n\n\n\n\n\n\n\n\n\nPixel at row 250, column 250\nJuly 2019\nSeptember\nNovember\nJune 2020\nJuly\n\n\n\n\nDays since first observation\n0\n60\n125\n335\n355\n\n\nNDVI\n0.792\nmissing\nmissing\n0.781\n0.814\n\n\n\nDivide the sum by five and you get 0.477. Divide it by the three usable observations and you get 0.795. If the count is zero, leave the result missing. The lab checks that case using November alone.\n\n\n\nCompare the pale areas on the left with the observation counts on the right. Where did the clouds leave their shape in the average?\n\n\nAcross the patch, 132 pixels have just one usable observation. The three clear measurements at our example pixel are all in summer. We still cannot answer the winter question. Even a correctly computed mean of clear observations can miss an entire season.\nThe clouds lab explores how to obtain a quality mask when expert labels are unavailable. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -487,7 +487,7 @@
     "text": "What should the model receive?\n\nNormalise using the training split\nPhysical scaling gave the bands meaningful units. Now we want inputs on comparable numerical scales. Standardisation subtracts a band’s training mean and divides by its training standard deviation. Fit both numbers on valid training pixels only. Here we use 510,568 clear pixel observations in Lane County, pooled across dates.\nFor red, the mean is 0.04536 and the standard deviation is 0.01636. Our July red reflectance of 0.0416 becomes about −0.23. Standardise every date with the same numbers. Fitting a separate mean to each scene could remove real changes in brightness. For a pretrained model, check the band order and normalisation expected by its weights.\n\n\nKeep a mask and a calendar\nIn Pack the sequence, we fill missing values with zero after standardisation. That is the training mean. We append a fifth channel with 1 for usable pixels and 0 for missing pixels. The result is a finite PyTorch tensor of shape [5 dates, 5 channels, 509 rows, 509 columns] and a separate vector of elapsed days.\n\n\n\n\n\n\n\nSituation\nWhat the lab does\n\n\n\n\nOnly near infrared is missing\nSimulate a missing band in July. Mark that pixel unusable because this model input requires all four bands.\n\n\nAn entire view is cloudy\nKeep November at day 125 with a zero validity channel everywhere.\n\n\nThe satellite image is absent\nRemove September as an experiment. Keep days 0, 125, 335 and 355, preserving the 210-day gap between November and June.\n\n\n\nWhen you reuse the model, save the band order, means, standard deviations and masking rule with the weights. A model must learn how to use the flag or explicitly mask invalid values. A plain average over the filled tensor would repeat our earlier mistake. For batches with different sequence lengths, pad the shorter sequences and keep a separate mask for padded steps. The crop mapping lab uses a subset with a shared calendar.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -498,7 +498,7 @@
     "text": "Try it yourself\n\nMove the second window 24 pixels east. How many pixels will have no coverage? How many overlapping labels should disagree after alignment?\nSuppose you must issue a report on 24 November 2019. How many observations can you use at row 250, column 250? Could you fill a gap by interpolating between July 2019 and June 2020?\n\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nThe strip contains 24 × 200 = 4,800 pixels. All 35,200 labels inside the overlap should still agree because both windows come from the same source.\nOnly July is clear at that pixel by the cutoff. June 2020 lies in the future. Using it would leak information into a November forecast. Report the gap and the date of the last usable observation.\n\n\n\nIn image registration you’ll measure the error left after aligning grids. Keep the reference grid with the predictions. In prediction and post-processing, you’ll use its transform to put field outlines back on the map.\nFor a worked example of finding matching aerial and satellite observations, acquire a pair with rslearn.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -509,7 +509,7 @@
     "text": "Further reading\n\nRasterio reprojection shows how to specify source and destination grids. Compare the resampling methods before changing resolution.\nNumPy data types explains the limits of fixed-width integers.\nThe image registration collection includes Siamese ShiftNet. What extra evidence would you need to test an estimated displacement on two independent acquisitions?",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -520,7 +520,7 @@
     "text": "Run notes and credits\nThe notebook ran on CPU in about 15 seconds with packages installed, including the imagery download. It prepares inputs without training a network. Independent Colab review is pending. See the run record for versions and checks.\nContains modified Copernicus Sentinel data (2019–2020) and CloudSEN12+ labels by Aybar et al. (Aybar et al. 2024). See figure credits. AI assisted with research, writing, code and figures.",
     "crumbs": [
       "Working on your own project",
-      "14. Image preprocessing"
+      "15. Image preprocessing"
     ]
   },
   {
@@ -601,6 +601,17 @@
     ]
   },
   {
+    "objectID": "foundation-models.html#which-field-would-you-visit-first",
+    "href": "foundation-models.html#which-field-would-you-visit-first",
+    "title": "How many labelled fields do we need?",
+    "section": "Which field would you visit first?",
+    "text": "Which field would you visit first?\nHere we could draw ten known examples of every crop. A survey team may have no idea which field contains spring barley. In active learning we keep the same embeddings, hide the candidate labels and compare four ways to choose the next ten visits.",
+    "crumbs": [
+      "Crops through time",
+      "8. Foundation models"
+    ]
+  },
+  {
     "objectID": "foundation-models.html#further-reading",
     "href": "foundation-models.html#further-reading",
     "title": "How many labelled fields do we need?",
@@ -630,7 +641,7 @@
     "text": "A mapping team has an optical image of a swollen river and a radar image of the same valley. Should it wait for both images before publishing a water map? What if half of the optical image is missing?\nWe’ll revisit the river in Paraguay from the SAR lesson. This time the optical image is a model input. You’ll check that radar and optical images share a grid, measure whether combining them improves on the stronger single sensor, and test what happens when one input disappears.\nOpen the data fusion lab in Colab\nStart with basic PyTorch and semantic segmentation. Choose a fresh GPU runtime if available. The notebook also runs on CPU. Reserve 3 GB on disk plus the Python environment. A first run downloads 1.75 GB of Sen1Floods11 and about 47 MB of encoder weights. The notebook reuses the SAR lab’s cache if present.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -641,7 +652,7 @@
     "text": "What does each sensor tell us?\nIn Read the inputs, find the island in the river at the top of the Paraguay chip. The river looks nearly black in the infrared composite. Look for the narrow channel winding down towards the bottom edge. Can you follow it in both radar bands?\nSentinel-1 measures microwave backscatter. Smooth water often reflects the signal away from the instrument. Sentinel-2 measures reflected sunlight. Water absorbs much of the light at near-infrared and shortwave infrared wavelengths. A river can look dark in both images for different physical reasons.\nWe call radar and optical imagery two modalities. A channel is one measurement within a modality. Here are the eight channels in model order.\n\n\n\n\n\n\n\n\n\nTensor index\nSensor\nChannel\nInput units\n\n\n\n\n0, 1\nSentinel-1\nVV, VH\nBackscatter in dB\n\n\n2, 3, 4\nSentinel-2\nB02 blue, B03 green, B04 red\nReflectance\n\n\n5\nSentinel-2\nB08 near-infrared (NIR)\nReflectance\n\n\n6, 7\nSentinel-2\nB11 and B12 shortwave infrared (SWIR)\nReflectance\n\n\n\nThe optical files contain 13 bands. We read six by name, so we can tell B8 apart from B8A. In the Sentinel-2 band guide, the visible and B08 bands have 10 m sampling and the SWIR bands have 20 m sampling. Sen1Floods11 already places them on the same grid. Resampling a 20 m band creates more samples without recovering finer detail.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -652,7 +663,7 @@
     "text": "Check the pairing before stacking\nPair by event and chip ID. Sorting two directories independently is risky. A single missing file can shift every subsequent pair. In Verify the grids we check four things.\n\nIdentity. Confirm the radar, optical and hand-label filenames have the same event and chip ID.\nGeometry. Check the coordinate reference system, array shape and pixel transform. The transform tells us where the pixels fall on the ground. All 446 triples share matching grids within each triple.\nTime. Inspect the event metadata. Both Paraguay acquisitions are dated 31 October 2018. In Sri Lanka the optical observation was on 28 May 2017 and radar on 30 May. A shoreline can move in two days, even with perfect registration.\nCoverage. Require a usable label, finite radar values, valid optical measurements and a positive denominator for the water index below. Score every method on this same set of pixels.\n\nThese files already share a grid. If yours differ, align them to a reference grid before stacking. Even on matching grids, a riverbank can move between acquisitions. Use stable landmarks to check radar against optical imagery before interpreting the water boundary.\n\nWhat went into the reference map?\nThe Sen1Floods11 authors started with an optical water classification. Analysts used Sentinel-2 composites and Sentinel-1 VH to correct it and excluded uncertain areas. Chips with majority cloud cover were removed during selection (Bonafilia et al. 2020).\nThis matters when we interpret the scores. Optical predictions may agree particularly well with a reference that was itself informed by optical measurements. Restricting the comparison to paired observations also leaves out places where only radar was available. We’ll test missing inputs separately.\n\n\n\nSplit\nChips\nScored pixels\nWater pixels\n\n\n\n\nTraining pool\n252\n57,201,139\n5,445,213\n\n\nValidation pool\n89\n20,264,074\n2,231,201\n\n\nStandard test\n90\n20,420,561\n2,513,587\n\n\nBolivia\n15\n2,806,447\n449,069\n\n\n\nCounts cover full chips. Training uses random crops and validation uses fixed centres. The standard test draws different chips from ten events represented in training. Bolivia is an event held out in its entirety. We retrain the radar model because the common mask and architecture differ from the SAR experiment.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -663,7 +674,7 @@
     "text": "Keep the units straight\n\n\n\nA training sample before standardisation. The two panels use different units. The plot limits omit some extreme values.\n\n\nKeep radar in dB. Convert optical Level-1C values to top-of-atmosphere reflectance by dividing by 10,000. The six optical bands still have quite different distributions.\nFor each channel separately, sample valid training pixels every eight rows and columns. Clip at the first and 99th percentiles, then subtract the clipped mean and divide by the clipped standard deviation. Reuse these eight sets of statistics for all splits.\n\n\n\n\n\n\n\n\n\n\nExample channel\nLower limit\nUpper limit\nMean after clipping\nStandard deviation\n\n\n\n\nVV (dB)\n−23.978\n−2.458\n−10.448\n3.902\n\n\nGreen\n0.0738\n0.2332\n0.1224\n0.0349\n\n\nNIR\n0.0512\n0.4330\n0.2555\n0.0836\n\n\nSWIR1\n0.0190\n0.4017\n0.1933\n0.0792\n\n\n\nA standardised zero now means the training mean of that channel. We’ll exploit this to hide an input. Zero in raw reflectance would instead suggest a very dark surface.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -674,7 +685,7 @@
     "text": "Can a water index beat a network?\nA simple optical rule is a useful first competitor. The normalised difference water index (NDWI) contrasts green and near-infrared reflectance. The modified index (MNDWI) substitutes shortwave infrared to help distinguish open water from built surfaces (Xu 2006).\n\\[\n\\mathrm{NDWI}=\\frac{B03-B08}{B03+B08}\n\\qquad\n\\mathrm{MNDWI}=\\frac{B03-B11}{B03+B11}\n\\]\nCalculate the index from the measurements before clipping and standardisation. Dividing both bands by the same scale factor cancels in the ratio. Subtracting different means would change it.\ngreen, swir = x[3], x[6]  # The first two slots belong to radar\nindex = (green - swir) / (green + swir)\nWith green reflectance 0.12 and SWIR1 reflectance 0.04, the index is 0.5. On the central 256 × 256 pixels of the validation chips we searched cutoffs from −1 to 1 in steps of 0.01. MNDWI above 0.14 gave the highest validation water intersection over union (IoU), 0.738. Our example would be called water. The learned cutoff belongs to this experiment.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -685,7 +696,7 @@
     "text": "Where should the two inputs meet?\n\nEarly fusion uses one encoder\nStack two radar and six optical measurements at each pixel. A GPU training batch goes from [16, 2, 256, 256] and [16, 6, 256, 256] to [16, 8, 256, 256]. The first convolution can already respond to a dark radar return beside a sharp infrared edge.\nTo compare like with like, build three eight-channel TorchGeo U-Nets (Ronneberger et al. 2015) with the same initial ResNet-18 weights. In Build matched U-Nets we change only which channels carry information.\nmodes = {\"S1\": [1, 1] + [0]*6, \"S2\": [0, 0] + [1]*6, \"Early\": [1]*8}\nkeep = torch.tensor(modes[mode])[:, None, None]\nmodel_input = standardise(x) * keep\nFor each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. In the augmentation lab you’ll measure what these transformations contribute to an optical model. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.\n\n\nIntermediate fusion uses two encoders\nAn alternative is to let each sensor learn its own features before combining them. For example, concatenate two aligned feature grids at each scale and give them to a common decoder. This can accommodate different pretrained encoders. It changes the model size and training cost, so we leave it as a reading example.\n\n\nLate fusion uses two decisions\nKeep the two single-sensor networks and average their sigmoid scores at every pixel. The ensemble gets a fifth entry in the comparison without another training run.\nscore[\"Late\"] = (score[\"S1\"] + score[\"S2\"]) / 2\nwater = score[\"Late\"] &gt;= 0.5\nIf radar scores a pixel 0.80 and optical scores it 0.10, the ensemble score is 0.45. The optical model can overrule a correct radar prediction. We give each model equal weight and make no assumption that the scores are calibrated probabilities. Late fusion costs two network passes at inference. Early fusion costs one.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -696,7 +707,7 @@
     "text": "Did the second sensor earn its place?\nFor each split, pool the true positives, false positives and false negatives over valid pixels before computing the scores. Water IoU divides correctly mapped water by the union of predicted and reference water. Precision asks how much of the mapped water is correct. Recall asks how much of the reference water was found. F1 is their harmonic mean.\n\nStandard test · 90 chips\n\n\n\nMethod\nWater IoU\nPrecision\nRecall\nF1\n\n\n\n\nMNDWI threshold\n0.791\n0.866\n0.901\n0.883\n\n\nS1 radar U-Net\n0.590\n0.686\n0.808\n0.742\n\n\nS2 optical U-Net\n0.766\n0.830\n0.908\n0.867\n\n\nEarly fusion\n0.790\n0.892\n0.874\n0.883\n\n\nLate fusion\n0.739\n0.854\n0.847\n0.850\n\n\n\nEarly fusion improved IoU by about 0.025 over the stronger single-sensor network, using the unrounded scores. But the simple optical index and early fusion were effectively tied in this CPU run. Both reached 0.883 F1. If the team already has usable optical imagery, MNDWI is a strong first map to inspect before training a network.\nThe choice depends on the cost of a mistake. Early fusion made fewer false alarms relative to its predictions. The optical U-Net found a larger share of the reference water. The fixed ensemble gave up some of that recall.\n\n\nHeld-out Bolivia event · 15 chips\n\n\n\nMethod\nWater IoU\nPrecision\nRecall\nF1\n\n\n\n\nMNDWI threshold\n0.713\n0.756\n0.926\n0.833\n\n\nS1 radar U-Net\n0.710\n0.813\n0.849\n0.830\n\n\nS2 optical U-Net\n0.757\n0.844\n0.879\n0.862\n\n\nEarly fusion\n0.765\n0.828\n0.910\n0.867\n\n\nLate fusion\n0.758\n0.869\n0.856\n0.863\n\n\n\nHere the index recovered most water but also produced many false positives. Early fusion led by only 0.008 IoU over the optical U-Net. One event and one training seed give little evidence for a general advantage of that size.\n\n\nCompare like with like within each event\nIf the radar U-Net scores 0.60, the optical U-Net scores 0.70 and early fusion scores 0.72, the gain over the stronger single network is \\(0.72 - 0.70 = 0.02\\). Repeat that calculation in each row, because the stronger network can change. This is a diagnostic comparison. In a new location we would need validation data to know which network to use.\n\n\n\nWater IoU by event on the left. The two columns on the right subtract the higher of the S1 and S2 network scores. The orange line separates the held-out Bolivia event.\n\n\nThe index is deliberately outside that subtraction. In Spain, early fusion gains about 0.06 over the stronger network and still trails the water index. Small differences in the figure reflect rounding after we calculate each gain.\nIn Pakistan, radar alone scores about 0.18 and optical about 0.70. Giving them equal weight drops IoU to about 0.43. Combining two sources without accounting for their reliability can hurt. Look at the scene and labels before attributing the gap to a particular surface or sensor condition.\nIn Where does fusion help?, inspect the Paraguay example. Just south of the main river and beside the grey excluded area, the optical model and MNDWI mark a patch of water absent from the reference. The radar and fusion networks leave that patch dry. This is a concrete case where a second observation may help resolve an ambiguous optical signal.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -707,7 +718,7 @@
     "text": "What happens when the optical input disappears?\nImagine that one edge of every optical chip is unavailable. Does the model fall back to radar? In Remove optical information at inference, start with the 90 standard test chips. Choose an edge for each chip with a fixed random seed. Grow a continuous strip inwards from that edge until it occupies 25%, 50%, 75% and finally 100% of the chip.\n# z has shape [batch, 8, 512, 512]. The same strip hides all six optical bands.\nz[:, 2:].masked_fill_(hidden[:, None], 0.)\nThose zeros replace the optical input with its channel means. All radar values, reference pixels, model weights and decision thresholds stay fixed. We still score the hidden area. Otherwise we could make the task easier simply by removing difficult pixels from evaluation. The percentages describe the image area. The fraction of labelled water covered by the strip varies from chip to chip.\nThe radar prediction is a control and must stay constant. We rerun the optical and early fusion models at each loss level and reuse the original radar scores for late fusion. The water index drops out because neither of its required measurements is available in the strip.\nThis is a controlled loss of information. Clouds have brightness, texture and shadows. These chips lack a dedicated cloud quality band, and filling them with means does not reproduce those effects.\n\n\n\nAs optical coverage falls, the early fusion curve closely follows the optical-only curve. The radar network sees exactly the same inputs throughout.\n\n\n\n\n\nOptical area hidden\nS1\nS2\nEarly\nLate\n\n\n\n\n0%\n0.590\n0.766\n0.790\n0.739\n\n\n25%\n0.590\n0.583\n0.596\n0.655\n\n\n50%\n0.590\n0.381\n0.383\n0.565\n\n\n75%\n0.590\n0.199\n0.199\n0.471\n\n\n100%\n0.590\n0.000\n0.002\n0.369\n\n\n\nAt 25% loss, the fixed ensemble led the four methods. At 50% loss, the radar network alone did better than either fusion method. Even with both radar channels unchanged, early fusion scored only 0.002 when we removed all optical information on the common evaluation footprint.\nThe two curves suggest strong reliance on optical measurements. They do not tell us whether the network uses radar when the optical input looks normal. A strip filled with exact means is an unfamiliar pattern. Other shapes, fill values and training seeds could change the result.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -718,7 +729,7 @@
     "text": "Try it on a river bend\nChoose a tab to hide more of the optical image from the bottom up. Follow the tributaries below the bend. Blue means predicted water. The dashed orange line marks the edge of the missing strip. The scores above each map are for this one chip.\n\n0% hidden25% hidden50% hidden75% hidden100% hidden\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThis is Paraguay chip 1029191, chosen for its mix of land and water. With complete inputs, early fusion scores 0.93 here. At 50% loss the lower channels disappear from its map. At 100% loss both the optical and early fusion models call the entire chip dry, while radar alone still scores 0.86.\nLate fusion keeps the main river at 100% loss, but its map is thinner than the radar prediction. It still averages in a score from an optical network receiving constant inputs. The training mean is a convenient fill value. It gives the network no explicit instruction to ignore that sensor.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -729,7 +740,7 @@
     "text": "Exercise · Should we still average?\nAt one hidden pixel the radar model returns 0.72. The optical model sees a constant input and returns 0.16. What does late fusion predict? Which optical score would leave the radar decision boundary unchanged?\n\n\n\n\n\n\nNoteCheck your answer\n\n\n\n\n\nThe average is 0.44, so the ensemble calls the pixel dry. If the optical branch always returned 0.5, then \\((p_{S1}+0.5)/2\\) would reach 0.5 exactly when \\(p_{S1}\\) reached 0.5. Filling the image with the training mean does not force a neural network to output 0.5.\n\n\n\nTry an availability-aware rule. If you have a reliable optical validity mask, use radar alone inside the strip and average outside it. For a batch of score maps the rule is\nlate = (radar + optical) / 2\ncombined = torch.where(hidden, radar, late)\nTry the rule on validation first. A convolution near the strip edge can still see missing neighbours, so check the transition zone too. Another experiment is modality dropout, where you hide the entire optical input on a fraction of training examples. That changes training. Here we measured the behaviour of three models trained without deliberate sensor loss.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -740,7 +751,7 @@
     "text": "Further reading\n\nSen1Floods11 paper details the sampling and annotation procedure. Consider which pixels are least likely to have confident labels.\nFlood-Mapping uses a different flood dataset and includes a dual-encoder implementation. Follow a feature map from each encoder to the decoder.\nAMM-FuseNet explores attention for land cover mapping. Compare learned weighting with the fixed average in our ensemble.\nAnytimeFormer addresses asynchronous radar and optical observations. It asks how to reconstruct reflectance at a chosen time.\nRevisit OlmoEarth to see how a pretrained encoder can turn observations into reusable representations. That lab uses only Sentinel-2.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -751,7 +762,7 @@
     "text": "Run notes and credits\nThe CPU notebook took 11 minutes 23 seconds with the imagery and encoder weights cached. Training took about five minutes of that time. The rest includes repeated inference across the full test split. CPU uses six epochs of 128 × 128 crops. CUDA uses 12 epochs of 256 × 256 crops with mixed precision. Independent review and Colab GPU timing are pending. Reviewers, please record the device, elapsed time and scores from a fresh Colab runtime.\nContains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for the source imagery and reference labels. The lab downloads them directly. Check permissions before sharing source files. See figure credits and reproduction notes. AI assisted with research, writing, code and illustrations.",
     "crumbs": [
       "Radar and optical imagery",
-      "10. Data fusion"
+      "11. Data fusion"
     ]
   },
   {
@@ -817,7 +828,7 @@
     "text": "You have a few hundred labelled satellite images and a request to map water after a flood in a new region. Before asking someone to trace another riverbank, you try turning each image on its side. What else needs to move?\nData augmentation gives the model different views of its training examples. You’ll try five ways to train the same water mapper, test them on an unseen event in Bolivia and see what happens if the near-infrared band goes missing. Then you’ll try a way to use rotated images without retraining.\nOpen the augmentation lab in Colab\nStart with basic PyTorch and semantic segmentation. Use a fresh GPU runtime if available. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the data fusion lab’s cache. CPU runs all five comparisons with a shorter training schedule.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -828,7 +839,7 @@
     "text": "What should move with the image?\nImagine rotating a EuroSAT tile labelled Forest. You’d still want the classifier to say Forest. This is invariance. Now rotate the river. The water is still water, but the pixels containing it have moved. We want the predicted map to turn by the same amount. This is equivariance.\nIn the opening figure, compare the third and fifth columns. They have identical input pixels. The fifth would teach the model to call some dry fields water. Even a perfectly registered image pair can acquire this error in the training code.\nIn Which transformations preserve a label? we use the last two dimensions for height and width. A quarter turn just rearranges the pixels.\ndef spatial(t, turns, mirror):\n    t = t.rot90(turns, (-2, -1))\n    return t.flip(-1) if mirror else t\n\nx = spatial(x, turns, mirror)  # [6, height, width]\ny = spatial(y, turns, mirror)  # [height, width], including ignored pixels\nDraw the two settings once per example. Apply them to every band, the label and any separate validity mask. A choice of four rotations followed by an optional reflection gives eight orientations. If you zoom in on the cropped image in the figure, the river looks wider because we displayed fewer pixels at the same size. The crop itself hasn’t changed the ground sampling distance.\n\n\n\n\n\n\n\nOperation\nWhat to check before using it\n\n\n\n\nFlips and quarter turns\nDoes the task depend on north, the viewing direction or the direction of shadows? A rotated shadow cannot simulate a new sun angle.\n\n\nRandom crops\nDoes enough context remain? Count how often a crop contains no water. Always cropping around a river would hide dry scenes from the model.\n\n\nArbitrary rotations\nInterpolate reflectance, use nearest neighbour for class IDs and exclude the empty corners from the loss.\n\n\nBlur and resizing\nSmooth before downsampling. Check whether narrow channels remain visible. Enlarging the result cannot restore lost detail.\n\n\nPerspective or elastic warps\nInspect building shapes and straight roads. A plausible camera effect may be a poor fit for an orthorectified map.\n\n\n\nTreat these as temporary views in memory. If you save a transformed chip as a GeoTIFF, its old pixel-to-map transform may now point to the wrong place. See how the grid locates a pixel.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -839,7 +850,7 @@
     "text": "Could you spot a missing band in RGB?\nThe lab reads six Sentinel-2 bands by name. Blue, green, red and near-infrared (B2, B3, B4 and B8) have 10 m sampling. The two shortwave infrared bands (B11 and B12) have 20 m sampling. Sen1Floods11 supplies them on a common 10 m grid.\n\n\n\nCompare Original and No NIR. The RGB view is unchanged. In the lower row we sent B12, B8 and B4 to the red, green and blue display channels, so losing B8 removes the contrast in green.\n\n\nIn Same geometry, different measurements, the same display stretch applies across columns. Stretching each image independently could hide a change in brightness. Try looking at the two rows in turn.\n\nShared gain multiplies all six measurements by the same positive number. Spectral ratios stay the same until clipping.\nIndependent gains can change the shape of a spectrum. RGB hue and saturation controls assume three visible colours. Applying them to an arbitrary group of infrared bands has no equivalent physical interpretation.\nBand dropout hides a whole band. We replace it with its training mean. Zero after standardisation represents an average value, while zero reflectance would be unusually dark.\nA gap hides a patch across all bands. It can test lost coverage. Real clouds scatter light and cast shadows, and a filled square can’t reproduce those effects. See clouds and shadows.\nBlur and noise change sharpness and local contrast. The Gaussian examples here illustrate sensitivity. To match a particular instrument, estimate its blur and noise from measurements.\n\n\nFollow one vegetation pixel\nSuppose red reflectance is 0.10 and near-infrared reflectance is 0.50. The normalised difference vegetation index (NDVI) is the difference divided by the sum.\n\\[\n\\mathrm{NDVI} = \\frac{\\mathrm{NIR}-\\mathrm{red}}{\\mathrm{NIR}+\\mathrm{red}}\n\\]\n\n\n\nChange\nRed\nNIR\nNDVI\n\n\n\n\nOriginal\n0.10\n0.50\n0.67\n\n\nMultiply both by 0.8\n0.08\n0.40\n0.67\n\n\nMultiply only NIR by 0.8\n0.10\n0.40\n0.60\n\n\n\nA common multiplier cancels. Changing just one band could make the very same plant appear less green to a model using NDVI.\n\n\n\nRead across each spectrum in band order. In the middle panel the independent gains reduce the near-infrared peak at B8 while increasing red at B4.\n\n\nOnly water and land have reference labels here. For the illustration we picked high-NDVI land as a proxy for green vegetation and bright, low-NDVI land as a possible example of exposed soil. Buildings can also pass the second test. The positions on the horizontal axis show band order, with uneven distances in wavelength.\nOrder matters. Convert the stored values to reflectance by dividing by 10,000. Change the reflectance, recalculate any derived indices, then apply the fixed training statistics. If you hide B8 while keeping an NDVI layer made from the original B8, the model still has information from the missing band. Our model takes only the six measured bands.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -850,7 +861,7 @@
     "text": "When can we combine two examples?\n\n\n\nLook for the river that stops at the edge of the pasted rectangle. The target agrees with the pixels, but the scene makes little geographical sense.\n\n\nMixUp blends images and targets with the same weights. Where just one source contains water, an equal blend gives a soft target of 0.5. Our loss tests whether the target equals one, so it would discard that fractional water signal. You’d need a loss that accepts soft targets and a rule for missing labels.\nCutMix replaces a rectangle and the matching labels. Mosaic joins several examples. Check the new edges for cut-off objects or abrupt changes in scale. Copy-Paste moves a whole object such as a ship. Check depth, surroundings, shadows and overlaps. A ship on a runway is an easy mistake to make if you only check its outline.\nAnother option is to use a second observation of the same place. MixChannel substitutes selected bands from another acquisition (Illarionova et al. 2021). Forest type may remain stable between visits. A riverbank can move overnight. Check that the label still applies on both dates.\n\nHow would the other course tasks change?\n\n\n\nTask\nWhat must stay consistent?\n\n\n\n\nDetection and instances\nTransform the box corners or instance masks with the image. Clip at the crop boundary and decide how much of an object must remain. Give pasted instances new IDs.\n\n\nChange detection\nCrop and turn both dates and the change mask together. Moving just one date can create apparent change around every roof.\n\n\nTime series\nRemove a date along with its observations. Keep the correct timestamps for the remaining images and mark gaps explicitly.\n\n\nSAR and fusion\nKeep radar and optical pixels paired. Respect radar look direction. A gain in linear power becomes an addition in dB. Multiplying negative dB values like optical reflectance changes the experiment.\n\n\nSuper-resolution\nDegrade the low-resolution input while preserving the high-resolution target. Apply spatial transforms in matching ground coordinates.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -861,7 +872,7 @@
     "text": "Five ways to train a water mapper\nThe Sen1Floods11 analysts used an optical water classification, Sentinel-2 composites and radar to prepare the labels (Bonafilia et al. 2020). We predict visible water at each pixel. A river that was already there before the flood still counts. We can’t infer the newly flooded area from this target alone.\nUse the published hand-labelled splits before drawing any crops. Putting one view of a chip in training and a rotated copy in validation would reward memorisation. The dataset creation chapter shows why nearby samples can also give an optimistic result.\n\n\n\n\n\n\n\n\nSplit\nChips\nRole\n\n\n\n\nTraining\n252\nEstimate band statistics and learn weights. One chip has no usable labels.\n\n\nValidation\n89\nSelect an epoch on fixed 256 × 256 centre crops.\n\n\nStandard test\n90\nMap new chips from ten familiar events.\n\n\nBolivia\n15\nMap a flood event absent from the training pool.\n\n\n\nIn Change one decision at a time, every run starts with identical weights and sees the same sequence of crops. We draw all random settings on every visit, even those the current run ignores. Otherwise an extra draw for brightness could change the next crop. The code checks that the transformed labels agree across B to E.\n\n\n\n\n\n\n\n\nRun\nTraining recipe\nCompare with\n\n\n\n\nA\nRandom crops only\nBaseline\n\n\nB\nA plus quarter turns and optional reflection\nA to isolate orientation\n\n\nC\nB plus one multiplier drawn uniformly from 0.85 to 1.15\nB to test shared gain\n\n\nD\nB plus six independent multipliers over the same range\nC to test the effect of breaking the common ratio\n\n\nE\nC plus a 1 in 2 chance of hiding one randomly chosen band\nC to isolate dropout\n\n\n\nThe multipliers are an experiment in sensitivity. A calibration study would need measured sensor errors. In E each band disappears on about one crop in twelve. The model still receives six channels.\nFor a GPU batch, the TorchGeo U-Net (Ronneberger et al. 2015) takes [16, 6, 192, 192] and returns [16, 1, 192, 192]. Lightning updates the ResNet-18 encoder and decoder using binary cross-entropy and soft Dice. Pixels labelled −1 and pixels with missing measurements contribute to neither term. Deliberately hidden bands leave the reference labels intact.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -872,7 +883,7 @@
     "text": "Does it help on another river?\nThese results come from one CPU run. In Train five matched U-Nets, follow a line from left to right. Training loss measures how well the network fits the augmented examples. Validation always uses unmodified centre crops. Keep the epoch with the highest validation water intersection over union (IoU) for each run.\n\n\n\nTraining loss and water IoU on fixed validation crops over six CPU epochs.\n\n\nLook at the purple line for E. Training loss falls between epochs two and three while validation IoU drops below 0.2. E reaches its best validation IoU of 0.743 at epoch five. If we kept only the last weights we’d miss that checkpoint. The plain crop baseline A reaches 0.773 at epoch six.\nWe call a pixel water at a probability of 0.5 or higher. Precision asks what fraction of predicted water agrees with the reference. Recall asks how much of the reference water we found. Water IoU divides the correctly identified water pixels by all pixels marked water in either map. Pool the counts over full 512 × 512 chips, including dry chips. A false alarm on a dry chip still counts.\nRead across each row. The last column repeats the standard test with B8 hidden everywhere. The reference pixels stay the same. The Bolivia column uses all six bands.\n\n\n\nRun\nStandard IoU\nBolivia IoU\nStandard without B8\n\n\n\n\nA · Crops\n0.796\n0.748\n0.398\n\n\nB · Geometry\n0.771\n0.105\n0.280\n\n\nC · Shared gain\n0.751\n0.674\n0.415\n\n\nD · Independent gains\n0.717\n0.636\n0.415\n\n\nE · Band dropout\n0.782\n0.740\n0.487\n\n\n\n\n\n\nCompare C with E to isolate band dropout. Compare B with A to see the effect of changing orientation.\n\n\nWould you keep the rotations? On the standard test, A and B score 0.796 and 0.771. In Bolivia, B falls to 0.105 even though it has precision of 0.959. When B marks water it is usually right. Its recall of 0.106 means it misses almost nine in ten reference water pixels.\n\n\n\nThis Bolivia chip has the most labelled water in the event. Blue is water, cream is land and grey marks excluded pixels. All three models see the same six bands.\n\n\nWhat about colour? With the same spatial transforms, C scores higher than D on both complete tests. D changes the ratios between bands. Neither gain strategy beats A here. One short training run per recipe cannot tell us whether that ordering would survive another seed or a longer schedule.\nWhat if we expect B8 to fail? Compare C and E. Dropout lifts water IoU from 0.415 to 0.487 without B8. Recall rises from 0.420 to 0.497 and precision slips from 0.968 to 0.957. Even the best result here misses about half the water. If that matters to your application, adding radar is another experiment to try.\n\nInspect the mistakes\n\n\n\nTwo standard test scenes with B8 missing. The input column shows RGB. Blue on the maps represents water.\n\n\nIn Sri Lanka the reference marks almost the entire chip as water. C finds just a few patches close to the coast. E recovers much more of the left side but still misses most of the upper right. In Spain, look for the small blue patches below and left of centre. E loses several that C found.\nWe selected these two chips after scoring to show the extremes of the change from C to E among chips with at least 1,000 reference water pixels. Give the pooled scores more weight than either example. The notebook prints precision and recall for all 15 comparisons and saves them in augmentation-results/scores.csv.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -883,7 +894,7 @@
     "text": "Would you pay for four predictions?\nTest-time augmentation (TTA) asks a trained model to look at the same place several ways. Use B because it trained on quarter turns. We make that choice before inspecting test scores. Keep the network in evaluation mode so its batch normalisation statistics stay fixed.\ntotal = 0\nfor k in (0, 1, 2, 3):\n    view = torch.rot90(z, k, (-2, -1))\n    probability = net(view).squeeze(1).sigmoid()\n    total = total + torch.rot90(probability, -k, (-2, -1))\nwater = total / 4 &gt;= 0.5\nFollow the minus sign. A pixel on the top bank might appear on the left of the rotated image. Averaging the arrays directly would combine predictions for different places. Is four-view inference worth the time? first checks the inverse operation on a small numbered grid, then times both approaches on the same standard test chips.\n\n\n\nFollow the main channel in Paraguay. Only the second panel is in a different orientation. Darker blue indicates a higher water probability.\n\n\n\n\n\n\n\n\n\n\n\n\nViews of each chip\nWater IoU\nPrecision\nRecall\nCPU inference for 90 chips\n\n\n\n\nOriginal\n0.7710\n0.9337\n0.8156\n31.5 s\n\n\nFour quarter-turn orientations\n0.7723\n0.9346\n0.8164\n99.7 s\n\n\n\nFor this model I’d use a single view. The gain was 0.0013 IoU for 3.16 times the inference time. The timer includes rotations and averaging, and excludes data preparation, transfers and scoring. Repeat the measurement on your deployment hardware before budgeting a large survey.\nThe order of operations also matters when combining predictions across tile edges. Locate each score on the common grid, average the scores and apply the decision threshold once.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -894,7 +905,7 @@
     "text": "Exercise · Which bank is water?\nA pixel has water probabilities 0.90, 0.42, 0.41 and 0.39 after you undo the four rotations. At a threshold of 0.5, would averaging probabilities and taking a majority vote give the same label? Would repeating the prediction on four copies of the original image give the same benefit?\n\n\n\n\n\n\nNoteCheck your answer\n\n\n\n\n\nThe mean is 2.12 / 4 = 0.53, so the averaged prediction is water. Only one of the four views reaches 0.5. A majority vote would call it land. The average retains information about how confident the model was in each view.\nA deterministic model in evaluation mode gives the same prediction every time you pass it the unchanged input. Even with rotations, a perfectly equivariant model would give four identical maps after you undo the turns. In either case averaging cannot improve the decision.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -905,7 +916,7 @@
     "text": "Further reading\n\nTorchGeo’s multispectral transforms combine band calculations with Kornia operations. Use Kornia’s augmentation containers to share a transformation across images, masks, boxes and keypoints.\nAyala and colleagues use repeat Sentinel-1 and Sentinel-2 observations for building and road segmentation. Which of your labels could you reuse across dates?\nInstance augmentation for building change detection creates pairs with building changes. This example from the techniques collection illustrates a more specialised form of object insertion. We haven’t reproduced its generator or detector results.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
     ]
   },
   {
@@ -916,7 +927,117 @@
     "text": "Run notes and credits\nThe local Apple M1 Pro CPU run took about 13 minutes after imports with data and weights cached. It used six epochs of 128 × 128 crops. CUDA uses ten epochs of 192 × 192 crops and mixed precision. The GPU schedule aims for a few minutes of training on Colab. Colab timing and independent verification are pending. Please record the device, elapsed time and results when reviewing the lab.\nContains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for imagery and hand labels. Check permissions before sharing. See the figure credits and reproduction notes. AI assisted with research, writing, code and figures.",
     "crumbs": [
       "Working on your own project",
-      "16. Data augmentation"
+      "17. Data augmentation"
+    ]
+  },
+  {
+    "objectID": "active-learning.html",
+    "href": "active-learning.html",
+    "title": "Which fields should we label next?",
+    "section": "",
+    "text": "You’re mapping crops in northern France. You have field boundaries, a season of satellite images and 30 confirmed crop labels. A colleague can check ten more fields this week. Which ten would you send?\nLook at the left column. The strip changes from green to brown between April and July. The model gives maize about 0.30 probability and meadow 0.21. Several other crops are still in contention. In the middle column a bright cloud obscures much of the July view, yet the model gives meadow 0.97. It saw eight dates, including six we haven’t shown.\nActive learning puts the model to work choosing examples for someone to label. You’ll compare four ways to spend the same survey budget, see how much the starting labels matter and send a batch to RustGIS for review.\nOpen the active learning lab in Colab Download the review pack\nStart with Python and basic classification. The notebook runs on CPU or GPU. Allow 6 GB of disk space plus packages. A fresh run downloads 2.04 GB of data and 107 MB of weights. If you only want to try the survey workflow, open the example in RustGIS.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#what-does-one-label-buy",
+    "href": "active-learning.html#what-does-one-label-buy",
+    "title": "Which fields should we label next?",
+    "section": "What does one label buy?",
+    "text": "What does one label buy?\nIn the foundation models chapter we could request ten examples of every crop. That’s useful for comparing models. In the field, finding the tenth spring barley parcel might mean visiting dozens of farms.\nHere we start with 30 random fields. One label buys the crop identity of one field in one season. The people who prepared PASTIS-R already did the labelling (Sainte Fare Garnot et al. 2022). We can replay a survey by hiding their answers and revealing a crop only when a strategy requests that field.\nWe use TorchGeo’s PASTIS100 subset. A field means the part of a parcel inside a 128 × 128 pixel patch. Each patch covers 1.28 km on a side. The identifier 10007-28 means instance 28 within patch 10007. Another patch can have its own instance 28.\n\n\n\n\n\n\n\n\nFold\nFields\nHow we use them\n\n\n\n\n1–3\n1,430\nDraw 30 initial labels and choose new fields from the remaining 1,400.\n\n\n4\n792\nTrack progress after every round.\n\n\n5\n717\nCompare all four methods once the budget reaches 90.\n\n\n\nWe used the reference labels to construct a six-crop benchmark. We kept field fragments with at least 16 pixels and a single crop code for meadow, winter wheat, maize, winter barley, winter rapeseed or spring barley. A real survey would need a way to record other crops and mixed fields. The budget here excludes boundary collection, this initial filtering and the labels needed for independent evaluation.\nKeep entire patches together when splitting. A neighbouring field could share the same soil, weather and acquisition conditions. Even a spatial split needs care if a field crosses a patch boundary.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#train-once-or-train-every-round",
+    "href": "active-learning.html#train-once-or-train-every-round",
+    "title": "Which fields should we label next?",
+    "section": "Train once or train every round?",
+    "text": "Train once or train every round?\nThe expensive part runs once. Encode each patch once passes eight Sentinel-2 dates from October 2018 to August 2019 through Ai2’s frozen OlmoEarth v1.2 Tiny encoder (Team OlmoEarth 2026). We use the same band approximations as the foundation models lab. B02 stands in for the missing B01, and B8A for B09.\nAverage the features across dates, then weight each feature cell by how much of the field falls inside it. The result is a 192-number embedding per field. The training pool fits in a matrix of shape [1430, 192].\nThe cheap part runs every round. Fit a scaler and logistic regression classifier on the 30 labelled rows. Predict probabilities for the 1,400 remaining rows. Request ten labels, remove those rows from the available pool and fit again on 40 rows. Repeat until you have 30 + 6 × 10 = 90 labels.\nIn Spend the same budget four ways, the classifier learns from oracle[bought]. The array called oracle stands in for the survey team. The selection function receives the current model and the indices already bought. It can inspect the unlabelled embeddings but never the answers.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#strategies",
+    "href": "active-learning.html#strategies",
+    "title": "Which fields should we label next?",
+    "section": "Four ways to choose ten fields",
+    "text": "Four ways to choose ten fields\n\n1. Pick at random\nSample ten different fields uniformly without replacement. Random choice is inexpensive and gives fields a chance to be seen even when the model is confidently wrong. It’s the baseline an active strategy has to beat.\n\n\n2. Ask where the model is unsure\nPredictive entropy measures how spread out the model’s probabilities are. For two crops, a 50–50 prediction has higher entropy than a 99–1 prediction. The same idea works with six classes.\n\\[\nH(p) = -\\sum_c p_c \\log p_c\n\\]\nIn Which ten would you visit?, each row of probs contains the probabilities of the crops the model has seen. We use natural logarithms, so the units are called nats. The small lower bound avoids taking the logarithm of zero.\ndef entropy(p):\n    return -(p * np.log(np.maximum(p, 1e-15))).sum(axis=1)\n\nranking = np.argsort(-entropy(probs))\nqueue = available[ranking[:10]]\nThe opening strip scores 1.630. For six equally likely crops the score would be \\(\\log(6) \\approx 1.792\\). The right-hand field scores just 0.002. We ask about the strip first.\nThere’s a blind spot. In one of our ten starts, the first 30 fields contained no winter barley. Until someone supplies an example, this classifier can only distribute its probability among the other five classes. It could give a winter barley field a confident but wrong label. Entropy alone cannot tell you that a class is missing.\n\n\n3. Look for a different example\nSuppose the ten most uncertain fields all look like the same strip of farmland. How much will you learn from the tenth answer?\nDiversity sampling asks which field is least like those you’ve already chosen. We use a greedy version of the core-set idea (Sener and Savarese 2018). For each candidate, find the most similar labelled field using cosine similarity. Convert that similarity to a distance by subtracting it from one.\n\n\n\nCandidate\nSimilarity to nearest labelled field\nDistance\n\n\n\n\nA\n0.98\n0.02\n\n\nB\n0.71\n0.29\n\n\nC\n0.74\n0.26\n\n\n\nPick B. Now include B among the examples covered before choosing the second field. If C is very similar to B it could drop to the bottom of the list. We can update the distances straight away, before the reviewer sends back any crop names.\nThis strategy can spend a scarce label on an unusual cloud, a tiny fragment or an odd field edge. An unusual embedding might tell us little about the boundary between two common crops.\n\n\n4. Combine uncertainty and diversity\nThe hybrid rule takes the 50 highest-entropy candidates and picks ten from that shortlist using the same diversity rule. It can avoid asking a batch of almost identical questions. The shortlist size is a design choice. A shortlist of ten gives exactly the entropy batch, possibly in a different order.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#results",
+    "href": "active-learning.html#results",
+    "title": "Which fields should we label next?",
+    "section": "Did the extra effort pay off?",
+    "text": "Did the extra effort pay off?\nWe used ten random starts. Within each start all four strategies received identical initial labels, embeddings and evaluation fields. Each strategy then earned its own training set through the choices it made.\nWe score each crop separately using F1, the harmonic mean of precision and recall. Then we average the six scores. This macro F1 gives spring barley the same weight as meadow even though the test fold contains only 29 spring barley fields alongside 325 meadows.\n\n\n\nOn the left, compare strategies at the same label budget. The bands show one standard deviation across starting sets. On the right, each bar compares entropy with random sampling from the same 30 starting fields.\n\n\n\n\n\nStrategy\n30 labels\n60 labels\n90 labels\n\n\n\n\nRandom\n0.693\n0.737\n0.793\n\n\nEntropy\n0.693\n0.812\n0.846\n\n\nDiversity\n0.693\n0.711\n0.767\n\n\nHybrid\n0.693\n0.812\n0.844\n\n\n\nThese are validation results. With 60 labels, entropy beat random sampling in all ten paired runs. Its mean score also exceeded the random baseline with 90 labels. Look at the right panel before budgeting 30 fewer visits. The gain in one run was barely visible.\n\nHold back a final check\nWe used the validation curves to explore this question. We fixed the final comparison at 90 labels and evaluated the four strategies on fold 5. The last column counts wins against random sampling at the same budget and starting set.\n\n\n\nStrategy\nMean test macro F1\nStandard deviation\nWins out of 10\n\n\n\n\nRandom\n0.789\n0.065\n—\n\n\nEntropy\n0.854\n0.024\n9\n\n\nDiversity\n0.764\n0.066\n3\n\n\nHybrid\n0.873\n0.027\n9\n\n\n\nThe hybrid had the highest mean on the test patches. Entropy was slightly ahead on validation at 90 labels. I’d take both forward to a second region. The ten runs vary the initial labels, but all ten share the same evaluation landscape and growing season.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#ten-labels-can-mean-ten-journeys",
+    "href": "active-learning.html#ten-labels-can-mean-ten-journeys",
+    "title": "Which fields should we label next?",
+    "section": "Ten labels can mean ten journeys",
+    "text": "Ten labels can mean ten journeys\n\n\n\nThe first ten requests from the same starting set. Grey dots are training patch centres. A larger ring means the team can check two fields at one location.\n\n\nThe hybrid and entropy batches share only two fields even though both start with the same ranking. Entropy sends the team to eight patches. The hybrid sends it to ten. Diversity in embedding space tells us how different the measurements are. It says nothing about the distance between farm gates.\nIf someone can label fields from existing records, charging per label might be reasonable. If the work involves travel, record the places visited and time spent too. You could restrict each round to a survey district or ask for several fields near a high-priority stop. Evaluate the resulting accuracy at the same cost.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#rustgis",
+    "href": "active-learning.html#rustgis",
+    "title": "Which fields should we label next?",
+    "section": "Review the first batch in RustGIS",
+    "text": "Review the first batch in RustGIS\nFor this walkthrough, go back to the first 30 labels. We export the ten highest-entropy requests from seed 0. The reviewer gets outlines and images without model guesses or reference crop names. That leaves them free to make an independent judgement.\n\n\n\nTwo of the ten requests lie on the same patch near the coast. Toggle between April and July. The narrow northern strip is the high-entropy field from the opening figure.\n\n\n\nUnzip the example review pack or download field-review.zip from the Colab Files panel. The example contains ten polygons and two Sentinel-2 views for each of eight patches.\nIn RustGIS 0.12.0, use Home → Add Data to open 10007-2019-04-22.tif, then 10007-2019-07-16.tif. Add fields.geojson last. Choose Copy into the project if prompted.\nZoom to the raster layer. The full vector layer spans eight locations, so zooming to all the polygons can make the individual fields hard to see. Keep the fields layer on top and choose Style → No Fill. Toggle July off and on.\nSelect fields and use Home → Identify on the northern strip. Look for field_id 10007-28 and crop pending. The strip below it is 10007-22. The two records need separate answers.\nIn the attribute table, double-click a crop cell. Use the exact name from README.txt only when you have independent evidence for the 2019 crop. Enter unsure when the evidence is inconclusive. Leave unreviewed fields as pending. Keep the IDs unchanged.\nClear any selection and use Export Features to save the whole layer as reviewed.geojson. If you generated the pack yourself, upload the file beside the notebook and rerun Bring back the labels. The cell matches IDs even if you sorted the table. It adds only the confirmed answers to the original 30.\n\nUse the pack from your own run for the return trip. Small differences in encoder output can change the ranking. A file with a missing, duplicated or unexpected ID stops the import. The optional manual update stays separate from the four simulated campaigns.\n\nCheck the grid before sending a team\nThe patch corners in the metadata use Lambert-93. The squares look slightly tilted in that coordinate system. Using their bounding rectangles as image grids would place some pixels on the wrong side of a boundary.\nIn Recover the image grid, we transform the corners back to the tile’s native UTM zone 30N and check that each side spans 1,280 m. The GeoTIFFs use that 10 m grid. The GeoJSON outlines use longitude and latitude. We read the exported outlines back, rasterise them and check every pixel against its original instance mask. All ten matched in this run. That checks our conversion. It cannot verify the original survey boundaries.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#exercise-is-the-hybrid-worth-two-more-stops",
+    "href": "active-learning.html#exercise-is-the-hybrid-worth-two-more-stops",
+    "title": "Which fields should we label next?",
+    "section": "Exercise · Is the hybrid worth two more stops?",
+    "text": "Exercise · Is the hybrid worth two more stops?\nSuppose reaching a patch costs 20 minutes and checking a field takes five minutes. A team can spend four hours on the first round. Which of the entropy and hybrid batches in the map fits? How would you change the comparison?\n\n\n\n\n\n\nNoteCheck your answer\n\n\n\n\n\nThe entropy batch takes \\(8 \\times 20 + 10 \\times 5 = 210\\) minutes. The hybrid takes \\(10 \\times 20 + 10 \\times 5 = 250\\) minutes, ten minutes beyond the allowance.\nWe compared the two strategies at equal numbers of labels. For a four-hour survey, stop each policy at 240 minutes and plot validation macro F1 against time. Reordering a route may help if travel times vary. Under our simple assumption, you must visit fewer places or inspect fewer fields.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#further-reading",
+    "href": "active-learning.html#further-reading",
+    "title": "Which fields should we label next?",
+    "section": "Further reading",
+    "text": "Further reading\n\nSener and Savarese explain the motivation for selecting examples that cover a representation space. Our greedy cosine-distance rule is a small illustration.\nDIAL combines active learning and interactive segmentation. A reviewer can improve part of a mask instead of returning one class per field.\nMicrosoft’s whale detection pipeline applies active learning to finding rare objects in aerial imagery. AL4EO takes the workflow into QGIS. These projects appear in the techniques collection. We haven’t reproduced their experiments.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
+    ]
+  },
+  {
+    "objectID": "active-learning.html#run-notes-and-credits",
+    "href": "active-learning.html#run-notes-and-credits",
+    "title": "Which fields should we label next?",
+    "section": "Run notes and credits",
+    "text": "Run notes and credits\nThe local CPU run took 65 seconds with packages, PASTIS100 and weights cached. Encoding took 46 seconds and the four selection strategies together took about two seconds across ten starts. A fresh Colab download takes additional time. Independent review and GPU timing are pending. Please record the device, elapsed time and scores when reviewing the notebook.\nContains modified Copernicus Sentinel data (2018–2019). PASTIS-R by Vivien Sainte Fare Garnot and Loic Landrieu is available under CC BY 4.0. Ai2 supplied OlmoEarth v1.2 Tiny. Follow the OlmoEarth Artifact License and require Section 2 restrictions in downstream distributions of derivatives. See the figure and data credits and reproduction notes. AI assisted with research, writing, code and figures.",
+    "crumbs": [
+      "Crops through time",
+      "9. Active learning"
     ]
   },
   {
@@ -1026,7 +1147,7 @@
     "text": "A patch of forest looks darker than its neighbours. Has the canopy changed, or is a cloud casting a shadow? Before you add this observation to a vegetation time series, decide which pixels you would keep.\nYou’ll compare four cloud detectors, train a four-class segmentation model and measure how much usable land you lose when you reject uncertain observations. Start with basic PyTorch and semantic segmentation.\nOpen the clouds lab in Colab\nChoose a fresh GPU runtime if available. The shorter CPU schedule uses the same test scenes. Allow 1 GB of disk space plus packages and about 8 GB of available memory. The lab downloads 700 MB of paired images and masks, a 27 MB checkpoint and an ImageNet encoder. No Earth Engine account is needed.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1037,7 +1158,7 @@
     "text": "Where is the cloud that cast this shadow?\nIn Read the scene, follow the dark shapes beside the bright clouds. They mostly lie in the same direction. A shadow reduces direct sunlight reaching the ground, so its appearance depends on both the cloud and the surface beneath it. Water and terrain shadows can look just as dark.\n\n\n\nA side view of the Sun, cloud and ground. The dashed box is as wide as a training crop in the CPU lab.\n\n\nOn flat ground, a point at height \\(h\\) casts a shadow a horizontal distance \\(h\\tan(\\theta)\\) away from its vertical projection, where \\(\\theta\\) is the solar zenith angle measured from vertical. At 45° a cloud 2 km up can cast a shadow 200 pixels away on a 10 m grid. Even a correct shadow label might have no visible parent cloud in the crop. Terrain, cloud thickness and viewing geometry complicate this simple estimate.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1048,7 +1169,7 @@
     "text": "What does Sentinel-2 measure?\nThe lab uses Level-1C top-of-atmosphere reflectance. We want the signal from the atmosphere as well as the ground. Divide the archived digital numbers by 10,000 in the order expected by the released model. Check the scaling and offsets before applying this recipe to other Sentinel-2 products.\n\n\n\n\n\n\n\n\nIndices\nBands\nWhat to look for\n\n\n\n\n0–3\nB01, B02, B03, B04\nCoastal aerosol, blue, green and red. Bright roofs and snow can look white like clouds.\n\n\n4–8\nB05, B06, B07, B08, B8A\nRed edge and near infrared. Healthy foliage often reflects strongly here, even where the visible image looks dark.\n\n\n9–10\nB09, B10\nWater vapour and cirrus. Water vapour absorbs much of the signal from below high clouds in B10.\n\n\n11–12\nB11, B12\nShortwave infrared (SWIR). Snow can look much darker here than in visible light.\n\n\n\nThe archive puts all bands on the same 10 m grid. Resampling a 60 m band such as B10 leaves its effective detail coarser than the red band. A 12-band Level-2A surface reflectance stack omits B10 and cannot be passed directly to this model.\n\n\n\nRead down the B04 column, then B08. Lines give the median of each human-labelled class in this scene. Shading spans the middle half of its values.\n\n\nB10 is nearly black even over several obvious clouds. It helps find high cirrus, but lower clouds can sit below much of the absorbing water vapour. In B08, clear and thin-cloud reflectances overlap. A network can also use the shapes and neighbouring pixels that a single threshold ignores.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1059,7 +1180,7 @@
     "text": "Give each detector the same test\nCloudSEN12+ extends CloudSEN12 with expert annotations and existing cloud products (Aybar et al. 2022, 2024). We use high-quality labels with four exclusive IDs. 0 means clear, 1 thick cloud, 2 thin cloud and 3 cloud shadow. Clear can include water or snow. The boundary between thin cloud and clear sky is a human judgement.\nWatch Robin Cole’s interview with Cesar Aybar about CloudSEN12. As you watch, consider how you would decide where thin cloud ends and clear sky begins.\nWatch on YouTube\nEach region in this part of the collection has five dates. Randomly splitting images could put the same coastline in training and test. Fetch one date per region samples 256 training, 64 validation and 128 test regions from the official partitions, with one date each. The small sample gives us a practical exercise. Its class frequencies need not match your study area.\nEach array is 512 × 512. Inspect the last three rows and columns. All bands are zero but the target is labelled clear. We keep only the upper-left 509 × 509 for scoring. That gives \\(128 \\times 509^2 = 33{,}162{,}368\\) test pixels.\n\n\n\n\n\n\n\n\nMethod\nDecision\nShadow output\n\n\n\n\nSen2Cor\nFrom the Level-2A scene classification layer (SCL), combine medium and high probability cloud and thin cirrus (8, 9, 10).\nCode 3\n\n\ns2cloudless\nFlag archived cloud probabilities of at least 50 on a 0–100 scale.\nNone\n\n\nCloudSEN12+ V2\nRun the released 13-band MobileNetV2 U-Net and take the highest scoring class.\nClass 3\n\n\nCourse U-Net\nTrain the same architecture on the course subset with an ImageNet encoder and a new decoder.\nClass 3\n\n\n\nThe first two products come with the archive. We run both neural networks ourselves. Sen2Cor’s confidence categories describe certainty, while the human labels distinguish cloud thickness. Merge thick and thin into any cloud for the shared test. Score shadows separately. A low s2cloudless probability gives no evidence that a pixel is free of shadow.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1070,7 +1191,7 @@
     "text": "Train a small U-Net\nIn Train a small U-Net, one CUDA batch has shape [16, 13, 256, 256]. A random crop and horizontal flip apply to the image and label together. The encoder reduces spatial resolution. The decoder combines that context with fine detail from earlier layers through skip connections (Ronneberger et al. 2015).\nThe output shape is [16, 4, 256, 256]. Cross-entropy compares the four logits with one integer label per pixel. We double the weights for thin cloud and shadow to give those errors more influence. Soft Dice averages overlap across the four classes so extensive clear regions cannot dominate the loss by pixel count alone.\nEach epoch samples one crop per training scene. After 16 updates, evaluate the same centre crops from all 64 validation scenes. Keep the checkpoint with the best mean intersection over union (mIoU), giving each class equal weight. Compare four methods reloads the weights into plain PyTorch and predicts entire tiles. The released model has a different training history, so this comparison measures what a short training run buys us.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1081,7 +1202,7 @@
     "text": "Which mistakes matter?\n\n\n\nCompare the upper left of each mask. Sen2Cor and s2cloudless pick out bright cloud cores. V2 also traces much of the surrounding veil.\n\n\nCream means any cloud in the two archived products and thick cloud in the four-class maps. Teal on the s2cloudless map simply means below threshold. The example was chosen to show all four classes. The scores below pool all 128 test scenes from the local CPU run.\n\n\n\n\n\n\n\n\n\n\n\nMethod\nCloud precision\nCloud recall\nCloud F1\nCloud IoU\nShadow F1\n\n\n\n\nSen2Cor\n0.773\n0.713\n0.742\n0.590\n0.303\n\n\ns2cloudless\n0.884\n0.769\n0.822\n0.698\n—\n\n\nCloudSEN12+ V2\n0.919\n0.926\n0.923\n0.856\n0.806\n\n\nCourse U-Net\n0.849\n0.827\n0.838\n0.721\n0.544\n\n\n\nPrecision divides correct detections by all detections. Recall divides correct detections by all reference positives. F1 is their harmonic mean. IoU divides the intersection of the predicted and reference masks by their union.\nConsider Sen2Cor shadows. Of the pixels it flagged, 91.8% were labelled shadow. Yet it found only 18.1% of the reference shadows. A team that relies on this layer alone will keep many shadowed observations. The course model detects 57.5% and V2 detects 78.3%.\n\n\n\nRead across each reference row. The bottom left cell counts shadows that would slip through a clear-pixel filter.\n\n\nFour-class mIoU was 0.737 for V2 and 0.566 for the course model. The course model calls 29.6% of thin-cloud pixels clear. In the image, find the gap between the two clouds at the top. The human label spans the gap in gold. The course prediction leaves much of it teal. For a vegetation map, this mistake matters more than confusing thick cloud with thin cloud. Both kinds of cloud will be filtered out.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1092,7 +1213,7 @@
     "text": "What happens to NDVI?\nUse the strongest available model, V2, and change only the rule for keeping a measurement. What happens to NDVI? computes the normalised difference vegetation index for each pixel with a positive denominator.\n\\[\n\\mathrm{NDVI} = \\frac{B08 - B04}{B08 + B04}\n\\]\nSuppose near-infrared reflectance is 0.40 and red is 0.10. NDVI is 0.60. Halve both values and the ratio stays at 0.60. Real shadows can change the balance of direct and diffuse light differently across bands. A plausible NDVI value alone cannot tell you whether illumination changed.\n\n\n\nFollow the yellow patches beside the clouds. Several survive cloud filtering and disappear when we also exclude shadows. Dark blue marks rejected pixels.\n\n\nArea kept counts retained pixels divided by all defined observations. Contamination counts human-labelled cloud or shadow pixels among those retained. Clear recall counts retained clear pixels divided by all human-labelled clear pixels. The last row shows what we would obtain with the reference mask.\n\n\n\nFilter\nArea kept\nContamination\nClear recall\nMean NDVI\n\n\n\n\nNone\n100.0%\n47.94%\n100.0%\n0.209\n\n\nReject thick cloud\n68.7%\n25.22%\n98.7%\n0.242\n\n\nReject both cloud types\n61.5%\n18.84%\n95.9%\n0.244\n\n\nAlso reject shadow\n52.4%\n6.12%\n94.4%\n0.251\n\n\nAlso add a three-pixel buffer\n48.8%\n3.77%\n90.3%\n0.248\n\n\nHuman clear mask\n52.1%\n0%\n100%\n0.248\n\n\n\nAdding shadow rejection reduced contamination by 12.72 percentage points at a cost of 1.5 points of clear recall. A 7 × 7 maximum filter then expands each rejected patch by three pixels along each axis, or 30 m on this grid. This operation, called dilation, removes uncertain edges along with some good observations.\nThe buffered mean matches the reference mean to three decimals even though 3.77% of retained pixels are contaminated. Counts and locations tell us something the mean hides. These are top-of-atmosphere measurements pooled across land and water. For vegetation monitoring, align the mask to surface reflectance, restrict it to your fields and track valid counts by date. We cannot measure the true vegetation index beneath an opaque cloud from this image.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1103,7 +1224,7 @@
     "text": "How much uncertainty can you accept?\nInstead of expanding every edge, use the network’s scores. In Trade coverage for quality, subtract the softmax score for clear from one. Keep the pixel if that sum of the three contamination scores is below the cutoff. A pixel with class scores 0.40, 0.30, 0.20 and 0.10 would win the clear vote but fail a 0.50 cutoff.\nSelect a threshold. The left panel shows the same score map each time, from dark (low) to pale (high). The middle shows retained NDVI. In the right panel mint marks retained clear pixels and coral marks mistakes. The images report one scene. The figures below each image pool all test scenes.\n\n0.050.200.500.80\n\n\n\nKeep 41.4% of the area. Contamination is 0.83% and clear recall is 79.0%.\n\n\n\nKeep 46.9% of the area. Contamination is 2.40% and clear recall is 87.8%.\n\n\n\nKeep 51.8% of the area. Contamination is 5.58% and clear recall is 93.9%.\n\n\n\nKeep 56.9% of the area. Contamination is 10.41% and clear recall is 97.9%.\n\n\n\nThe scores rank pixels. A score of 0.20 need not mean a one-in-five chance of contamination. Choose a threshold on validation scenes from the intended landscape and season, then assess it once on independent data. Use these test examples to understand the trade-off.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1114,7 +1235,7 @@
     "text": "Exercise\nA field team requires at least 90% clear recall and less than 5% contamination. Which of the four cutoffs meets both conditions in this run? Can a spatial rule do better?\n\n\n\n\n\n\nTipCheck your answer\n\n\n\n\n\nNone of the four cutoffs passes both checks. The two stricter ones lose too many clear pixels. The other two retain too much contamination. The three-pixel buffer meets both conditions with 90.3% clear recall and 3.77% contamination. Try a one-pixel buffer in the notebook. It must keep at least as much area, but the fraction contaminated depends on which pixels it adds back.\n\n\n\nWhat happens if every pixel is obscured? Follow five dates in Oregon to see how a missing observation affects a vegetation estimate.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1125,7 +1246,7 @@
     "text": "Further reading\n\nCloudSEN12+ collection documents the paired imagery, human annotations and masks. The model repository shows the input conventions for different checkpoints.\nSen2Cor SCL codes distinguish cloud, shadow and snow. The QA60 cloud bits lack a dedicated cloud shadow class. See the Level-1C band table for native resolutions.\ns2cloudless provides a reference implementation. The probability product explains the integer scale and why bright surfaces can score highly.\nU-TILISE explores a different task. It uses other dates to estimate missing observations. A reconstructed value carries uncertainty and should remain distinguishable from a measurement.\n\n\nSatellite Cloud Generator with Mikolaj Czerkawski\nWatch on YouTube",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1136,7 +1257,7 @@
     "text": "Run notes and credits\nThe local Apple M1 Pro CPU run took 311 seconds with cached inputs, including 194 seconds for training. Python 3.12, PyTorch 2.16.0, Lightning 2.6.6 and segmentation-models-pytorch 0.6.0 ran eight epochs with 160-pixel crops. Epoch eight had the best validation mIoU (0.566). CUDA uses 15 epochs, 256-pixel crops and mixed precision. A few minutes on a Colab GPU is a target. Independent verification and GPU timing are pending.\nSave cloud-course.pt for the trained course network. The example cloud-ndvi.tif contains V2 class IDs, contamination score, raw NDVI and buffered NDVI in that order. The lab checks the grid and values after reopening the file.\nContains modified Copernicus Sentinel data (2019). Scene ROI_01174, 16 January 2019. Imagery and labels from Aybar and colleagues (Aybar et al. 2024). TACO Foundation lists the dataset and V2 weights as CC0. This subset comparison does not reproduce the published benchmark. We did not independently audit the released model’s training history. AI assisted with the text, code, figures and tests.",
     "crumbs": [
       "Image quality",
-      "11. Clouds and shadows"
+      "12. Clouds and shadows"
     ]
   },
   {
@@ -1147,7 +1268,7 @@
     "text": "A water manager wants to map open water at reservoirs in a new region next summer. You have a sharp aerial photograph and a season of satellite imagery. How many of those images could you label by tracing the shoreline just once?\nTry the tip of the headland. A pixel just south of the yellow line shows water in June and bare ground in September. A perfectly aligned label can still be months out of date.\nYou’ll build one labelled Sentinel-2 example, check it against a second date and compare four ways to split a survey across six reservoirs. A short aircraft example shows how the labelling rule changes for object detection and how to export boxes for RF-DETR.\nOpen the dataset lab in Colab Download the Folsom Lake example\nStart with basic Python and arrays. Allow a few minutes on a Colab CPU and about 2 MB of downloads plus packages. The example includes an annotation, so you can run every comparison without installing a GIS. The optional live acquisition uses rslearn.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1158,7 +1279,7 @@
     "text": "Write the labelling rule first\nOur prediction unit is one 10 m pixel on one observation date. The target is visible open water. A reservoir’s maximum extent would answer a different question. Write down how a second annotator should treat difficult cases.\n\n\n\n\n\n\n\nWhat can you see?\nWhat should you record?\n\n\n\n\nOpen water, including a boat wake\nWater\n\n\nExposed bank or a dry island\nLand\n\n\nCloud, deep shadow or vegetation hiding the edge\nIgnore where the surface is unclear\n\n\nA pixel containing both bank and water\nFlag the shoreline for review\n\n\n\nIf the question were “Which reservoirs contain water?”, one label per image might suffice. A point can mark a sampling location and a box can locate an object. To estimate water area, we need the shape of the water. We’ll keep the polygon as the editable source and generate a raster mask from it.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1169,7 +1290,7 @@
     "text": "Acquire a pair with rslearn\nrslearn organises imagery into windows. A window describes where to look, the grid to use and when to look. Its paired NAIP and Sentinel-2 example starts with the less frequent aerial observation. We follow the same approach using Microsoft Planetary Computer.\n\n\n\nSource\nWhy use it?\nWhat we read here\n\n\n\n\nUSDA National Agriculture Imagery Program (NAIP)\nSee trees, small inlets and the shoreline in detail\n14 June, 60 cm RGB, 3 × 1000 × 1000\n\n\nSentinel-2 Level-2A\nRevisit the same place through the summer\n12 June and 25 September, 10 m red, green, blue and near-infrared, each 4 × 60 × 60\n\n\n\n\nChoose the footprint. We use UTM zone 10N (EPSG:32610). The same 600 metres span 1,000 aerial pixels or 60 satellite pixels. Check the actual resolution of your NAIP item. It can vary across acquisition years.\nFind a nearby date. The 12 June Sentinel-2 image is two days earlier than the flight. Look at the chip itself for cloud and shadow. A scene-wide cloud percentage tells you little about a single bay. Reject the pair if the shoreline is obscured or has moved.\nKeep a later date as a check. We deliberately added September to see how long the June label remains plausible. Record the acquisition time of each image, including any imagery used as a label source.\n\nThe acquisition script gives each sensor its own grid. Here is the Sentinel-2 layer’s essential configuration.\nsource = {\n    \"class_path\": \"rslearn.data_sources.planetary_computer.Sentinel2\",\n    \"init_args\": {\"harmonize\": True, \"sort_by\": \"eo:cloud_cover\"},\n    \"ingest\": False,\n    \"query_config\": {\"max_matches\": 1},\n}\nThe script uses one-day windows for the dates we selected. rslearn dataset prepare finds the matching catalogue items. With direct access enabled, rslearn dataset materialize reads the imagery for those windows and writes GeoTIFFs. Keep the source IDs in case the catalogue changes. The ZIP includes the script, the IDs in sources.json and instructions for repeating the download.\nIn section 1, check the coordinate systems, bounds, band order and pixel sizes. We stretch the colour bands for display and retain the original integer arrays for analysis. See image preprocessing for mismatched grids, missing values and scaling.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1180,7 +1301,7 @@
     "text": "Trace the shoreline in RustGIS\nChoose a tool that opens the original GeoTIFF and gives you a way to put the labels back on the map. RustGIS and QGIS support drawing vector features over georeferenced imagery. If a tool saves pixel coordinates, keep the original grid for conversion, as in Labelme’s satellite demo. The annotation catalogue compares more options.\n\nTry one polygon\n\nUnzip the example. In RustGIS 0.12.0, use Home → Add Data to open naip-20240614.tif. Choose Analyze → Annotate and check the Image name.\nUnder Target layer, choose Create layer… → Polygon. Leave Add class field checked, click Create and check Enable editing.\nType water under New class and click Use class before placing the first vertex. Choose Polygon, click along the bank and double-click to finish.\nScroll down to Export GeoJSON…. Use image filename suggests a matching name. Save in a separate folder to keep the example intact.\n\n\n\n\nThe first six vertices follow the western bank. On the right, check that the active class is water and the selected tool is Polygon.\n\n\nFor a quick practice run, outline a small patch of water. For the full exercise, follow the entire shoreline and close the polygon along the edges of the image. Upload your file as my-water.geojson and change label_file in section 2, or use the supplied trace.\nWhat did you actually review? If you traced only one inlet, the rest of the lake is still unlabelled. Draw a second polygon around the area you checked and replace reviewed.geojson too. Otherwise the training code could teach a model that the rest of the lake is land.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1191,7 +1312,7 @@
     "text": "Turn the drawing into a training mask\nTo turn the shoreline into a grid of labels, transform the GeoJSON from longitude and latitude into the Sentinel-2 coordinate system. Rasterise the polygon using the satellite image’s own transform, height and width. The prediction lab shows the reverse operation, tracing polygons around predicted pixels.\nIn the central 540 m square, the default pixel-centre rule marks 1,747 pixels as water. Counting every pixel touched by the polygon marks 1,820. That’s 73 extra pixels, or 0.73 hectares on this grid, before we exclude uncertain areas.\n\n\n\nWhite outlines the reviewed region. Yellow shows where switching the rasterisation rule changes a label. Grey pixels in the last panel are excluded from training.\n\n\nSection 3 excludes a 10 m strip on each side of the shoreline to allow for mixed pixels and small differences between dates. It also excludes pixels outside the reviewed region and one pixel flagged as missing in the near-infrared band. The tiny grey square in the water is intentional.\nuse = reviewed & valid & ~uncertain\ntarget = np.full(valid.shape, 255, dtype=\"uint8\")\ntarget[use] = inside[use]\nThe result has 1,052 land pixels (0), 1,626 water pixels (1) and 922 ignored pixels (255). Exclude 255 from both loss and metrics. Water covers 1,626 of the 2,678 usable pixels, or 60.7%. That describes this example. A survey selected only around reservoirs would overstate the prevalence of water across a county.\n\nFind a label worth checking\nThe normalised difference water index (NDWI) divides green minus near-infrared by their sum (McFeeters 1996). Open water often has a positive value. Use a value of zero or less to flag a water label for review.\nOf the same 1,626 retained water pixels, none triggered the check in June and 545 did in September. Look back at the pale band around the headland. Would you trust the June polygon there? A spectral rule can also respond to shadows, vegetation and sediment. Inspect the disagreements before redrawing anything.\nFor a larger project, have two people independently trace a small sample. Compare the disputed edges, refine the rules and record the label version. Keep examples of mistakes alongside the written instructions.\nIf you’re following the water example, continue to survey design. The next example uses a separate set of images to show how to label objects.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1202,7 +1323,7 @@
     "text": "Draw a rotated box for object detection\nWhat if you need to count parked aircraft? Two planes can touch in a mask. Give each aircraft its own box so you can count them separately.\nDownload the aircraft example\n\nOpen hayward.tif in a fresh RustGIS map. Under Analyze → Annotate, select the image and keep Grid → Original image pixels. Create a new Polygon layer with Add class field checked and enable editing.\nEnter aircraft under New class and click Use class. Choose Rotated Box and drag a rectangle over the plane.\nDrag the round handle above the box until one side runs parallel to the fuselage. Adjust the edges to include the nose, both wingtips and the tail. Leave out as much of the shadow as you can.\nChoose Export GeoJSON… and save as my-aircraft.geojson. Upload it to Colab and set hayward_label = Path(\"my-aircraft.geojson\") in section 3b, or run with the supplied drawing.\n\n\n\n\nThe yellow rectangle follows the aircraft. The dashed box encloses all four yellow corners. Look at the gap between the nose and the dashed line.\n\n\n\nExport COCO boxes for RF-DETR\nRustGIS saves the rotated rectangle as a polygon in longitude and latitude. Keep it with the GeoTIFF. For standard RF-DETR detection, the notebook writes an axis-aligned COCO box. The angle is lost.\nFirst project all four corners into the image CRS. Apply the inverse GeoTIFF transform to get pixel coordinates, with the origin at the upper left. Take the smallest and largest column and row. COCO stores [left, top, width, height] in pixels, so subtract the left edge from the right and the top from the bottom. For Hayward the result is approximately [21.64, 22.53, 69.72, 68.94].\nWould you use that box? It covers 85% more area than the rotated label. At a busy airport it might include part of the next plane. If you only need axis-aligned detections, draw a tight upright box around the aircraft itself. If orientation matters, keep the original corners. The RF-DETR-Seg lab fits a rotated box to a predicted mask and checks it against this label.\nThe lab exports aircraft-coco.zip with one airport in each of train/, valid/ and test/. Each directory contains an RGB PNG at the original size and an _annotations.coco.json file. The annotation links the image ID to category 1 (aircraft) and records the box, its area and iscrowd: 0. The lab reads the files back and draws the dashed box on the exported PNG.\nUse these three images to check the pipeline. Training needs many more examples, including empty stands. Keep all crops from a held-out airport together. Once you have a full dataset, pass the folder containing the three directories to model.train(dataset_dir=\"aircraft-coco\") in RF-DETR.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1213,7 +1334,7 @@
     "text": "Design the survey before cutting chips\nPick sites that reflect the places you intend to map. Include small and large reservoirs, different water levels, open and wooded banks, and clear examples of dry land. Seek out difficult negatives such as dark roofs and tree shadows. You might deliberately oversample these for training. Keep a representative evaluation sample so you can estimate how often false alarms will occur in practice.\nRecord the site, waterbody, acquisition date, source item, footprint and review status for each example. Keep the source ID through cropping and augmentation. Hash decoded arrays to catch identical images under different filenames. A hash will miss overlapping crops, so compare their footprints too.\nThe notebook uses catalogue records for six California reservoirs in three summers. These 18 observations are candidates for annotation. Only the smaller Folsom Lake example has a supplied water label. We can test a sampling plan using the dates and footprints alone.\nFor each observation, plan four 960 m chips inside a 1,600 m square. The starts are 640 m apart, so neighbouring chips share a 320 m strip. At 10 m per pixel, that’s 32 columns or rows of identical input from the same image.\n\n\n\nThe left map assigns entire reservoirs to spatial groups. On the right, a random split at Shasta puts the upper-left chip in test. Its right and bottom edges overlap training chips.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1224,7 +1345,7 @@
     "text": "Which split answers the question?\nThink about what will be new when the model goes into use (Roberts et al. 2017). Decide the groups before extracting pixels. Use validation for choices such as an operating threshold. Reserve test for the final estimate.\n\n\n\nRead across a row to follow one reservoir from 2022 to 2024. Each site and year has four small squares for the proposed chips. Grey marks observations left out of the combined experiment.\n\n\n\nRandom chips. Shuffle the 72 chips. This deliberately breaks up source images. It gives us a comparison with the same number of training, validation and test chips as the spatial split.\nSpatial. Will the model work at an unseen reservoir? Keep all years of each site together. Train on Shasta, Oroville and Folsom, validate on Berryessa and test on San Luis and Millerton.\nTemporal. Will it work next summer at familiar sites? Use all six reservoirs. Train on 2022, validate on 2023 and test on 2024. Check the full date range of a time series or composite. A June mosaic that includes July imagery would leak information into a prediction made at the end of June.\nSpatial and temporal. Will it work in a new region next summer? Keep a chip only when its spatial group and its year give it the same role. For example, leave out the earlier images of the test reservoirs so the model cannot learn their shapes.\n\n\nAudit the split\nSection 6 checks every pair of groups. Here are the counts and the overlap between training and test.\n\n\n\n\n\n\n\n\n\n\n\n\nSplit\nTrain\nValidation\nTest\nUnused\nShared sites\nShared images\n\n\n\n\nRandom\n36\n12\n24\n0\n6\n15\n\n\nSpatial\n36\n12\n24\n0\n0\n0\n\n\nTemporal\n24\n24\n24\n0\n6\n0\n\n\nBoth\n12\n4\n8\n48\n0\n0\n\n\n\nIn the random split, 71,680 of 221,184 test pixel occurrences (32.4%) also occur in training. For each test chip we measure the union of its overlaps with training chips from the same source image. A pixel shared with two training chips counts once in that test chip. Each of the 24 test chips contributes 96 × 96 pixels to the denominator.\nThe temporal split shares all six sites but no source images. That is appropriate for returning to known sites. The spatial and combined tests put the nearest test footprint 184.4 km from a training footprint. These checks describe how independent the samples are. We have yet to measure how accurately a model will map them.\nHow far apart is far enough? The lab checks an illustrative 1 km gap between groups for spatial tests. Choose a buffer that accounts for the size of the objects, the area the model sees and how far local conditions remain similar. If a site is too close, group it with its neighbour or exclude it and report the change. Even separate files can show the same object. In the field lab, 472 parcel IDs appeared in both training and test tiles.\nFinally, estimate band means and standard deviations from training data alone. Apply augmentation only after assigning the splits. Keep the split manifest with the model so a future run can use the same examples.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1232,10 +1353,10 @@
     "href": "dataset-creation.html#try-it-yourself",
     "title": "How do I build a dataset I can trust?",
     "section": "Try it yourself",
-    "text": "Try it yourself\nA customer who monitors the same six reservoirs asks you to expand to a new area next summer. Can you keep the 2022 images of San Luis in training? How many independent locations will your new test represent?\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nThe original request calls for the temporal split. The new request calls for the combined split. Training on San Luis in 2022 would make it a familiar site. Keep only the eight test chips from San Luis and Millerton in 2024.\nThose eight chips represent two reservoirs. If the decision affects a whole region, the next useful investment is to label more independent reservoirs. Cutting the same two images into smaller chips would increase the count without adding any sites.\n\n\n\nDownload lake-training.zip from the Colab Files panel. Open target.tif over s2-20240612.tif in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect example.json and split-plan.csv. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.",
+    "text": "Try it yourself\nA customer who monitors the same six reservoirs asks you to expand to a new area next summer. Can you keep the 2022 images of San Luis in training? How many independent locations will your new test represent?\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nThe original request calls for the temporal split. The new request calls for the combined split. Training on San Luis in 2022 would make it a familiar site. Keep only the eight test chips from San Luis and Millerton in 2024.\nThose eight chips represent two reservoirs. If the decision affects a whole region, the next useful investment is to label more independent reservoirs. Cutting the same two images into smaller chips would increase the count without adding any sites.\n\n\n\nDownload lake-training.zip from the Colab Files panel. Open target.tif over s2-20240612.tif in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect example.json and split-plan.csv. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.\nIf you have more candidate fields than you can survey, choose which fields to label next and review a batch of ten polygons in RustGIS.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1246,7 +1367,7 @@
     "text": "Further reading\n\nrslearn’s paired imagery example shows how to discover NAIP acquisition dates before creating windows for other sites.\nRobin Cole contributed polygon drawing and class assignment and creating a target layer from Annotate. The release guide includes points, circles, rotated boxes and GeoJSON export.\nThe water segmentation examples in techniques include sat-water and MECNet. Before comparing results, check which waterbodies and dates their evaluations hold out.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1257,7 +1378,7 @@
     "text": "Run notes and credits\nThe CPU notebook took 13 seconds locally on an Apple M1 Pro with dependencies installed. The optional live acquisition was tested separately with rslearn 0.1.20. We checked all three aircraft splits with RF-DETR 1.13.2’s COCO loader without training a model. The three live arrays and grids matched the download. See the run record. Independent Colab review is pending.\nThe screenshot shows the official RustGIS 0.12.0 release on macOS during tracing. The supplied shoreline and aircraft boxes are visual estimates. The boxes were created with RustGIS 0.12.0’s Python interface. USDA Farm Service Agency NAIP imagery and modified Copernicus Sentinel data (2024) were accessed through Microsoft Planetary Computer. The split exercise uses catalogue metadata from 2022–24. AI assisted with writing, visual interpretation, code and figures.",
     "crumbs": [
       "Working on your own project",
-      "13. Dataset creation"
+      "14. Dataset creation"
     ]
   },
   {
@@ -1305,7 +1426,7 @@
     "href": "glossary.html#crops-through-time",
     "title": "Glossary",
     "section": "Crops through time",
-    "text": "Crops through time\nPhenology\nThe timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.\nNormalised difference vegetation index (NDVI)\nNear-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.\nTemporal attention\nLearned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.\nFoundation model\nA model pretrained on broad data that can be adapted to several tasks. The OlmoEarth lab uses the same encoder for similarity search and crop classification.\nToken\nA vector representing one unit of input to a transformer. In the foundation models lab each Sentinel-2 token covers four by four pixels on one date.\nEmbedding\nA learned vector representation. Two fields whose embeddings point in similar directions have high cosine similarity.\nLinear probe\nA linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.\nLabel efficiency\nHow well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.",
+    "text": "Crops through time\nPhenology\nThe timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.\nNormalised difference vegetation index (NDVI)\nNear-infrared minus red reflectance, divided by their sum. The time-series lab uses NDVI to explore patterns in vegetation. The clouds lab measures which NDVI observations survive masking.\nTemporal attention\nLearned weights for combining observations across time. The crop mapping lab shows how these weights vary between acquisition dates.\nFoundation model\nA model pretrained on broad data that can be adapted to several tasks. The OlmoEarth lab uses the same encoder for similarity search and crop classification.\nToken\nA vector representing one unit of input to a transformer. In the foundation models lab each Sentinel-2 token covers four by four pixels on one date.\nEmbedding\nA learned vector representation. Two fields whose embeddings point in similar directions have high cosine similarity.\nLinear probe\nA linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.\nLabel efficiency\nHow well a method performs at different amounts of labelled training data. When comparing models, give them the same labels. When comparing active learning strategies, fix the starting labels and budget. Use the same evaluation set in both cases.\nActive learning\nA model helps choose which examples someone should label next. In the field survey, each round adds ten crop labels before the classifier trains again.\nPredictive entropy\nA measure of how spread out a model’s class probabilities are. A near tie among several crops has higher entropy than a prediction concentrated on one crop. A confident mistake can have low entropy.\nAcquisition strategy\nThe rule for choosing examples from an unlabelled pool. A diversity strategy can favour a field whose embedding is far from all the embeddings already selected.",
     "crumbs": [
       "Glossary"
     ]
@@ -1348,7 +1469,7 @@
     "text": "Follow the narrow road down to the highway in the aerial photo. Can you find the same junction in the blurrier Sentinel-2 satellite image? Why does it appear twice in the top-right overlay?\nWe deliberately shifted the satellite image so you can check whether you recover the right correction. In the bottom row, the two copies of the road line up. Differences in sharpness and brightness leave some colour along the edges.\nLater you’ll face a harder question. Can you put a radar observation within three metres of the right spot on an RGB basemap?\nOpen the image registration lab in Colab\nYou’ll need basic Python and array indexing. The seven experiments took about two minutes on a local CPU, including about 495 MB of downloads plus packages. A GPU is optional. We use pretrained models. The SpaceNet 9 training archive contains imagery for non-commercial use. Read the archive licence before running.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1359,7 +1480,7 @@
     "text": "Choose what stays fixed\nGeoreferencing tells us where each image belongs on a map. Reprojection expresses those locations in another coordinate reference system (CRS). Resampling estimates values on a new grid. The preprocessing lab uses the supplied coordinates to place two windows on one grid.\nRegistration uses evidence in the images to estimate how corresponding features line up. Keep the reference image still and transform the moving image to match it. Both images can agree perfectly with each other and still be displaced from a surveyed position.\nOur OpenSR-Test pair covers the same 1,210 m square on 1 May 2020 (Aybar et al. 2024). The benchmark has already adjusted the aerial colours towards those of Sentinel-2.\n\n\n\n\n\n\n\n\n\nImage\nRGB channels\nOriginal grid in the lab\nRole\n\n\n\n\nSentinel-2 Level-2A\nB04, B03, B02\n121 × 121 at 10 m\nMoving\n\n\nNAIP aerial reference\nRed, green, blue\n484 × 484 at 2.5 m\nFixed\n\n\n\nOne satellite pixel spans four reference pixels along each axis. We enlarge the satellite image to the reference grid and trim two pixels from each edge of both images. That gives the neural matcher a 480 × 480 input divisible by eight. The soft edges still reflect the coarser observation.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1370,7 +1491,7 @@
     "text": "Find tie points\nA tie point marks the same feature in two images. A ground control point links an image feature to a known map position. An independent check point lets us measure error away from the points used to fit the transformation.\n\n\n\nTry finding junction 2 in both views. Then follow the highway east to point 3. The black strips are outside the shifted image. View full size\n\n\nExperiment 1 starts with six visual picks. Choose distinctive points spread across the overlap. A whole row of points on the highway tells you little about distortion away from it. Avoid drifting shadows, moving vehicles, changing shorelines and the tops of tall buildings seen from different directions.\nUse (x, y) = (column, row), with the first pixel centre at (0, 0). The moving image’s point 2 is at (214, 266). Its reference position is (190, 282). Subtract the moving coordinates from the reference coordinates. The correction is 24 pixels left and 16 down. At 2.5 m per pixel that’s 60 m west and 40 m south on this north-up grid.\n\n\n\n\n\n\nTipPick your own points in QGIS\n\n\n\n\n\n\nOpen the NAIP reference GeoTIFF from the lab’s data/registration directory. To practise on the deliberately shifted image, save it from Colab with plt.imsave(\"moving.png\", mov) and download the PNG too.\nChoose Layer → Georeferencer and open the PNG. Use Add Point at a junction, then From map canvas to click its partner on the reference. Zoom in and repeat across the image. The reference TIFF includes the two-pixel border, so click the actual junctions.\nIn Transformation Settings choose first-order polynomial (affine), the reference CRS, bilinear resampling and a new GeoTIFF. Start georeferencing. Toggle the result over the reference and inspect landmarks you left out.\n\nThe QGIS guide explains how to save points and review residuals.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1381,7 +1502,7 @@
     "text": "How much can the image bend?\n\n\n\nEach dashed square starts in the same place. Watch the corners and the parallel grid lines as the transformation gains freedom.\n\n\n\n\n\n\n\n\n\n\nTransformation\nWhat can change?\nMinimum pairs in a suitable arrangement\n\n\n\n\nTranslation\nPosition\n1\n\n\nSimilarity\nPosition, rotation and uniform scale\n2 distinct points\n\n\nAffine\nAlso shear and unequal scaling\n3 non-collinear points\n\n\nProjective (homography)\nAlso perspective on a plane\n4 with no three collinear\n\n\nLocal warp\nDisplacement varies across the image\nDepends on the model and coverage\n\n\n\nThe lab fits an affine transformation by least squares. Each point supplies two equations for six unknowns.\n\\[\nx' = ax + by + c, \\qquad y' = dx + ey + f\n\\]\nFor our planted shift, the ideal coefficients are [1, 0, -24] and [0, 1, 16]. The hand picks give slightly different values. Extra flexibility can pull an image towards a mistaken click and distort the region between points.\n\nWarp the pixels\nThe equations move a point forwards. To fill a raster, start at each destination centre and work backwards. For example, to fill reference pixel (190, 282), sample moving pixel (214, 266). This avoids holes between projected source centres. Pass the forward matrix to OpenCV’s warpAffine and let it handle the inverse lookup.\nIf the lookup falls between centres, bilinear interpolation blends four neighbours. Cubic interpolation uses a wider neighbourhood and can overshoot. Use nearest neighbour for class IDs and flag uncovered areas as missing. When possible, combine transformations and sample the original raster once.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1392,7 +1513,7 @@
     "text": "Can the images find their own matches?\nExperiment 2 · Phase correlation. A shift changes the phase of an image’s Fourier components. Compare the phases, transform back and find the peak. A tapered window reduces the influence of frame edges. The estimated correction was (−24.17, 16.02) pixels. One offset can’t account for rotation or shear.\nExperiment 3 · SIFT and RANSAC. The scale-invariant feature transform (SIFT) finds distinctive locations and describes the gradient patterns around them. We keep a match only if its descriptor distance is below 75% of the distance to the second choice. Repeating field boundaries can still fool it.\n\n\n\nMost solid lines have a similar slope. Follow the steep dashed lines to see where a local pattern found the wrong partner. View full size\n\n\nRandom sample consensus (RANSAC) fits trial affine transformations from small samples. Each candidate match that lands within three pixels of its partner supports that trial. We call it an inlier. In the CPU run, 357 of 364 matches supported the chosen fit. The lab requires at least six inliers before using an automatic fit. A cluster of inliers can still leave distant corners poorly constrained.\n\nMeasure the error somewhere else\nTarget registration error (TRE) is the straight-line distance from a transformed point to its reference position. In the RGB experiment we know the added displacement everywhere. Use 64 interior checks, separate from the six clicks. With no correction, the error at each is \\(\\sqrt{24^2+16^2}=28.84\\) working pixels, or about 72 m.\n\n\n\nRGB method\nMean error (px)\nMean error (m)\n\n\n\n\nNo correction\n28.84\n72.11\n\n\nSix visual picks + affine\n0.54\n1.34\n\n\nPhase correlation\n0.17\n0.42\n\n\nSIFT + RANSAC\n0.08\n0.20\n\n\n\nRecovering a planted shift to 20 cm on average doesn’t establish 20 cm location accuracy. The starting photographs could already have residual errors. Even a small shift can lower a super-resolution score or create false building changes.\n\n\n\n\n\n\nTipWhat if one click is 60 pixels too far right?\n\n\n\n\n\nPredict which rows will change, then run the last notebook cell. Only the manual fit uses those six clicks. Its mean error rises from 0.54 to 19.81 pixels. The other methods never see the mistake.\n\n\n\nThe notebook now tries a learned RGB matcher. We’ll return to experiment 4 alongside the learned radar matcher so you can compare which steps the networks replace.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1403,7 +1524,7 @@
     "text": "Put radar on an RGB basemap\nIn SpaceNet 9 the correspondences come from people comparing actual Umbra synthetic aperture radar (SAR) and Maxar optical observations (Hänsch et al. 2026). There’s no planted offset to undo.\n\n\n\nNine supplied tie points in the same map window. Find point 9 where two roads meet. What else could you match without relying on brightness? View full size\n\n\nRadar measures returned energy. Speckle gives the image a grainy appearance. A wall and the ground can bounce energy back to the sensor. In layover, returns from elevated objects can appear closer to the sensor than their bases. In radar shadow, the sensor can’t illuminate the ground behind an obstacle. Warping can’t reveal hidden ground. Look for shared geometry.\nExperiment 5 · Supplied points. Both files use UTM zone 37N. The optical spacing is about 0.305 m and the radar spacing about 0.409 m. We average 4 × 4 optical pixels into one working pixel, smooth the radar and use the GeoTIFF transforms to place both on a 768 × 320 grid at 1.22 m per pixel. These radar values are 8-bit intensities. Check the units before reusing a Sentinel-1 preprocessing recipe.\nThe CSV lists row before column. We swap them, account for the half-pixel difference between raster corners and centres, and map the points to the working grid. Of the 45 pairs inside both views we fit an affine transform on nine and reserve 36 for scoring.\nExperiment 6 · SIFT and mutual information. With the same settings as before, SIFT kept just three inliers from five candidates. We reject that fit. A second approach asks whether knowing the radar intensity tells us anything about the optical intensity at the same location. Mutual information can capture a relationship even when dark features in one view are bright in the other.\nWe bin each image into 16 grey levels, compare joint histograms on a fixed interior and search translations up to 24 pixels per axis. The best shift we found was nine pixels right and eleven down. Some landmarks need a different correction.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1414,7 +1535,7 @@
     "text": "Can a learned matcher do better?\nA neural network can propose corresponding locations. We still have to decide which proposals agree, fit the transformation and check the result.\nExperiment 4 · Return to RGB. LoFTR uses a transformer to compare coarse feature grids before refining local matches (Sun et al. 2021). Feed it two greyscale tensors of shape [1, 1, 480, 480]. The outdoor model proposed 2,861 pairs. With the same RANSAC rule, its mean error was 0.25 pixels. SIFT did better on this simple shift.\nExperiment 7 · Transfer to radar. XoFTR was designed for visible and thermal imagery (Tuzcuoğlu et al. 2024). We apply it to SAR and greyscale optical data without fine-tuning. Of 420 candidates, 60 supported the affine fit.\n\n\n\nThe circle stays at the optical target. The cross marks the same radar landmark after each correction. Its error falls from 26.65 to 13.64 to 8.13 pixels. View full size\n\n\nHere are the results for all 36 check points. The median describes a typical error. Root mean squared error (RMSE) squares distances before averaging and taking the square root, giving larger misses more influence.\n\n\n\nRadar to RGB\nMean (m)\nMedian (px)\nRMSE (px)\nWithin 2 px\n\n\n\n\nMetadata only\n19.02\n12.21\n17.17\n0/36\n\n\nManual affine\n7.28\n4.98\n6.80\n2/36\n\n\nSIFT + RANSAC\nRejected\n—\n—\n—\n\n\nMutual information\n13.76\n12.24\n12.73\n3/36\n\n\nXoFTR + RANSAC\n7.04\n4.69\n6.93\n4/36\n\n\n\n\n\n\nEach arrow points from a transformed radar location to its optical target. The same corner of the map is shown at the same scale. View full size\n\n\nWould you use this to locate a road within three metres? I wouldn’t. Only 5 of 36 XoFTR checks fell within 3 m. That tolerance spans about 2.46 working pixels. The example junction still misses by nearly ten metres with XoFTR. The learned fit has a slightly smaller mean than the manual fit, while the manual fit has a slightly smaller RMSE. These clustered landmarks in one selected window don’t settle which method transfers to a new city.\n\nTake the result into a GIS\nThe notebook exports the manual fit by default. It combines the original radar-to-grid mapping with the residual affine correction and samples the smoothed source directly. Load registration-rgb.tif and place registration-sar.tif above it in QGIS. Adjust opacity and inspect the roads near point 9. Check the validity mask before using the warped data for sensor fusion.\n\n\nWhat else can a network learn?\nThe earlier Siamese ShiftNet predicts displacement directly. Its author has retired the implementation. A single offset is a natural choice for the first exercise. What would it miss in the radar residuals?\nExplore the registration collection and the benchmark code from Corley and colleagues (Corley et al. 2026). Compare their tiling, geometric filtering and scoring grid with ours before comparing pixel errors.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1425,7 +1546,7 @@
     "text": "Run notes and credits\nThe run record gives the CPU environment, exact window and checks. Independent Colab review and GPU timings are pending. AI assisted with code, writing, plots and example selection.\nContains modified Copernicus Sentinel data (2020) and USDA NAIP imagery via OpenSR-Test. SpaceNet Partners supplied the correspondence data. The radar and optical plots use cropped, resampled and annotated Umbra and Maxar Open Data Program images under the training archive terms. See figure credits.",
     "crumbs": [
       "Working on your own project",
-      "15. Image registration"
+      "16. Image registration"
     ]
   },
   {
@@ -1546,7 +1667,7 @@
     "text": "A farmer asks for the area of the field near the bottom of this image. Follow the dashed vertical line through the middle panel. The field changes colour exactly where two predictions meet. Should you measure one field or two?\nWhen a scene is too large for one model pass, we predict on smaller tiles. An aircraft in the overlap can be counted twice. A field split across tiles can acquire two IDs. You’ll fix both problems, measure what changed and check your map in a desktop GIS.\nOpen the prediction lab in Colab Download the example map\nYou’ll need basic Python and an understanding of boxes and masks. Allow a few minutes on a Colab CPU. The default lab downloads about 8 MB plus packages and uses saved predictions from two course models. No training is needed. The aircraft example uses NWPU VHR-10 for research only. To start with the map, unzip the download and jump to RustGIS.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1557,7 +1678,7 @@
     "text": "Give each tile an address\nStart with a small image that fits in memory. Predict on the whole image, then cut it up and repeat. The whole-image pass gives us a way to see which mistakes tiling introduces. We still need reference labels to measure accuracy.\nUse the same bands, normalisation and grid as at training time. Put the model in evaluation mode and switch off gradient tracking. Record the top-left column and row of each window. A stride of 160 pixels for a 224-pixel window leaves 64 pixels of overlap.\n\n\n\nThe left detection covers columns 140 to 200. A second window sees only part of it. Both boxes use the same rows.\n\n\nThe right window starts at column 160. Its local box [20, 60, 40, 100] lands at [180, 60, 200, 100] in the scene. Add the origin to both corners. Arrays use [row, column] while boxes use (x, y).\nboxes[:, :4] += torch.tensor([column, row, column, row])\nIf you padded or resized a window for the model, undo those steps first. For a score map at half resolution, one step spans two input pixels. Bring the scores back to the input grid before combining them. Clip boxes to the valid extent and discard empty ones.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1568,7 +1689,7 @@
     "text": "Why did we count an aircraft twice?\nThe object detection lab used non-maximum suppression (NMS) to remove duplicate proposals within a single image. Leave it on. Each of our four windows still makes its own decisions. A detector that skips NMS can face the same problem across windows. As a baseline, run NMS again on all the boxes after moving them to scene coordinates.\nWe reuse the Faster R-CNN model and the three-channel NWPU VHR-10 images (Cheng et al. 2014, 2016; Cheng and Han 2016) with aircraft rectangles from the instance annotations (Su et al. 2019, 2020). The working image is 384 × 384. We keep the scale fixed when slicing, so the aircraft stay the same size in pixels. Enlarging each crop would change a second variable.\n\nSuppress a duplicate or merge a fragment?\nTake the two boxes in the diagram. They are both 40 pixels tall. The larger one is 60 pixels wide and the smaller one is 20. The smaller box fits entirely inside the larger one.\n\nIntersection over union (IoU) is 800 / 2,400 = 0.33. At an IoU threshold of 0.50, global NMS keeps both boxes.\nIntersection over smaller area (IoS) is 800 / 800 = 1. A merge rule with an IoS threshold of 0.50 groups them.\n\nSection 3 borrows an idea from SAHI, a library for sliced inference (Akyon et al. 2022). Pick the highest-scoring remaining box, find boxes with IoS of at least 0.50 against it, and draw the smallest rectangle enclosing the group. Keep the highest score, remove the group and repeat. For several classes, process each class separately.\nThis short greedy implementation can also swallow a genuine neighbour. Look for merged boxes covering two parked aircraft. The notebook keeps the winning window number so you can trace a problem back to its source.\n\n\n\nOne validation image. The shaded strips mark overlaps and the colours identify the source window. Look at the overlapping rectangles just above the centre.\n\n\n\n\nCheck the count and the location\nKeep the score cutoff of 0.70 from the earlier lab. In descending score order, match each prediction to the unused reference with the highest IoU if it reaches 0.50. We use IoU for evaluation even when IoS decides which predictions to merge.\nOn 20 validation images, greedy merging reduced the mean absolute count error from 1.15 to 0.35 aircraft per image. Here is what happened with the same settings on 20 test images containing 88 aircraft. Each split includes five images without labelled aircraft. We split before slicing to keep every window from a scene together. Nearby scenes could still show the same airport.\n\n\n\nMethod\nHits\nFalse alarms\nMisses\nF1\nCount error\n\n\n\n\nWhole image\n79\n17\n9\n0.859\n1.00\n\n\nAll tile boxes\n76\n60\n12\n0.679\n2.40\n\n\nGlobal NMS\n76\n28\n12\n0.792\n1.20\n\n\nGreedy IoS merge\n73\n22\n15\n0.798\n1.15\n\n\n\nGreedy merging removes 38 false alarms compared with keeping every tile box. It also loses three hits. F1 gives twice the hits divided by the total number of predicted and reference boxes. For the greedy rule that’s 146 / (95 + 88). Count error averages the absolute difference per image, so a miss and a false alarm in one image can cancel.\nFor these small images I’d use the whole image. If memory forces us to tile, global NMS keeps more hits here. Greedy merging gives fewer false alarms. Which matters more for your survey?",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1579,7 +1700,7 @@
     "text": "How do we join semantic masks?\nReturn to the Luxembourg fields. A pixel in the overlap might have an interior probability of 0.30 in one tile and 0.60 in another. A cutoff of 0.35 gives conflicting decisions. Average the probabilities first and the result is 0.45. Give the first tile nine times as much weight and the score falls to 0.33, below the cutoff. The choice of weights can move the field boundary.\nThe field model uses two seasonal views from Fields of The World (Kerner et al. 2024). Each supplies red, green, blue and near-infrared Sentinel-2 bands. We stack summer then autumn. The U-Net takes an 8 × 256 × 256 chip and returns three probability maps after softmax, one each for background, interior and boundary.\nFirst split the chip into four 128 × 128 tiles without overlap. A pixel beside a join loses context on one side. Now use a stride of 64 and reflect 32 pixels around the outside of the image. This gives 16 overlapping tiles, each with a central 64 × 64 region. Each of the following rules uses the same 16 × 3 × 128 × 128 predictions.\n\n\n\nA contribution of one is pale yellow. Black pixels contribute nothing. Each panel shows the weights for one 128 × 128 tile.\n\n\n\n\n\n\n\n\n\nRule\nHow much does this tile contribute?\n\n\n\n\nOverlap and crop\nKeep only the central 64 × 64 pixels. Each output pixel has one owner.\n\n\nAverage\nGive each valid prediction equal weight.\n\n\nLinear taper\nMultiply a left-to-right ramp by a top-to-bottom ramp. Each peaks in the middle and falls to zero at the edges.\n\n\nRadial weighting\nUse a Gaussian centred on the tile. At a radius of 32 pixels the weight is about 0.61, in any direction.\n\n\n\nUKFields uses ramps at tile edges and accumulates weighted predictions. Its example uses 1,024-pixel tiles with a 128-pixel buffer. We adapt that idea with symmetric ramps for our smaller tiles. The circular Gaussian is a separate experiment.\n\nKeep a running total\nFor each class, add up each probability multiplied by its weight. Divide by the sum of valid weights at that pixel. A spatial weight describes where a prediction lies within the tile. It tells us nothing about how certain the model is.\n# One class at one pixel, with nine times the weight on the first view\nscore = (9 * 0.30 + 1 * 0.60) / (9 + 1)\nSection 6 does this for all classes at once. A probability of zero is a valid observation. Missing pixels contribute zero weight. Where the total weight is zero, leave the result missing. Remove the padding and check that the output matches the original extent. The notebook tests this on a 181 × 217 grid with a missing pixel and a partial last tile.\nFor a binary mask, apply the threshold once to the merged foreground score. For a multiclass map, you can pick the highest-scoring class. Averaging two class numbers would give a meaningless result. For fields we’ll keep both interior and boundary scores for one more step.\n\n\nMeasure what happens at the joins\n\n\n\nAll five heatmaps use the same scale. The bright cross in the top centre shows where the model changed its mind when we removed context.\n\n\nDraw a 16-pixel-wide strip around each original join. Use this same cross for every method. Seam IoU compares pixels with interior probability at least 0.35 against labelled interiors on the cross. Seam difference averages the absolute change in probability from the whole-image pass there. A low difference can mean both predictions made the same mistake.\nThe quick lab uses one test chip. To choose a blending rule we used all 81 validation chips, pooling the intersections and unions before dividing. Compare the last two columns.\n\n\n\nMethod\nOverall IoU\nSeam IoU\nSeam difference\n\n\n\n\nWhole image\n0.808\n0.813\n0.000\n\n\nNo overlap\n0.807\n0.805\n0.057\n\n\nOverlap and crop\n0.808\n0.814\n0.021\n\n\nAverage\n0.811\n0.817\n0.022\n\n\nLinear taper\n0.810\n0.817\n0.018\n\n\nRadial Gaussian\n0.810\n0.817\n0.019\n\n\n\nWe chose the linear taper for its small seam difference. Simple averaging was competitive on IoU. The overlap runs also change the context at the outside edge through reflection. Inspect that edge separately, especially the bright patch in the lower right.\nOn all 84 test chips, linear blending raised seam IoU from 0.8005 without overlap to 0.8129 and cut seam difference from 0.0646 to 0.0226. Shifting the linear grid by 32 pixels in both directions gave 0.8125 seam IoU on the original strips. Section 12 reproduces this larger comparison. These are held-out chips within Luxembourg. Some parcels cross split boundaries, so results on new farms may differ.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1590,7 +1711,7 @@
     "text": "When does a field get its ID?\nImagine field 7 on the left and field 7 on the right. They might be different fields. Conversely, field 7 and field 23 could be two pieces of the same field. Renumbering the predictions prevents ID collisions but leaves split fields.\nIn section 8, run watershed once on the merged scene. Find connected patches where the interior score reaches 0.65. Keep patches of at least eight pixels as starting markers. Grow them over pixels scoring at least 0.35, using the predicted boundaries as ridges.\nThe four independent tiles in the opening figure give 30 IDs. The blended map gives 29. Trace the red field across the join to see why the map changed. Both the input context and the point at which we separate fields changed. The count alone cannot establish which outlines are better.\nIf you just want a map of agricultural land, threshold the merged interior score and polygonise that mask. Touching regions may form one feature. For a field survey, polygonise the ID raster so you retain the boundaries between neighbours.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1601,7 +1722,7 @@
     "text": "Put the predictions on the map\nThe aircraft images have no reliable map transform in this lab. Keep those detections in pixels. For georeferenced imagery, transform all four corners of each box from the original pixel grid into map coordinates. A rotated grid can turn an axis-aligned pixel box into a tilted polygon.\nThe field chip comes with a transform. Its first row is at the southern edge. Section 9 uses the original transform to trace polygons around pixel edges. To save a north-up raster we reverse the rows and update the transform together.\nnorth = transform * Affine.translation(0, height) * Affine.scale(1, -1)\nnorth_up = bands[:, ::-1, :]\nA flip without the transform change would put the field on the wrong side of the image. The source grid is in degrees. We project each polygon to UTM zone 32N (EPSG:32632) here and divide its area in square metres by 10,000 to get hectares. Choose a suitable projection for your own location. The Sentinel-2 bands have a native resolution of 10 m, but the benchmark has resampled them.\n\n\n\n\n\n\n\nFile\nWhat to look for\n\n\n\n\nscene.tif\nA stretched summer RGB view for display\n\n\nscores.tif\nFloat32 interior and boundary probabilities in bands 1 and 2, with NaN for missing values\n\n\nfield_ids.tif\nInteger field IDs, with zero for background and −1 for missing data\n\n\nfields.geojson\nOne feature per predicted field in WGS 84 longitude, latitude order\n\n\ntiles.geojson\nThe two original joins, so you can find the seams\n\n\n\nThe lab groups parts with the same ID, checks each geometry and stores the mean interior score and an edge flag. Twelve of the 29 predicted fields reach the edge. The 34.58 hectares in view count only the portions inside this chip. For a projected vector layer, set write_package = True in section 12 to save prediction.gpkg separately.\nCheck the round trip. Reopen the GeoTIFFs and check their transforms, dimensions, masks and values. Rasterise the exported polygons onto the same north-up grid. We recovered all 65,536 pixel IDs, including background. This checks that the export preserved the prediction. To assess the prediction itself, compare it with reference parcels. If you simplify the outlines later, repeat the check and measure how much area changed.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1612,7 +1733,7 @@
     "text": "Inspect the map in RustGIS\nUse the example ZIP or download prediction-map.zip from the Files panel in Colab. Unzip it on your computer. The following steps use RustGIS desktop.\n\nStart a new project. Use Home → Add Data to open scene.tif, then scores.tif and field_ids.tif. Add fields.geojson and finally tiles.geojson. For each GeoJSON layer choose Copy into the project and Add if prompted.\nIn Layers, untick the ID and score rasters. Select fields, open Style and choose No Fill. Keep tiles at the top. The two straight lines mark the original joins. The map looks taller than the notebook plots because the GIS displays the geographic extent and the plots show rows and columns.\nSelect fields and choose Home → Identify. Near the bottom of the image, click inside the broad field just left of the vertical join. Try again just right of the line. Use Zoom To on the selected feature. Do the two clicks give the same ID?\nHide tiles and toggle fields to compare the outline with the summer image. Turn on scores with the ID raster hidden. Inspect the interior score first, then the boundary band where the outline looks doubtful. Repeat at the edge of the scene and check the edge attribute.\n\n\n\n\nThe cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.\n\n\nThe mean score summarises pixels inside the outline. It cannot tell you the probability that the entire parcel is correct. If RustGIS marks a raster changed on disk as in the screenshot, right-click it and choose Reload Data before checking the overlay again.\n\n\n\n\n\n\nNoteUsing QGIS\n\n\n\nLoad the same files in QGIS in the same order. Use a transparent polygon fill and a contrasting outline under Layer Properties → Symbology. Select the fields layer and use Identify Features on both sides of the line. For the scores raster, use singleband grey and switch between bands 1 and 2.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1623,7 +1744,7 @@
     "text": "How much overlap can we afford?\nA 256 × 256 chip is small enough to hold all the scores in memory. For a large scene, read windows with Rasterio, predict a batch at a time and write rows as soon as no later window can contribute to them. Keep the running sums and weights for unfinished rows. If you also split watershed into blocks, reconcile objects across block edges or the original problem returns.\nIn section 11, halve the overlap from 64 to 32 pixels. How many 128-pixel windows will you need? Will the original cross still catch every seam? Compare the linear result with the first run, then decide whether you would use the faster layout.\n\n\n\n\n\n\nTipCheck your reasoning\n\n\n\n\n\nThe stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis give nine windows instead of sixteen. The last window extends beyond the source. The number of model calls depends on how many windows you batch together.\nFor the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1634,7 +1755,7 @@
     "text": "Would you deliver this map in a new district?\nA client wants field boundaries for a district you’ve never mapped. Which locations would you hold out? How would you check the image grids? Pick a field crossing a tile join in the GIS example and explain what that check tells you about the new district.\n\n\n\n\n\n\nTipCheck your decision\n\n\n\n\n\nKeep entire districts apart and check that no parcel crosses a split. Compare the image grids and inspect stable landmarks before combining the two seasons. In the supplied map, clicking on either side of the join returns field 10. The export has preserved one field across the seam.\nHow well would those boundaries match a survey in the new district? The Luxembourg example has 472 parcel IDs in common between the full training and test splits. Compare predictions with independently reviewed boundaries in a held-out district before promising the client a level of accuracy.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1645,7 +1766,7 @@
     "text": "Further reading\n\nThe SAHI slicing options and merge code show how the library handles matching and combining predictions. Our single-class experiment uses a short independent implementation.\nUKFields takes a field mapping workflow through to vector outputs. Compare its buffered windows and contour extraction with our U-Net scores and watershed.\nRasterio features covers both directions of the raster and vector conversion. The GeoJSON specification explains the coordinate convention.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1656,7 +1777,7 @@
     "text": "Run notes and credits\nThe default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need aircraft.pt from the object detection lab or fields.pt from the instance segmentation lab. Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the run record for versions and checks. Independent Colab review and GPU timings are pending.\nNWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via Fields of The World. Luxembourg reference parcels come from ASTA under CC0. We inspected the example in RustGIS 0.9.0 on macOS. AI assisted with writing, code, tests and figures.",
     "crumbs": [
       "Working on your own project",
-      "17. Prediction and post-processing"
+      "18. Prediction and post-processing"
     ]
   },
   {
@@ -1667,7 +1788,7 @@
     "text": "A river has risen and cloud covers the valley. A radar image arrives with a dark ribbon along the river, a dark patch behind a hill and bright returns beside flooded buildings. Which pixels would you mark as water?\nWe’ll use synthetic aperture radar (SAR) to map water during flood events. You’ll learn to read Sentinel-1’s two polarisation channels, prepare decibel measurements for a network and test whether a second channel improves a water map.\nOpen the Sentinel-1 lab in Colab\nStart with basic PyTorch and semantic segmentation. Use a fresh GPU runtime if available. The shorter training schedule runs on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1678,7 +1799,7 @@
     "text": "What makes a pixel bright?\nAn optical sensor such as Sentinel-2 measures reflected sunlight. Sentinel-1 sends its own C-band microwave pulses and listens for echoes. It works at night and through most cloud. The antenna looks sideways. Combining echoes acquired from successive positions along the orbit creates a much longer effective antenna, the synthetic aperture.\nBackscatter is the part of the signal scattered towards the sensor. Brightness in a radar display depends on surface roughness relative to the wavelength, moisture, structure and viewing direction. Try reading the three paths in the diagram again.\n\nSmooth water acts like a mirror tilted away from the sensor. Little energy comes back. Wind can roughen the surface and make the water brighter.\nVegetation scatters energy among leaves, branches and stems. The returning wave can have a different polarisation.\nDouble bounce occurs when a pulse reflects off two surfaces, such as water and a wall or upright trunk. Flooding can increase the return.\n\nA dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (foreshortening). On a steep slope the top can appear closer than the foot (layover). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. See NASA’s radar interpretation guide.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1689,7 +1810,7 @@
     "text": "Read both letters\nThe first letter gives the orientation of the transmitted electric field. The second tells us which component the receiver measured.\n\n\n\n\n\n\n\n\n\nChannel\nTransmit\nReceive\nWhat to look for\n\n\n\n\nVV, co-polarised\nVertical\nVertical\nSurface roughness and strong returns from built structures\n\n\nVH, cross-polarised\nVertical\nHorizontal\nChanges in polarisation, often from vegetation\n\n\n\nBoth channels respond to more than one process. In Compare the sensors in the notebook, find the island inside the broad river at the top of the Paraguay chip. Compare the channel on its southern side with the narrow streams below it. Where does the water stand out most clearly?\nThe first panel is a Sentinel-2 reference. Only the radar measurements go into the models. In the false-colour panel red shows VV, green shows VH and blue shows their power ratio on a logarithmic scale. The colours depend on the display stretch. The trained networks get two numeric channels.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1700,7 +1821,7 @@
     "text": "Start at the right processing stage\nThe name Sentinel-1 alone doesn’t tell you what numbers are in a file. A single look complex (SLC) product retains amplitude and phase in slant-range geometry. A ground range detected (GRD) product has been detected, averaged over looks and projected onto ground range. The original phase is unavailable in GRD.\nSen1Floods11 supplies processed Interferometric Wide swath (IW) GRD imagery. The dataset points to the Earth Engine Sentinel-1 processing guide. Its processing chain uses orbit information for positioning, removes border and thermal noise where applicable, calibrates the signal to a backscatter coefficient and uses terrain information to geocode the image. The resulting sigma nought (\\(\\sigma^0\\)) values are stored here in decibels. Geometric terrain correction and radiometric correction for local slope are distinct operations.\nFor this lab, do not calibrate the values again or take another logarithm. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides. The image registration lab shows why this matters when matching radar to an optical basemap.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1711,7 +1832,7 @@
     "text": "Do the arithmetic in the right units\nA decibel (dB) expresses a ratio on a logarithmic scale. For a linear backscatter power coefficient \\(P\\),\n\\[\nD = 10\\log_{10}(P), \\qquad P = 10^{D/10}.\n\\]\n\n\n\nLinear power coefficient\n1\n0.1\n0.01\n0.001\n\n\n\n\nDecibels\n0\n−10\n−20\n−30\n\n\n\nA 10 dB increase means ten times the power. Negative dB values are ordinary measurements. A return of −20 dB has one tenth the power of a return of −10 dB. Zero dB is a valid measurement too.\n\nRatios become differences\nFor the blue channel of our composite, divide linear VV power by linear VH power. In dB this becomes subtraction.\n\\[\n10\\log_{10}(P_{VV}/P_{VH}) = D_{VV} - D_{VH}.\n\\]\nratio_db = vv_db - vh_db\nratio_linear = 10 ** (ratio_db / 10)\nDividing two dB numbers gives the wrong quantity. Calculate the difference before standardising each channel. After standardisation the channels have different origins and scales.\n\n\nWhat does an average mean?\nLook at two measurements, −10 and −20 dB. Their arithmetic mean in dB is −15 dB. To estimate mean power, convert back first.\ndb = torch.tensor([-10., -20.])\npower = 10 ** (db / 10)                  # 0.1 and 0.01\nmean_power_db = 10 * torch.log10(power.mean())  # −12.60 dB\nAveraging dB instead gives the logarithm of the geometric mean power. This distinction matters when smoothing an image or building a time composite.\nSpeckle is the grainy texture produced when coherent echoes within a resolution cell reinforce or cancel each other. Local averaging in linear power can reduce that variation, but a window that spans both banks may erase a narrow stream. We leave the chips as supplied so all five experiments see the same detail.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1722,7 +1843,7 @@
     "text": "Prepare the two channels for training\n\n\n\nThe same sampled training pixels on three scales. The first panel shows only the lower part of the long power tail. The small spikes in the last panel are clipped observations.\n\n\nIn Prepare the dB values, sample every eighth row and column of the training images, excluding invalid pixels. Estimate the first and 99th percentiles separately for each channel. Clip to those limits, then estimate the mean and standard deviation on the clipped sample.\n\n\n\n\n\n\n\n\n\n\nChannel\nLower limit (dB)\nUpper limit (dB)\nMean (dB)\nStandard deviation (dB)\n\n\n\n\nVV\n−23.98\n−2.46\n−10.45\n3.90\n\n\nVH\n−34.36\n−9.62\n−17.28\n4.51\n\n\n\nA measurement of −18 dB becomes about −1.94 standard deviations in VV but only −0.16 in VH. A single shared stretch would hide that distinction. These limits describe this training sample. Save them with the model and reuse them at inference. Rescaling every chip to its own minimum and maximum would make a given dB value mean something different from scene to scene.\nKeep the mask separate. The label raster uses −1 for ignore, 0 for other and 1 for water. The radar files use NaN for missing measurements. If either radar channel is missing, exclude the pixel from both loss and scoring for all five methods. Feed zero in standardised space at those locations so missing values cannot propagate through the network. The value −1 in a radar channel has no special mask meaning.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1733,7 +1854,7 @@
     "text": "Can one threshold do the job?\n\n\n\nA sample of valid training observations. The two colours overlap, so any single vertical or horizontal boundary will make mistakes.\n\n\nImagine drawing a vertical line on the plot and calling everything to its left water. That’s our VV threshold. A horizontal line gives the VH threshold. In Set two water thresholds we try cutoffs from −45 to 0 dB in half-decibel steps. We choose the highest water intersection over union (IoU) on the centre 256 × 256 pixels of each validation chip.\n\n\n\nRule\nValidation water IoU\n\n\n\n\nVV below −16.5 dB\n0.471\n\n\nVH below −23.0 dB\n0.487\n\n\n\nThe rules use the original dB values. They are fitted to this dataset. A different orbit, incidence angle or landscape may need a different cutoff.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1744,7 +1865,7 @@
     "text": "Does the network need both channels?\nThe hand-labelled part of Sen1Floods11 (Bonafilia et al. 2020) contains 446 chips of 512 × 512 pixels. We keep the published splits and the original geographic grid. Pixel spacing is about 10 m north–south. East–west ground spacing varies with latitude.\n\n\n\n\n\n\n\n\n\n\nSplit\nChips\nValid pixels\nWater pixels\nPurpose\n\n\n\n\nTraining\n252\n57,279,257\n5,446,678\nLearn weights and input statistics\n\n\nValidation\n89\n20,274,154\n2,231,206\nChoose cutoffs and checkpoints\n\n\nTest\n90\n20,443,959\n2,515,008\nCompare all five methods\n\n\nBolivia\n15\n2,824,434\n451,901\nTransfer to a separate event\n\n\n\nThe counts cover complete chips. One training chip, three validation chips and two test chips have no usable pixels. We skip the empty training chip. Fully ignored chips add nothing to the scores. A valid chip with no water still matters because it can expose false alarms.\nTraining, validation and standard test chips come from the same ten events. The test checks new chips within those events. We keep the Bolivia event separate to ask a harder question about a new location and acquisition.\n\nHide one channel at a time\nIn Change just the available channels, TorchGeo builds three U-Nets (Ronneberger et al. 2015) with ImageNet-pretrained ResNet-18 encoders. Each takes two channels. Masking one channel after standardisation keeps the architecture and initial weights the same across experiments.\nmodes = {\"VV\": [1, 0], \"VH\": [0, 1], \"Both\": [1, 1]}\nkeep = torch.tensor(modes[mode])[:, None, None]\nmodel_input = standardise(x) * keep\nThe hidden channel is constant at its training mean. Zeroing the raw dB channel instead would insert a power coefficient of one, a very bright value for these chips.\nOn GPU, a batch of 16 crops has shape [16, 2, 256, 256]. The network returns [16, 1, 256, 256]. Remove the singleton channel to compare logits with the label grid. The Lightning training loop uses two terms.\n\nBinary cross-entropy penalises incorrect scores on valid pixels.\nSoft Dice rewards overlap with the water mask. Water accounts for only 5,446,678 of 57,279,257 valid training pixels, so missing it can look deceptively good under pixel accuracy.\n\nReset the seed for each run. Save the epoch with the highest pooled validation IoU at a sigmoid score of 0.5. Use that checkpoint on full test chips without changing the decision rule.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1755,7 +1876,7 @@
     "text": "What would you miss on the map?\nPrecision is the fraction of predicted water pixels that really are water according to the reference. Recall is the fraction of reference water recovered. F1 is their harmonic mean. Water IoU divides the overlap by the union of predicted and reference water.\nWe pool true positives, false positives and false negatives across all valid pixels of a split before calculating each metric. Events with extensive water can have a large influence on the result.\n\nStandard test · 90 chips\n\n\n\nMethod\nWater IoU\nPrecision\nRecall\nF1\n\n\n\n\nVV threshold\n0.465\n0.752\n0.549\n0.635\n\n\nVH threshold\n0.539\n0.714\n0.687\n0.700\n\n\nVV U-Net\n0.492\n0.630\n0.691\n0.659\n\n\nVH U-Net\n0.596\n0.701\n0.800\n0.747\n\n\nVV + VH U-Net\n0.471\n0.497\n0.903\n0.641\n\n\n\nIn this CPU run, the VH U-Net had the highest water IoU. It recovered 80.0% of reference water pixels. The dual-channel model recovered 90.3%, but only 49.7% of its water predictions matched the reference. Sending a team to investigate every predicted patch could create a lot of extra work.\nLook at the Paraguay example in Look at mistakes. The VV threshold follows the broad river and leaves scattered blue dots on the land. The networks remove many isolated detections, but the two-channel prediction widens the river near the bend and fills some narrow gaps. Spatial context can help with speckle and hurt at edges.\n\n\nHeld-out Bolivia event · 15 chips\n\n\n\nMethod\nWater IoU\nPrecision\nRecall\nF1\n\n\n\n\nVV threshold\n0.464\n0.875\n0.497\n0.634\n\n\nVH threshold\n0.581\n0.856\n0.644\n0.735\n\n\nVV U-Net\n0.638\n0.791\n0.767\n0.779\n\n\nVH U-Net\n0.698\n0.819\n0.825\n0.822\n\n\nVV + VH U-Net\n0.635\n0.667\n0.930\n0.777\n\n\n\nThe VH U-Net again has the highest IoU. In fact its score is higher here than on the standard test. A new event can be easier than some of the familiar ones.\n\n\n\nThe orange line separates standard test events from Bolivia. Read across each row to compare methods on the same pixels.\n\n\nFor Sri Lanka, switching the U-Net from VV to VH moved IoU from 0.23 to 0.82. In Nigeria VV did better. The two-channel network led in Ghana and Somalia. In Pakistan every method scored below 0.18. Before attributing any of this to the sensor, inspect the imagery, acquisition dates and labels. This experiment uses one training seed and a short schedule. It does not establish a universal ranking.\nTry a different operating point. Keep the two-channel weights frozen and raise the score threshold on validation chips. How much precision can you gain before recall falls below 0.8? Decide what a missed channel and a false alarm cost before choosing a threshold for a new survey.\n\n\n\nFive predictions for Bolivia chip 103757. Blue shows predicted water, cream shows other land cover and grey marks missing radar. This is the chip exported by the lab.\n\n\nOnly 101,623 of the 262,144 pixels have both radar measurements in this chip. The VH U-Net calls 40,735 of those pixels water. The two-channel U-Net calls 56,785 water. Treating the grey wedge as dry land would distort both estimates.\n\n\nTake the result into a GIS\nThe last cell loads the two-channel checkpoint and a radar file without reading a reference mask. It exports sar-water.tif on the original grid. Open the file in a GIS and stretch the values from 0 to 1. Set −9999 to no-data. To reproduce the model’s binary decisions, select scores of at least 0.5.\nThe exported sigmoid score has not been calibrated as a probability. It covers all pixels with usable radar, including places a human annotator might have left unlabelled. The notebook’s comparison panels hide those excluded pixels so the five methods can be judged against the same reference.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1766,7 +1887,7 @@
     "text": "Exercise\nA pixel has VV of −12 dB and VH of −18 dB. What is its linear VV/VH power ratio? Would either threshold predict water? What if both returns fell by 10 dB?\n\n\n\n\n\n\nNoteCheck the ratio and the decisions\n\n\n\n\n\nThe difference is \\(-12 - (-18) = 6\\) dB. The linear ratio is \\(10^{6/10} \\approx 3.98\\). Neither measurement is below its water cutoff.\nAfter the change, VV is −22 dB and VH is −28 dB. Both rules now predict water. The ratio is still 3.98. Relying on the ratio alone would discard the change in absolute brightness.\n\n\n\nTry it on validation. Find a chip where the two thresholds disagree. Mark pixels where only one rule predicts water and inspect them alongside the reference. How many lie along banks? A third input channel containing VV minus VH would make the contrast explicit, but it carries no additional measurement.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1777,7 +1898,7 @@
     "text": "Is this newly flooded land?\nSen1Floods11’s hand labels describe water at the time of the event. A permanent river is a correct water prediction. To estimate newly inundated land, compare with a suitable pre-event water map. Match the viewing geometry where possible, account for seasonal water and check registration at river edges. The change detection lesson explains why shifts between images can look like real changes.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1788,7 +1909,7 @@
     "text": "Further reading\n\nSen1Floods11 paper describes the hand and weak labels. We use only the hand-labelled splits.\nJRC global flood monitoring report examines how wind, vegetation and imaging geometry complicate radar water mapping.\nETCI flood segmentation explores using model predictions to label extra training data. Consider which false positives could be reinforced.\nFlood-Mapping compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.\n\nFor a longer introduction to interpreting radar imagery, watch Iain Woodhouse on Minds Behind Maps.\nWatch on YouTube",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1799,7 +1920,7 @@
     "text": "Run notes and credits\nThe local CPU run took 5 minutes 36 seconds with cached data and weights. Each network trained for six epochs with 128 × 128 crops. The GPU path uses 12 epochs, 256 × 256 crops and mixed precision. Colab GPU timing and independent review are pending. The figures and scores above come from the CPU run. See reproduction notes.\nContains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for the source and hand-label collections. The notebook retrieves the files directly. Check permissions before sharing source images or annotations. See figure credits and catalogue links. AI assisted with writing, code and diagrams. Reviewers, please run the notebook in a fresh Colab GPU runtime and record the device, time and scores.",
     "crumbs": [
       "Radar and optical imagery",
-      "9. Radar (SAR)"
+      "10. Radar (SAR)"
     ]
   },
   {
@@ -1810,7 +1931,7 @@
     "text": "A farm manager wants to trace the narrow track that joins the road at the bottom of this image. You have one Sentinel-2 observation and a model that promises four times finer sampling. Would you use the result to draw the track? Would you use it to count the trees beside it?\nYou’ll run two pretrained networks and three interpolation methods, test the extra detail against aerial imagery and decide whether it changes a vegetation estimate. Start with basic PyTorch tensors and the clouds lesson for reflectance and vegetation indices.\nOpen the super-resolution lab in Colab\nChoose a fresh GPU runtime. Allow 2 GB on disk plus packages. CUDA uses all 62 pairs (1.27 GB). The CPU run uses eight (1.15 GB). Most of the download is a single diffusion checkpoint. To reproduce the chapter’s scene selection on GPU, set full = False in Fetch matching footprints.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1821,7 +1942,7 @@
     "text": "How much does one pixel tell us?\nGround sampling distance is the distance on the ground between the centres of adjacent pixels. Sentinel-2 samples red, green, blue and near infrared (NIR) every 10 m. On a 2.5 m grid the same area contains four times as many rows and columns. That gives 16 estimates for every original pixel.\nConsider a simplified sensor that averages each group of 16 values. A uniform patch with reflectance 0.20 gives the same measurement as a patch with eight values of 0.10 and eight of 0.30. Arrange the bright pixels in a stripe, a square or a chequerboard. The measurement is still 0.20.\nReal optics also spread light across neighbouring pixels before sampling. Reversing the process is an ill-posed inverse problem. Many scenes can explain one observation. A learned model uses patterns from its training images to choose among them.\nIn single-image super-resolution we have one acquisition. Multi-image methods can exploit small differences in viewing position between dates if the surface is stable. Pansharpening uses a finer panchromatic observation to guide the colour bands. Neither extra source of information enters this experiment.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1832,7 +1953,7 @@
     "text": "What counts as a reference?\nOpenSR-Test pairs satellite and aerial images covering the same ground (Aybar et al. 2024). Our example, ROI_02524, was captured by Sentinel-2 and the US National Agriculture Imagery Program (NAIP) on 1 May 2020.\n\n\n\n\n\n\n\n\nStage\nShape in channels × rows × columns\nGrid\n\n\n\n\nSentinel-2 Level-2A surface reflectance\n4 × 121 × 121\n10 m\n\n\nReflected border for the networks\n4 × 128 × 128\n10 m\n\n\nNetwork prediction\n4 × 512 × 512\n2.5 m\n\n\nPrediction after removing padding, and NAIP reference\n4 × 484 × 484\n2.5 m\n\n\nCentral region used for scores\n4 × 452 × 452\n2.5 m\n\n\n\nIn Check the grids, read B04, B03, B02 and B08 in that order. Both files store values scaled by 10,000. The reference is an aerial image resampled onto the finer grid and adjusted to resemble Sentinel-2 radiometry. This harmonisation makes spectral comparisons easier, but it also builds some colour agreement into the reference.\nCheck the coordinate reference system, extent, transform and dates before scoring. All 62 footprints match, but 17 pairs carry different dates. Even on the same day, shadows move. A discrepancy could come from the model, a real scene change or residual misalignment.\nAn alternative exercise would blur and shrink a Sentinel-2 image, then ask the model to recover the original. That gives us a known target at 10 m. Success on the blur we chose would still leave the question of real 2.5 m detail open.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1843,7 +1964,7 @@
     "text": "1. Which image looks best?\nThe first three methods have no learned parameters. Nearest neighbour copies the nearest sample. Bilinear averages four neighbours with weights set by distance. Bicubic uses a wider neighbourhood and can overshoot at sharp edges.\nSEN2SR Lite uses a convolutional neural network (CNN) to estimate finer patterns. A Fourier constraint brings broad variations in brightness back towards the input. Given the same input, this model gives a single reconstruction.\nOpenSR LDSR-S2 uses latent diffusion (Donike et al. 2025). The model encodes the observation, starts from random noise and uses the encoded image to guide denoising in a compressed representation. A decoder turns the result into four reflectance bands. We use the V1 checkpoint with three DPM-Solver++ steps and a final correction called back-projection. We’ll test what this correction achieves in experiment 3.\nIn Which image looks best?, reflect three input pixels above and to the left and four below and to the right. After prediction, remove \\(3 \\times 4 = 12\\) pixels from the first two edges and \\(4 \\times 4 = 16\\) from the others. The aerial image stays out of both models.\nSwitch methods below. The aerial reference and colour scale stay fixed. The right panel averages absolute differences over the four bands. Bright pixels mark larger errors. Follow the pale track, then the dark strip of trees just west of it.\n\nNearestBilinearBicubicSEN2SR LiteOpenSR\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nZoom out and display NIR as red, red as green and green as blue. Look for the fine lines crossing the lower fields in the aerial image.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1854,7 +1975,7 @@
     "text": "2. Which image matches the reference?\nThe lab scores each scene separately, leaving out a further 16 fine pixels at each edge to reduce boundary effects. It measures the original numerical outputs before the display stretch. Each scene contributes equally to the table.\n\n\n\n\n\n\n\n\nMeasure\nCalculation\nWhat can it miss?\n\n\n\n\nMean absolute error (MAE)\nAverage the absolute differences over bands and pixels. Lower is better.\nThe same average can hide a missing road.\n\n\nPeak signal-to-noise ratio (PSNR)\nWith peak reflectance 1, use \\(-10\\log_{10}(\\mathrm{MSE})\\) where MSE is mean squared error. Higher is better.\nSmoothing can score well when fine details are uncertain.\n\n\nStructural similarity (SSIM)\nCompare local brightness, contrast and structure in each band and average the scores. Higher is better.\nA small shift can reduce agreement.\n\n\nSpectral angle (SAM)\nMeasure the angle in degrees between two four-band vectors at each pixel, then average. Lower is better.\nDoubling all four values leaves the angle unchanged.\n\n\n\n\nEight-scene results\n\n\n\nMethod\nMAE ↓\nPSNR (dB) ↑\nSSIM ↑\nSAM (°) ↓\n\n\n\n\nNearest\n0.00810\n38.13\n0.901\n1.80\n\n\nBilinear\n0.00769\n38.66\n0.909\n1.69\n\n\nBicubic\n0.00740\n39.01\n0.914\n1.61\n\n\nSEN2SR Lite\n0.00714\n39.33\n0.920\n1.56\n\n\nOpenSR\n0.00778\n38.61\n0.910\n1.83\n\n\n\nLite had the smallest average error. OpenSR produced a particularly crisp track, yet its whole-scene MAE exceeded bicubic on all eight scenes. This small selection covers several landscapes chosen from reference thumbnails. The ordering could change on other scenes.\n\n\n\nEach dot is a scene and each orange bar is the mean. Read the left chart downwards for lower error and the right chart upwards for higher structural similarity.\n\n\nCompare methods in pairs. Subtract bicubic MAE from OpenSR MAE on each scene before averaging. The difference was +0.00038 reflectance units. Resampling those eight differences 2,000 times gave a central 95% interval of +0.00024 to +0.00051. This illustrates how much the result depends on the selected scenes. Counting millions of neighbouring pixels as independent trials would give a misleading impression of certainty.\n\n\n\nThe smallest and largest gaps in whole-scene MAE. On the bottom row, follow the faint diagonal line from the top of the aerial image towards the bottom right. Can you trace it confidently in either estimate?\n\n\n\n\nDid the model add the right detail?\nOpenSR-Test asks three questions. Consistency measures agreement with the original observation. Synthesis measures departure from a bilinear enlargement. Correctness compares that departure with the aerial reference. Even nearest neighbour creates high-frequency edges at block boundaries, so a large synthesis value alone is ambiguous.\nFor each pixel the lab measures the distances between the prediction, the bilinear enlargement and the aerial reference. OpenSR-Test uses their relative sizes to classify the change.\n\nImprovement means the estimate moves towards the reference.\nOmission means it stays close to the enlargement where the reference contains additional information.\nPotential hallucination means it departs from the enlargement in a way the reference does not support.\n\n\n\n\nTeal marks improvement, gold omission and pink potential hallucination. Navy pixels fall outside the comparison. Look at the long vertical boundary on the left of the OpenSR map.\n\n\nTo concentrate on informative changes, the lab finds the 75th percentile of bilinear-to-reference errors. It selects pixels where any of the three distances exceeds that threshold. The first percentage column divides selected pixels by all scored pixels. The remaining percentages divide each class count by that method’s selected pixels within each scene. We average those fractions across scenes.\n\n\n\nMethod\nSelected\nImprovement\nOmission\nPotential hallucination\n\n\n\n\nNearest\n32.0%\n6.6%\n80.2%\n13.2%\n\n\nBilinear\n25.1%\n0.1%\n99.8%\n0.1%\n\n\nBicubic\n26.9%\n1.3%\n97.5%\n1.1%\n\n\nSEN2SR Lite\n28.6%\n8.3%\n86.0%\n5.7%\n\n\nOpenSR\n32.9%\n12.3%\n71.5%\n16.2%\n\n\n\nOpenSR has the highest share of improvements and the highest share of suspected hallucinations. These labels flag pixels to inspect. They cannot tell us how many buildings are real. Bilinear is also the internal baseline, so its near-total omission score on selected pixels follows from the definition.\n\n\nWhat if the images are slightly misaligned?\nKeep the NAIP reference fixed and move the same OpenSR prediction to the right. The scores use a fixed 452 × 452 region of ROI_02524. The panels show a crop within it. Watch the bright outlines in the error map.\n\n0 pixels1 pixel2 pixels4 pixels\n\n\n\n0 m · PSNR 35.88 dB · SSIM 0.853\n\n\n\n2.5 m · PSNR 35.14 dB · SSIM 0.837\n\n\n\n5 m · PSNR 34.05 dB · SSIM 0.811\n\n\n\n10 m · PSNR 32.18 dB · SSIM 0.760\n\n\n\nThe reconstruction contains exactly the same features in every tab. A shift of just one output pixel costs 0.74 dB here. The registration lab estimates a displacement on this same pair. Check alignment before attributing a score difference to the model.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1865,7 +1986,7 @@
     "text": "3. Can we recover the original observation?\nIn Do the fine pixels reproduce the original?, average each 4 × 4 block of reflectance estimates and compare it with the native 10 m pixel. Back-projection computes this discrepancy and feeds a correction back into the fine image. With the chosen OpenSR settings the correction directly targets block averages.\n\n\n\nThe three maps use one scale. The OpenSR panel is almost black because the model explicitly corrects for this reduction.\n\n\n\n\n\nMethod\n4 × 4 average MAE\nAntialiased bilinear reduction MAE\n\n\n\n\nNearest\n&lt;0.000001\n0.001993\n\n\nBilinear\n0.001999\n0.002674\n\n\nBicubic\n0.000983\n0.001787\n\n\nSEN2SR Lite\n0.000777\n0.001209\n\n\nOpenSR\n&lt;0.000001\n0.001188\n\n\n\nNearest neighbour passes the first test too. It simply repeats every input value 16 times. OpenSR-Test uses an antialiased bilinear reduction that mixes neighbouring blocks. Changing the assumed sensor response changes the measured consistency. Neither operator captures all the optics of Sentinel-2.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1876,7 +1997,7 @@
     "text": "4. Which details change between runs?\nThe CNN gives one prediction. The diffusion model can give many, because sampling starts with noise. In Where does diffusion vary?, change only the seed. Compute the standard deviation across predictions in each band, then average those four values. Compare this map with the absolute error of the mean prediction against NAIP.\n\n\n\nLook at the junction near the lower left. The location of the track is stable across draws, yet the rightmost panel shows a bright error outline. Both lower heat maps use the same scale.\n\n\nAcross the example scene, the correlation between pixel spread and error was 0.40. Some uncertain edges coincide with larger errors. But the model can produce a similar texture repeatedly in the wrong location. Treat the spread as a reason to inspect a region. Three draws on one scene cannot establish a calibrated confidence level.\nOn GPU the notebook repeats this experiment with five seeds on three scenes. Compare the correlations. Would you use a single uncertainty threshold for all three landscapes?",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1887,7 +2008,7 @@
     "text": "5. Would the vegetation decision change?\nSuppose a grower wants the fraction of land with a normalised difference vegetation index (NDVI) above 0.4. We’ll use that threshold to illustrate a decision. Its meaning depends on the crop, season and background.\n\\[\n\\mathrm{NDVI}=\\frac{\\mathrm{NIR}-\\mathrm{red}}{\\mathrm{NIR}+\\mathrm{red}}\n\\]\nIn Would the vegetation decision change?, compute the index from each reconstruction and from the aerial reference. Require nonnegative red and NIR and a positive denominator in every method. All pixels in the scored regions passed this check on the CPU run.\n\n\n\nCompare the narrow strip of vegetation in the upper left. The fine grid traces it more sharply. Check how the surrounding field texture compares with NAIP.\n\n\nWe use the strongest quarter of reference NDVI gradients as a proxy for boundaries. These pixels include tree lines and roads as well as field edges. Bias is predicted NDVI minus reference NDVI, averaged over pixels. Absolute error prevents positive and negative differences from cancelling.\n\n\n\nMethod\nNDVI bias\nNDVI MAE\nBoundary MAE\nArea above 0.4\n\n\n\n\nNative Sentinel-2\n−0.0018\n0.0324\n0.0535\n54.27%\n\n\nBilinear\n−0.0022\n0.0307\n0.0492\n54.43%\n\n\nBicubic\n−0.0018\n0.0294\n0.0477\n54.19%\n\n\nSEN2SR Lite\n−0.0016\n0.0283\n0.0461\n54.24%\n\n\nOpenSR\n−0.0013\n0.0307\n0.0489\n54.27%\n\n\nNAIP reference\n—\n—\n—\n54.15%\n\n\n\nFor the native comparison, repeat each 10 m index value over its 16 fine cells. This preserves the native area fraction. Native and OpenSR agree on the total to two decimal places, yet their boundary errors differ. If the farm manager only wants total area, the native result is already close here. A boundary map needs a separate spatial check.\n\n\n\nThis example has many pixels just above NDVI 0.2. The dotted line marks the decision threshold. The histograms summarise counts and discard location.\n\n\n\nWhy does back-projection leave an NDVI error?\nOpenSR returned the original band averages almost exactly. But the mean of the fine NDVI values differed from the native index by 0.00072 on average in absolute terms. A ratio of averages and an average of ratios answer different questions.\n\n\n\n\n\n\nNoteTry it with two equal areas\n\n\n\nOne half has NIR 0.50 and red 0.10. The other has NIR 0.10 and red 0.10. Calculate the average of the two NDVI values. Now average the bands first and calculate one NDVI. Which result would a sensor that averages reflectance report?\n\n\n\n\n\n\n\n\nTipCheck your answer\n\n\n\n\n\nThe individual indices are 0.667 and 0, giving an average of 0.333. The averaged bands are 0.30 and 0.10, giving an index of 0.50. The simplified sensor reports the latter after converting the averaged reflectances to NDVI. Only the second calculation gives more weight to the brighter half.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1898,7 +2019,7 @@
     "text": "What would you put on a map?\nReturn to the track. The diffusion image is useful for suggesting where to look. Verify a mapped feature against another observation before relying on its exact position or counting individual trees. If you need a classification or detection product, evaluate that task directly with independent labels at the intended scale.\nThe lab saves a four-band GeoTIFF in red, green, blue and NIR order. Its metadata records the source, method, seed and sampling. For a larger scene, process overlapping tiles and discard unreliable margins. Keep the upper-left corner fixed and divide both pixel dimensions by four. Check seams and the exported bounds against the source.\nA 2.5 m grid describes the spacing of the output. What you can reliably map depends on the sensor, the model and the evidence you have for that particular feature.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1909,7 +2030,7 @@
     "text": "Further reading\n\nESA OpenSR’s diffusion model documents conditioning, sampling and back-projection. The canonical V1 weights allow direct inference on the four native 10 m bands.\nOpenSR-Test describes the benchmark’s consistency, synthesis and correctness measures. Its other datasets allow checks on different sensors and landscapes.\nSEN2SR extends the workflow to 20 m bands. OpenSR SRGAN offers a different way to encourage realistic textures. A discriminator learns to distinguish generated examples from real ones during training.\nBuilding segmentation at different resolutions offers a way to test downstream utility. Check that methods share test footprints before comparing scores.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   },
   {
@@ -1920,7 +2041,7 @@
     "text": "Run notes and credits\nThe eight-scene lab took 159 seconds on an Apple M1 Pro CPU with cached assets, including 125 seconds after imports. Mean inference time per scene was 0.089 s for Lite and 11.46 s for diffusion. The three interpolation methods each averaged under 0.002 s. The timings include the first call and exclude model loading. We used Python 3.12, PyTorch 2.16.0, opensr-model 1.2.3, sen2sr 0.8.5 and opensr-test 1.3.3. The full GPU run targets a few minutes on Colab. Independent Colab verification and GPU timing are pending.\nThe notebook writes sr-opensr.tif for the first scene at seed 42, sr-scores.csv for the paired comparisons and sr-seeds.csv for the repeats. We used pretrained models without fitting or tuning them here. Overlap between their training imagery and the benchmark has not been independently ruled out. The scores describe this exercise and should not be presented as an independent leaderboard.\nContains modified Copernicus Sentinel data (2019–2021) and USDA NAIP imagery via OpenSR-Test (Aybar et al. 2024). See the benchmark licence, LDSR-S2 licence and SEN2SR Lite weights (CC0). AI assisted with the text, code, plots and tests.",
     "crumbs": [
       "Image quality",
-      "12. Super-resolution"
+      "13. Super-resolution"
     ]
   }
 ]

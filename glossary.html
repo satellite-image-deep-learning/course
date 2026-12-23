@@ -368,6 +368,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./active-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Active learning</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -379,13 +385,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Radar (SAR)</span></a>
+ <span class="menu-text">10. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Data fusion</span></a>
+ <span class="menu-text">11. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -399,13 +405,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Clouds and shadows</span></a>
+ <span class="menu-text">12. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Super-resolution</span></a>
+ <span class="menu-text">13. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -419,31 +425,31 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Dataset creation</span></a>
+ <span class="menu-text">14. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Image preprocessing</span></a>
+ <span class="menu-text">15. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Image registration</span></a>
+ <span class="menu-text">16. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Data augmentation</span></a>
+ <span class="menu-text">17. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Prediction and post-processing</span></a>
+ <span class="menu-text">18. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -585,7 +591,13 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Linear probe</strong></p>
 <p>A linear classifier or regressor trained on features from a frozen encoder. Freezing means the encoder weights stay fixed.</p>
 <p><strong>Label efficiency</strong></p>
-<p>How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.</p>
+<p>How well a method performs at different amounts of labelled training data. When comparing models, give them the same labels. When comparing active learning strategies, fix the starting labels and budget. Use the same evaluation set in both cases.</p>
+<p><strong>Active learning</strong></p>
+<p>A model helps choose which examples someone should label next. In the <a href="./active-learning.html">field survey</a>, each round adds ten crop labels before the classifier trains again.</p>
+<p><strong>Predictive entropy</strong></p>
+<p>A measure of how spread out a model’s class probabilities are. A near tie among several crops has higher entropy than a prediction concentrated on one crop. A confident mistake can have low entropy.</p>
+<p><strong>Acquisition strategy</strong></p>
+<p>The rule for choosing examples from an unlabelled pool. A diversity strategy can favour a field whose embedding is far from all the embeddings already selected.</p>
 </section>
 <section id="radar-and-optical-imagery" class="level2">
 <h2 class="anchored" data-anchor-id="radar-and-optical-imagery">Radar and optical imagery</h2>
@@ -1218,8 +1230,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="17. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">17. Prediction and post-processing</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="18. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">18. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

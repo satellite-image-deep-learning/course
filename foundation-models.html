@@ -90,7 +90,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./sar.html" rel="next">
+<link href="./active-learning.html" rel="next">
 <link href="./time-series.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -452,6 +452,12 @@ window.Quarto = {
  <span class="menu-text">8. Foundation models</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./active-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Active learning</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -463,13 +469,13 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Radar (SAR)</span></a>
+ <span class="menu-text">10. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Data fusion</span></a>
+ <span class="menu-text">11. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -483,13 +489,13 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Clouds and shadows</span></a>
+ <span class="menu-text">12. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Super-resolution</span></a>
+ <span class="menu-text">13. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -503,31 +509,31 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Dataset creation</span></a>
+ <span class="menu-text">14. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Image preprocessing</span></a>
+ <span class="menu-text">15. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Image registration</span></a>
+ <span class="menu-text">16. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Data augmentation</span></a>
+ <span class="menu-text">17. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Prediction and post-processing</span></a>
+ <span class="menu-text">18. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -564,6 +570,7 @@ window.Quarto = {
   <li><a href="#where-does-the-probe-fail" id="toc-where-does-the-probe-fail" class="nav-link" data-scroll-target="#where-does-the-probe-fail">Where does the probe fail?</a></li>
   </ul></li>
   <li><a href="#when-would-you-fine-tune" id="toc-when-would-you-fine-tune" class="nav-link" data-scroll-target="#when-would-you-fine-tune">When would you fine-tune?</a></li>
+  <li><a href="#which-field-would-you-visit-first" id="toc-which-field-would-you-visit-first" class="nav-link" data-scroll-target="#which-field-would-you-visit-first">Which field would you visit first?</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
   <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -873,6 +880,10 @@ F_1 = \frac{2\,TP}{2\,TP+FP+FN}.
 <p>Start with a frozen encoder when labels are scarce or when you need to try several classifiers cheaply. If errors persist on a representative validation set, inspect the bands, dates and parcel boundaries first. Lost boundary detail might call for smaller tokens. If the representation really needs to change, try unfreezing the last encoder blocks with a low learning rate. You will need fresh encoder passes during training and a comparison against the frozen probe.</p>
 <p>There are limits to what this experiment establishes. The encoder sees spatial context, has more features and brings prior training. The spectral baseline sees field averages. We cannot attribute the whole difference to pretraining alone. A useful control would repeat the pipeline with a randomly initialised encoder.</p>
 <p>All five draws share one test set, one region and one season. We have not checked whether pretraining covered the same locations. Before budgeting a national survey, repeat the comparison in another region or year.</p>
+</section>
+<section id="which-field-would-you-visit-first" class="level2">
+<h2 class="anchored" data-anchor-id="which-field-would-you-visit-first">Which field would you visit first?</h2>
+<p>Here we could draw ten known examples of every crop. A survey team may have no idea which field contains spring barley. In <a href="./active-learning.html">active learning</a> we keep the same embeddings, hide the candidate labels and compare four ways to choose the next ten visits.</p>
 </section>
 <section id="further-reading" class="level2">
 <h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
@@ -1460,8 +1471,8 @@ Team OlmoEarth. 2026. <em><span>OlmoEarth</span> V1.2: A More Efficient Family o
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./sar.html" class="pagination-link" aria-label="9. Radar (SAR)">
-        <span class="nav-page-text">9. Radar (SAR)</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./active-learning.html" class="pagination-link" aria-label="9. Active learning">
+        <span class="nav-page-text">9. Active learning</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
