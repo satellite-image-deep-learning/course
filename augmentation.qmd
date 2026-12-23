@@ -1,0 +1,217 @@
+---
+title: "Can we train a better model without collecting more labels?"
+subtitle: "Data augmentation for multispectral images and the maps we make from them"
+toc: true
+---
+
+You have a few hundred labelled satellite images and a request to map water after a flood in a new region. Before asking someone to trace another riverbank, you try turning each image on its side. What else needs to move?
+
+![Find the island in the broad river in Paraguay. The top row shows Sentinel-2 inputs. The bottom row adds the water boundaries. In the last column we deliberately left the mask behind.](images/augmentation/geometry.jpg){fig-alt="The original river crosses the top of the scene. A flip, a quarter turn and a crop keep the yellow outline on the water. In the last view the river runs down the left but the red outline crosses the top."}
+
+**Data augmentation** gives the model different views of its training examples. You’ll try five ways to train the same water mapper, test them on an unseen event in Bolivia and see what happens if the near-infrared band goes missing. Then you’ll try a way to use rotated images without retraining.
+
+[Open the augmentation lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/augmentation.ipynb){.btn .btn-primary .mb-2}
+
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Use a fresh GPU runtime if available. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the [data fusion lab’s](data-fusion.qmd) cache. CPU runs all five comparisons with a shorter training schedule.
+
+## What should move with the image? {#geometry}
+
+Imagine rotating a EuroSAT tile labelled *Forest*. You’d still want the [classifier](classification.qmd) to say *Forest*. This is **invariance**. Now rotate the river. The water is still water, but the pixels containing it have moved. We want the predicted map to turn by the same amount. This is **equivariance**.
+
+In the opening figure, compare the third and fifth columns. They have identical input pixels. The fifth would teach the model to call some dry fields water. Even a perfectly [registered image pair](image-registration.qmd) can acquire this error in the training code.
+
+In **Which transformations preserve a label?** we use the last two dimensions for height and width. A quarter turn just rearranges the pixels.
+
+```python
+def spatial(t, turns, mirror):
+    t = t.rot90(turns, (-2, -1))
+    return t.flip(-1) if mirror else t
+
+x = spatial(x, turns, mirror)  # [6, height, width]
+y = spatial(y, turns, mirror)  # [height, width], including ignored pixels
+```
+
+Draw the two settings **once per example**. Apply them to every band, the label and any separate validity mask. A choice of four rotations followed by an optional reflection gives eight orientations. If you zoom in on the cropped image in the figure, the river looks wider because we displayed fewer pixels at the same size. The crop itself hasn’t changed the ground sampling distance.
+
+| Operation | What to check before using it |
+|:--|:--|
+| Flips and quarter turns | Does the task depend on north, the viewing direction or the direction of shadows? A rotated shadow cannot simulate a new sun angle. |
+| Random crops | Does enough context remain? Count how often a crop contains no water. Always cropping around a river would hide dry scenes from the model. |
+| Arbitrary rotations | Interpolate reflectance, use nearest neighbour for class IDs and exclude the empty corners from the loss. |
+| Blur and resizing | Smooth before downsampling. Check whether narrow channels remain visible. Enlarging the result cannot restore lost detail. |
+| Perspective or elastic warps | Inspect building shapes and straight roads. A plausible camera effect may be a poor fit for an orthorectified map. |
+
+Treat these as temporary views in memory. If you save a transformed chip as a GeoTIFF, its old pixel-to-map transform may now point to the wrong place. See [how the grid locates a pixel](image-preprocessing.qmd#reference-grid).
+
+## Could you spot a missing band in RGB? {#spectra}
+
+The lab reads six [Sentinel-2 bands](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED) by name. Blue, green, red and near-infrared (B2, B3, B4 and B8) have 10 m sampling. The two shortwave infrared bands (B11 and B12) have 20 m sampling. Sen1Floods11 supplies them on a common 10 m grid.
+
+![Compare Original and No NIR. The RGB view is unchanged. In the lower row we sent B12, B8 and B4 to the red, green and blue display channels, so losing B8 removes the contrast in green.](images/augmentation/radiometry.jpg){fig-alt="Two rows of the same river show shared gain, independent band gains, missing near-infrared, a square gap, blur and noise. The dark river turns green in the false-colour image with B8 missing."}
+
+In **Same geometry, different measurements**, the same display stretch applies across columns. Stretching each image independently could hide a change in brightness. Try looking at the two rows in turn.
+
+- **Shared gain** multiplies all six measurements by the same positive number. Spectral ratios stay the same until clipping.
+- **Independent gains** can change the shape of a spectrum. RGB hue and saturation controls assume three visible colours. Applying them to an arbitrary group of infrared bands has no equivalent physical interpretation.
+- **Band dropout** hides a whole band. We replace it with its training mean. Zero after standardisation represents an average value, while zero reflectance would be unusually dark.
+- **A gap** hides a patch across all bands. It can test lost coverage. Real clouds scatter light and cast shadows, and a filled square can’t reproduce those effects. See [clouds and shadows](clouds.qmd).
+- **Blur and noise** change sharpness and local contrast. The Gaussian examples here illustrate sensitivity. To match a particular instrument, estimate its blur and noise from measurements.
+
+### Follow one vegetation pixel
+
+Suppose red reflectance is 0.10 and near-infrared reflectance is 0.50. The normalised difference vegetation index (NDVI) is the difference divided by the sum.
+
+$$
+\mathrm{NDVI} = \frac{\mathrm{NIR}-\mathrm{red}}{\mathrm{NIR}+\mathrm{red}}
+$$
+
+| Change | Red | NIR | NDVI |
+|:--|--:|--:|--:|
+| Original | 0.10 | 0.50 | 0.67 |
+| Multiply both by 0.8 | 0.08 | 0.40 | 0.67 |
+| Multiply only NIR by 0.8 | 0.10 | 0.40 | 0.60 |
+
+A common multiplier cancels. Changing just one band could make the very same plant appear less green to a model using NDVI.
+
+![Read across each spectrum in band order. In the middle panel the independent gains reduce the near-infrared peak at B8 while increasing red at B4.](images/augmentation/spectra.png){fig-alt="Median reflectance curves for water, green vegetation and bright land. A shared gain lifts each curve proportionally. Separate gains change its shape."}
+
+Only water and land have reference labels here. For the illustration we picked high-NDVI land as a proxy for green vegetation and bright, low-NDVI land as a possible example of exposed soil. Buildings can also pass the second test. The positions on the horizontal axis show band order, with uneven distances in wavelength.
+
+**Order matters.** Convert the stored values to reflectance by dividing by 10,000. Change the reflectance, recalculate any derived indices, then apply the fixed training statistics. If you hide B8 while keeping an NDVI layer made from the original B8, the model still has information from the missing band. Our model takes only the six measured bands.
+
+## When can we combine two examples? {#tasks}
+
+![Look for the river that stops at the edge of the pasted rectangle. The target agrees with the pixels, but the scene makes little geographical sense.](images/augmentation/mixing.png){fig-alt="Toy scenes over water targets. MixUp fades a river to half strength. CutMix clips a river. Mosaic joins four tiles. Copy-Paste places a whole pond in a dry area."}
+
+**MixUp** blends images and targets with the same weights. Where just one source contains water, an equal blend gives a soft target of 0.5. Our loss tests whether the target equals one, so it would discard that fractional water signal. You’d need a loss that accepts soft targets and a rule for missing labels.
+
+**CutMix** replaces a rectangle and the matching labels. **Mosaic** joins several examples. Check the new edges for cut-off objects or abrupt changes in scale. **Copy-Paste** moves a whole object such as a ship. Check depth, surroundings, shadows and overlaps. A ship on a runway is an easy mistake to make if you only check its outline.
+
+Another option is to use a second observation of the **same place**. MixChannel substitutes selected bands from another acquisition [@illarionova2021]. Forest type may remain stable between visits. A riverbank can move overnight. Check that the label still applies on both dates.
+
+### How would the other course tasks change?
+
+| Task | What must stay consistent? |
+|:--|:--|
+| [Detection](object-detection.qmd) and [instances](instance-segmentation.qmd) | Transform the box corners or instance masks with the image. Clip at the crop boundary and decide how much of an object must remain. Give pasted instances new IDs. |
+| [Change detection](change-detection.qmd) | Crop and turn both dates and the change mask together. Moving just one date can create apparent change around every roof. |
+| [Time series](time-series.qmd) | Remove a date along with its observations. Keep the correct timestamps for the remaining images and mark gaps explicitly. |
+| [SAR](sar.qmd) and [fusion](data-fusion.qmd) | Keep radar and optical pixels paired. Respect radar look direction. A gain in linear power becomes an addition in dB. Multiplying negative dB values like optical reflectance changes the experiment. |
+| [Super-resolution](super-resolution.qmd) | Degrade the low-resolution input while preserving the high-resolution target. Apply spatial transforms in matching ground coordinates. |
+
+## Five ways to train a water mapper {#policies}
+
+The [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) analysts used an optical water classification, Sentinel-2 composites and radar to prepare the labels [@bonafilia2020]. We predict **visible water at each pixel**. A river that was already there before the flood still counts. We can’t infer the newly flooded area from this target alone.
+
+Use the published hand-labelled splits **before** drawing any crops. Putting one view of a chip in training and a rotated copy in validation would reward memorisation. The [dataset creation chapter](dataset-creation.qmd#splits) shows why nearby samples can also give an optimistic result.
+
+| Split | Chips | Role |
+|:--|--:|:--|
+| Training | 252 | Estimate band statistics and learn weights. One chip has no usable labels. |
+| Validation | 89 | Select an epoch on fixed 256 × 256 centre crops. |
+| Standard test | 90 | Map new chips from ten familiar events. |
+| Bolivia | 15 | Map a flood event absent from the training pool. |
+
+In **Change one decision at a time**, every run starts with identical weights and sees the same sequence of crops. We draw all random settings on every visit, even those the current run ignores. Otherwise an extra draw for brightness could change the next crop. The code checks that the transformed labels agree across B to E.
+
+| Run | Training recipe | Compare with |
+|:--|:--|:--|
+| A | Random crops only | Baseline |
+| B | A plus quarter turns and optional reflection | A to isolate orientation |
+| C | B plus one multiplier drawn uniformly from 0.85 to 1.15 | B to test shared gain |
+| D | B plus six independent multipliers over the same range | C to test the effect of breaking the common ratio |
+| E | C plus a 1 in 2 chance of hiding one randomly chosen band | C to isolate dropout |
+
+The multipliers are an experiment in sensitivity. A calibration study would need measured sensor errors. In E each band disappears on about one crop in twelve. The model still receives six channels.
+
+For a GPU batch, the TorchGeo U-Net [@ronneberger2015] takes `[16, 6, 192, 192]` and returns `[16, 1, 192, 192]`. Lightning updates the ResNet-18 encoder and decoder using binary cross-entropy and soft Dice. Pixels labelled −1 and pixels with missing measurements contribute to neither term. Deliberately hidden bands leave the reference labels intact.
+
+## Does it help on another river? {#results}
+
+These results come from one CPU run. In **Train five matched U-Nets**, follow a line from left to right. Training loss measures how well the network fits the augmented examples. Validation always uses unmodified centre crops. Keep the epoch with the highest validation water intersection over union (IoU) for each run.
+
+![Training loss and water IoU on fixed validation crops over six CPU epochs.](images/augmentation/training.png){fig-alt="Training loss falls for every run. Validation IoU for C and E dips sharply before recovering. A and B finish close to 0.77."}
+
+Look at the purple line for E. Training loss falls between epochs two and three while validation IoU drops below 0.2. E reaches its best validation IoU of 0.743 at epoch five. If we kept only the last weights we’d miss that checkpoint. The plain crop baseline A reaches 0.773 at epoch six.
+
+We call a pixel water at a probability of 0.5 or higher. **Precision** asks what fraction of predicted water agrees with the reference. **Recall** asks how much of the reference water we found. **Water IoU** divides the correctly identified water pixels by all pixels marked water in either map. Pool the counts over full 512 × 512 chips, including dry chips. A false alarm on a dry chip still counts.
+
+Read across each row. The last column repeats the standard test with B8 hidden everywhere. The reference pixels stay the same. The Bolivia column uses all six bands.
+
+| Run | Standard IoU | Bolivia IoU | Standard without B8 |
+|:--|--:|--:|--:|
+| A · Crops | 0.796 | 0.748 | 0.398 |
+| B · Geometry | 0.771 | 0.105 | 0.280 |
+| C · Shared gain | 0.751 | 0.674 | 0.415 |
+| D · Independent gains | 0.717 | 0.636 | 0.415 |
+| E · Band dropout | 0.782 | 0.740 | 0.487 |
+
+![Compare C with E to isolate band dropout. Compare B with A to see the effect of changing orientation.](images/augmentation/scores.png){fig-alt="Five groups of bars. Crops alone score highest on the standard test and in Bolivia. E leads when B8 is missing. B falls from 0.771 on familiar events to 0.105 in Bolivia."}
+
+**Would you keep the rotations?** On the standard test, A and B score 0.796 and 0.771. In Bolivia, B falls to 0.105 even though it has precision of 0.959. When B marks water it is usually right. Its recall of 0.106 means it misses almost nine in ten reference water pixels.
+
+![This Bolivia chip has the most labelled water in the event. Blue is water, cream is land and grey marks excluded pixels. All three models see the same six bands.](images/augmentation/bolivia.png){fig-alt="Most of the centre is labelled water. A and E recover much of it, while B marks only small fragments and scores 0.06 IoU."}
+
+**What about colour?** With the same spatial transforms, C scores higher than D on both complete tests. D changes the ratios between bands. Neither gain strategy beats A here. One short training run per recipe cannot tell us whether that ordering would survive another seed or a longer schedule.
+
+**What if we expect B8 to fail?** Compare C and E. Dropout lifts water IoU from 0.415 to 0.487 without B8. Recall rises from 0.420 to 0.497 and precision slips from 0.968 to 0.957. Even the best result here misses about half the water. If that matters to your application, [adding radar](data-fusion.qmd) is another experiment to try.
+
+### Inspect the mistakes
+
+![Two standard test scenes with B8 missing. The input column shows RGB. Blue on the maps represents water.](images/augmentation/examples.png){fig-alt="For the Sri Lanka chip, water IoU rises from 0.04 to 0.43. For the Spain chip it drops from 0.22 to 0.13."}
+
+In Sri Lanka the reference marks almost the entire chip as water. C finds just a few patches close to the coast. E recovers much more of the left side but still misses most of the upper right. In Spain, look for the small blue patches below and left of centre. E loses several that C found.
+
+We selected these two chips *after* scoring to show the extremes of the change from C to E among chips with at least 1,000 reference water pixels. Give the pooled scores more weight than either example. The notebook prints precision and recall for all 15 comparisons and saves them in `augmentation-results/scores.csv`.
+
+## Would you pay for four predictions? {#tta}
+
+**Test-time augmentation (TTA)** asks a trained model to look at the same place several ways. Use B because it trained on quarter turns. We make that choice before inspecting test scores. Keep the network in evaluation mode so its batch normalisation statistics stay fixed.
+
+```python
+total = 0
+for k in (0, 1, 2, 3):
+    view = torch.rot90(z, k, (-2, -1))
+    probability = net(view).squeeze(1).sigmoid()
+    total = total + torch.rot90(probability, -k, (-2, -1))
+water = total / 4 >= 0.5
+```
+
+Follow the minus sign. A pixel on the top bank might appear on the left of the rotated image. Averaging the arrays directly would combine predictions for different places. **Is four-view inference worth the time?** first checks the inverse operation on a small numbered grid, then times both approaches on the same standard test chips.
+
+![Follow the main channel in Paraguay. Only the second panel is in a different orientation. Darker blue indicates a higher water probability.](images/augmentation/views.png){fig-alt="The channel crosses the image diagonally. It runs almost vertically after a quarter turn. Undoing the turn puts it back over the original river. The four-view mean looks very similar."}
+
+| Views of each chip | Water IoU | Precision | Recall | CPU inference for 90 chips |
+|:--|--:|--:|--:|--:|
+| Original | 0.7710 | 0.9337 | 0.8156 | 31.5 s |
+| Four quarter-turn orientations | 0.7723 | 0.9346 | 0.8164 | 99.7 s |
+
+For this model I’d use a single view. The gain was 0.0013 IoU for 3.16 times the inference time. The timer includes rotations and averaging, and excludes data preparation, transfers and scoring. Repeat the measurement on your deployment hardware before budgeting a large survey.
+
+The order of operations also matters when [combining predictions across tile edges](prediction.qmd). Locate each score on the common grid, average the scores and apply the decision threshold once.
+
+## Exercise · Which bank is water?
+
+A pixel has water probabilities 0.90, 0.42, 0.41 and 0.39 after you undo the four rotations. At a threshold of 0.5, would averaging probabilities and taking a majority vote give the same label? Would repeating the prediction on four copies of the original image give the same benefit?
+
+::: {.callout-note collapse="true"}
+## Check your answer
+
+The mean is 2.12 / 4 = 0.53, so the averaged prediction is water. Only one of the four views reaches 0.5. A majority vote would call it land. The average retains information about how confident the model was in each view.
+
+A deterministic model in evaluation mode gives the same prediction every time you pass it the unchanged input. Even with rotations, a perfectly equivariant model would give four identical maps after you undo the turns. In either case averaging cannot improve the decision.
+:::
+
+## Further reading
+
+- [TorchGeo’s multispectral transforms](https://docs.torchgeo.org/en/stable/tutorials/transforms.html) combine band calculations with Kornia operations. Use [Kornia’s augmentation containers](https://kornia.readthedocs.io/en/latest/augmentation.container.html) to share a transformation across images, masks, boxes and keypoints.
+- [Ayala and colleagues](https://isprs-archives.copernicus.org/articles/XLIII-B3-2022/25/2022/) use repeat Sentinel-1 and Sentinel-2 observations for building and road segmentation. Which of your labels could you reuse across dates?
+- [Instance augmentation for building change detection](https://github.com/justchenhao/IAug_CDNet) creates pairs with building changes. This example from the [techniques collection](https://github.com/satellite-image-deep-learning/techniques) illustrates a more specialised form of object insertion. We haven’t reproduced its generator or detector results.
+
+## Run notes and credits
+
+The local Apple M1 Pro CPU run took about 13 minutes after imports with data and weights cached. It used six epochs of 128 × 128 crops. CUDA uses ten epochs of 192 × 192 crops and mixed precision. The GPU schedule aims for a few minutes of training on Colab. Colab timing and independent verification are pending. Please record the device, elapsed time and results when reviewing the lab.
+
+Contains modified Copernicus Sentinel data (2016–2019) from Cloud to Street’s Sen1Floods11. The publisher lists proprietary terms for imagery and hand labels. Check permissions before sharing. See the [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/augmentation/ATTRIBUTION.md) and [reproduction notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#data-augmentation-evidence). AI assisted with research, writing, code and figures.
+
+## References

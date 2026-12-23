@@ -107,7 +107,7 @@ keep = torch.tensor(modes[mode])[:, None, None]
 model_input = standardise(x) * keep
 ```
 
-For each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.
+For each draw, crop and flip the entire stack and the label together. Flipping just the radar would teach the network that water on one bank corresponds to dry land on the other. In the [augmentation lab](augmentation.qmd#policies) you’ll measure what these transformations contribute to an optical model. Reset the seed before each training run. The Lightning loop combines masked binary cross-entropy with soft Dice and saves the epoch with the best pooled validation IoU.
 
 ### Intermediate fusion uses two encoders
 

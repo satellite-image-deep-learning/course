@@ -59,7 +59,7 @@ A correctly matched filename does not prove the two views are aligned. Inspect s
 
 ![An unchanged rectangular roof can produce two strips of apparent change.](images/change-detection/shift.png){fig-alt="Two identical ten by eight pixel roofs offset by two pixels produce two strips of eight by two false positives."}
 
-In this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put.
+In this example the roof is eight pixels tall. A two-pixel offset creates 16 apparently lost pixels on one side and 16 apparently gained pixels on the other. The building itself has stayed put. During [data augmentation](augmentation.qmd#tasks), apply the same crop and rotation to both dates and the change mask to avoid creating this problem.
 
 ### Choose a working resolution
 

@@ -245,6 +245,20 @@ A rule that converts pixel columns and rows into map coordinates. When you crop 
 
 Calculating values on a new pixel grid. Nearest-neighbour sampling preserves class IDs. Bilinear interpolation combines nearby values and can be useful for continuous measurements.
 
+### Data augmentation
+
+**Invariance and equivariance**
+
+Rotating a field image should leave the crop class unchanged (invariance). A map of the field should rotate along with the input (equivariance). See the [river example](augmentation.qmd#geometry).
+
+**Band dropout**
+
+Deliberately hiding a spectral band during training. The [water mapping lab](augmentation.qmd#policies) replaces the entire band with its training mean.
+
+**Test-time augmentation (TTA)**
+
+Predicting from several transformed views of the same input. For a map, [undo each transformation](augmentation.qmd#tta) before combining the predictions.
+
 ### Prediction and post-processing
 
 **Stride and overlap**

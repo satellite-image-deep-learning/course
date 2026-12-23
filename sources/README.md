@@ -326,3 +326,58 @@ On 2026-12-23 the seven experiments took 124.6 seconds on an Apple M1 Pro CPU, i
 Mean errors in metres were 19.02 grid only, 7.28 manual, 13.76 mutual information and 7.04 XoFTR. SIFT retained 3/5 candidates and failed the six-inlier rule. Mutual information selected (+9, +11) on a common interior. XoFTR retained 60/420 matches. Respectively 0, 4, 3 and 5 of the 36 checks met a three-metre tolerance for the four scored methods. At row 47 the error fell from 26.65 working pixels to 13.64 with mutual information and 8.13 with XoFTR. Different hardware or dependencies can change the match sets.
 
 Run [the figure script](image-registration/diagrams.py) with `%run -i path/to/diagrams.py` after executing the notebook to regenerate the chapter illustrations under `registration-figures/`. It uses the notebook arrays and expects the XoFTR fit to pass the inlier rule. The printed scores and plots describe this CPU run.
+
+## Data augmentation evidence
+
+The [augmentation lab](../notebooks/augmentation.ipynb) compares five policies using the optical component of the [data fusion experiment](#data-fusion-evidence). The trained models and their outputs are course experiments. No upstream accuracy serves as a baseline.
+
+### Source checks
+
+- [Cloud to Street](https://github.com/cloudtostreet/Sen1Floods11) documents the units, naming and v1.1 data. [Bonafilia et al.](https://openaccess.thecvf.com/content_CVPRW_2020/papers/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.pdf) describe the optical and radar labelling aids, exclusion of predominantly cloudy scenes and Bolivia evaluation. The hand-labelled splits alone supply our samples. See the proprietary collection entries in the [credits](../images/augmentation/ATTRIBUTION.md).
+- [Sentinel-2 catalogue](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED) supplies the band meanings and sampling distances. Read B2, B3, B4, B8, B11 and B12 by the GeoTIFF descriptions in that order. Divide by 10,000. Band dropout sets standardised values to zero. The gain interval, square gap, blur and noise are teaching choices with no measured sensor calibration.
+- [TorchGeo transforms](https://docs.torchgeo.org/en/stable/tutorials/transforms.html) and [Kornia](https://kornia.readthedocs.io/en/latest/augmentation.container.html) show how to pass multiple targets through one set of transforms. The lab uses TorchGeo to build the U-Net, Kornia for the blur illustration and explicit PyTorch operations for the training transforms. [MixChannel](https://doi.org/10.3390/rs13112181) uses another observation of the same location to replace individual bands. [Ayala et al.](https://isprs-archives.copernicus.org/articles/XLIII-B3-2022/25/2022/) study repeat observations for building and road mapping. Neither is one of our five training policies.
+- Rebuild [augmentation.json](augmentation.json) with `python tools/extract_resources.py ../techniques 'Change detection' 'IAug_CDNet' > sources/augmentation.json`. [IAug_CDNet](https://github.com/justchenhao/IAug_CDNet) illustrates insertion of instances in change detection. Its generator, synthetic examples and downstream detection training were not independently reproduced. No code or weights from it are included.
+
+### Reproduction
+
+Read the official flood_train_data, flood_valid_data, flood_test_data and flood_bolivia_data CSVs in order. SHA-256 of the 892 relative TIFF paths in that order (optical then label per row, LF separators, no terminal LF) is `4a75167e52530bf2a3a6de72fea0d96797e4d6bd6686f699c89225c695963892`. The 446 pairs total 1,021,161,717 bytes. Reused the fusion cache and separately checked first-time downloads for all four CSVs and the first optical and label pair in each split against cached bytes.
+
+Check matching IDs, CRS, dimensions and affine grids to 0.00001 pixel. Ignore −1 labels and masked or non-finite optical coverage. There is no radar or water-index validity requirement here, so the scored pixels differ slightly from the fusion chapter. Counts before cropping were 57,216,857 valid pixels in 252 training chips, 20,284,633 in 89 validation chips, 20,443,939 in 90 standard test chips and 2,849,799 in 15 Bolivia chips. Omit one fully ignored training chip. Sample every eighth row and column with a valid label in training only. Clip to each band’s 1st and 99th percentiles, then standardise with its clipped mean and standard deviation.
+
+Local Apple M1 Pro CPU with four PyTorch threads, Python 3.12.11, torch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1, Lightning 2.6.6, Rasterio 1.5.2, Kornia 0.9.2, NumPy 2.5.5, pandas 3.1.2 and Matplotlib 3.11.2. The full run used a fresh environment with data and ImageNet weights cached. Training draws one 128 × 128 crop per chip per epoch on CPU, six epochs, batch size 16, AdamW at 0.001. CUDA uses ten epochs, 192 × 192 crops and mixed precision. Reseed model initialisation, loader shuffle and the NumPy augmentation generator at 42 for each policy. A single worker samples all settings, including unused ones. Select checkpoints at a probability cut-off of 0.5 on validation centres of 256 × 256. Evaluate full chips, pool counts before calculating ratios and retain the same scoring pixels when hiding B8.
+
+Five fits took 419 seconds together in the local run. A second reduced run to check the 192-pixel path overlapped part of the final fit. Individual timings are approximate.
+
+| Run | Best epoch | Validation IoU | Fit seconds |
+|---|---:|---:|---:|
+| A | 6 | 0.773 | 84 |
+| B | 6 | 0.769 | 77 |
+| C | 6 | 0.714 | 76 |
+| D | 6 | 0.637 | 74 |
+| E | 5 | 0.743 | 106 |
+
+Pooled CPU scores at the selected checkpoints follow. The last condition uses standard test chips with B8 replaced by its training mean everywhere.
+
+| Run | Condition | Water IoU | Precision | Recall |
+|---|---|---:|---:|---:|
+| A | Standard | 0.7965 | 0.8949 | 0.8786 |
+| A | Bolivia | 0.7485 | 0.9429 | 0.7841 |
+| A | No NIR | 0.3985 | 0.9286 | 0.4111 |
+| B | Standard | 0.7710 | 0.9337 | 0.8156 |
+| B | Bolivia | 0.1054 | 0.9591 | 0.1059 |
+| B | No NIR | 0.2801 | 0.9635 | 0.2831 |
+| C | Standard | 0.7511 | 0.8016 | 0.9226 |
+| C | Bolivia | 0.6740 | 0.6960 | 0.9553 |
+| C | No NIR | 0.4146 | 0.9680 | 0.4204 |
+| D | Standard | 0.7171 | 0.7580 | 0.9302 |
+| D | Bolivia | 0.6359 | 0.6571 | 0.9518 |
+| D | No NIR | 0.4145 | 0.9093 | 0.4324 |
+| E | Standard | 0.7820 | 0.8525 | 0.9043 |
+| E | Bolivia | 0.7403 | 0.7951 | 0.9148 |
+| E | No NIR | 0.4866 | 0.9571 | 0.4974 |
+
+The four-view comparison uses B at the same checkpoint, selected by recipe before the test. Warm up once on four chips, measure inference only in batches of four and undo each quarter turn before averaging probabilities. One view took 31.54 seconds with IoU 0.7710, precision 0.9337 and recall 0.8156. Four views took 99.68 seconds with IoU 0.7723, precision 0.9346 and recall 0.8164. These are single timings on one CPU. The run took 799 seconds from the end of imports through the final prediction plots with cached inputs. The five fits account for about seven minutes. No measured GPU time or independent Colab verification yet.
+
+After seeing the pooled results we inspected the Bolivia chip with the largest reference water area (Bolivia_129334) and the two extremes of E minus C chip IoU without B8, restricted to chips with at least 1,000 labelled water pixels (Sri-Lanka_534068 and Spain_7558720). These selections illustrate errors and were not used to tune the models. Figures were regenerated with a common square-root display stretch. The spectrum plot uses all sampled training chips because the example river alone contained no bright land meeting the filter.
+
+The full comparison ran in a fresh local Jupyter kernel. A separate reduced end-to-end CPU run used 192-pixel crops, 17 training chips and a single epoch to check the larger tensor path. Synthetic tests checked matched crops across all five policies, common rotations for images and labels, shared versus independent gains, mean fill, excluded labels in the loss and counts, and reversing rotations on rectangular probability maps. Treat the results as one paired seed on a short schedule. Use several seeds and additional held-out events before choosing a policy for another survey.

@@ -62,7 +62,7 @@ mask = F.resize(sample["mask"][None], [size, size], InterpolationMode.NEAREST)[0
 target = (mask == 1).long()
 ```
 
-Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right.
+Averaging neighbouring colours can be sensible. Averaging label 0 (background) with label 2 (woodland) could manufacture label 1 (building). Nearest-neighbour sampling preserves the integer labels. The lab flips training images horizontally and vertically at random. We apply identical flips to the masks. Otherwise a house on the left of an image could be paired with a label on the right. Try to [spot a mismatched mask](augmentation.qmd#geometry) on a rotated river image.
 
 ::: {.callout-tip}
 ## Before you stack your own images

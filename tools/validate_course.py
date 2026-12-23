@@ -134,6 +134,7 @@ lessons = {
     "object-detection": (["object-detection", "rotated-boxes"], ["cheng2014", "ren2015", "robinson2025"]),
     "change-detection": (["change-detection"], ["chen2020levir", "daudt2018"]),
     "classification": (["classification", "classification-torchgeo"], ["helber2019"]),
+    "augmentation": (["augmentation"], ["bonafilia2020", "ronneberger2015", "illarionova2021"]),
     "image-registration": (["image-registration"], ["aybar2024opensr", "hansch2026sn9", "sun2021loftr", "tuzcuoglu2024xoftr", "corley2026registration"]),
     "image-preprocessing": (["image-preprocessing"], ["aybar2024"]),
     "segmentation": (["segmentation"], ["boguszewski2021", "ronneberger2015"]),

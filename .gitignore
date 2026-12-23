@@ -246,6 +246,9 @@ sr-seeds.csv
 /aircraft-coco.zip
 /notebooks/aircraft-coco.zip
 
+# Data augmentation lab
+augmentation-results/
+
 # Registration lab
 registration-rgb.tif
 registration-sar.tif
