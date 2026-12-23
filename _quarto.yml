@@ -3,6 +3,7 @@ project:
   render:
     - "*.qmd"
   resources:
+    - images/active-learning/field-review.zip
     - images/dataset-creation/lake.zip
     - images/dataset-creation/aircraft.zip
     - images/prediction/prediction-map.zip
@@ -47,29 +48,31 @@ website:
             href: time-series.qmd
           - text: "8. Foundation models"
             href: foundation-models.qmd
+          - text: "9. Active learning"
+            href: active-learning.qmd
       - section: "Radar and optical imagery"
         contents:
-          - text: "9. Radar (SAR)"
+          - text: "10. Radar (SAR)"
             href: sar.qmd
-          - text: "10. Data fusion"
+          - text: "11. Data fusion"
             href: data-fusion.qmd
       - section: "Image quality"
         contents:
-          - text: "11. Clouds and shadows"
+          - text: "12. Clouds and shadows"
             href: clouds.qmd
-          - text: "12. Super-resolution"
+          - text: "13. Super-resolution"
             href: super-resolution.qmd
       - section: "Working on your own project"
         contents:
-          - text: "13. Dataset creation"
+          - text: "14. Dataset creation"
             href: dataset-creation.qmd
-          - text: "14. Image preprocessing"
+          - text: "15. Image preprocessing"
             href: image-preprocessing.qmd
-          - text: "15. Image registration"
+          - text: "16. Image registration"
             href: image-registration.qmd
-          - text: "16. Data augmentation"
+          - text: "17. Data augmentation"
             href: augmentation.qmd
-          - text: "17. Prediction and post-processing"
+          - text: "18. Prediction and post-processing"
             href: prediction.qmd
       - glossary.qmd
 

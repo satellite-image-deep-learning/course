@@ -127,6 +127,7 @@ lessons = {
     "clouds": (["clouds"], ["aybar2022", "aybar2024", "ronneberger2015"]),
     "data-fusion": (["data-fusion"], ["bonafilia2020", "xu2006", "ronneberger2015"]),
     "sar": (["sar"], ["bonafilia2020", "ronneberger2015"]),
+    "active-learning": (["active-learning"], ["olmoearth12", "garnot2022", "sener2018"]),
     "foundation-models": (["foundation-models"], ["olmoearth12", "garnot2022"]),
     "regression": (["regression"], ["fogel2024", "ronneberger2015"]),
     "time-series": (["time-series"], ["garnot2021", "garnot2022", "hochreiter1997"]),

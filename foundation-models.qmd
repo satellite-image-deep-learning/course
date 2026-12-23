@@ -158,6 +158,10 @@ There are limits to what this experiment establishes. The encoder sees spatial c
 
 All five draws share one test set, one region and one season. We have not checked whether pretraining covered the same locations. Before budgeting a national survey, repeat the comparison in another region or year.
 
+## Which field would you visit first?
+
+Here we could draw ten known examples of every crop. A survey team may have no idea which field contains spring barley. In [active learning](active-learning.qmd) we keep the same embeddings, hide the candidate labels and compare four ways to choose the next ten visits.
+
 ## Further reading
 
 - [OlmoEarth v1.2 technical report](https://allenai.org/papers/olmoearth-v1-2) explains why the team changed how the encoder groups bands and how they evaluated transfer.

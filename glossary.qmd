@@ -153,7 +153,19 @@ A linear classifier or regressor trained on features from a frozen encoder. Free
 
 **Label efficiency**
 
-How well a method performs at different amounts of labelled training data. Compare methods using the same labelled examples and the same evaluation set.
+How well a method performs at different amounts of labelled training data. When comparing models, give them the same labels. When comparing active learning strategies, fix the starting labels and budget. Use the same evaluation set in both cases.
+
+**Active learning**
+
+A model helps choose which examples someone should label next. In the [field survey](active-learning.qmd), each round adds ten crop labels before the classifier trains again.
+
+**Predictive entropy**
+
+A measure of how spread out a model’s class probabilities are. A near tie among several crops has higher entropy than a prediction concentrated on one crop. A confident mistake can have low entropy.
+
+**Acquisition strategy**
+
+The rule for choosing examples from an unlabelled pool. A diversity strategy can favour a field whose embedding is far from all the embeddings already selected.
 
 ## Radar and optical imagery
 

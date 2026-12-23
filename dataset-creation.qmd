@@ -184,6 +184,8 @@ Those eight chips represent **two reservoirs**. If the decision affects a whole 
 
 Download `lake-training.zip` from the Colab Files panel. Open `target.tif` over `s2-20240612.tif` in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect `example.json` and `split-plan.csv`. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.
 
+If you have more candidate fields than you can survey, [choose which fields to label next](active-learning.qmd#rustgis) and review a batch of ten polygons in RustGIS.
+
 ## Further reading
 
 - [rslearn’s paired imagery example](https://github.com/allenai/rslearn/blob/master/docs/examples/NaipSentinel2.md) shows how to discover NAIP acquisition dates before creating windows for other sites.

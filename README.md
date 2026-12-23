@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 17 chapters and 19 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 18 chapters and 20 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -8,14 +8,14 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 |---|---|---|
 | 1–3 | Classify land cover, map buildings and find changes | PyTorch, semantic segmentation and paired images |
 | 4–6 | Count aircraft, separate fields and estimate canopy height | Object detection, instance segmentation and regression |
-| 7–8 | Identify crops with seasonal imagery and fewer labels | Time series and foundation models |
-| 9–10 | Map water when optical observations are missing | Radar and data fusion |
-| 11–12 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
-| 13 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
-| 14 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
-| 15 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
-| 16 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
-| 17 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 7–9 | Identify crops and [choose fields to label](active-learning.qmd) | Time series, foundation models and active learning |
+| 10–11 | Map water when optical observations are missing | Radar and data fusion |
+| 12–13 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
+| 14 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
+| 15 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
+| 16 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
+| 17 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
+| 18 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
@@ -135,6 +135,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Allow 6 GB plus dependencies. The lab reuses the PASTIS100 cache and downloads Ai2's OlmoEarth v1.2 Tiny (107 MB). It writes olmo-fields.npz and five figures. The [OlmoEarth Artifact License](images/foundation-models/OlmoEarth-Artifact-License.txt) applies to the checkpoint. Follow its Section 2 restrictions for derivatives and require them in downstream distribution. See [figure credits](images/foundation-models/ATTRIBUTION.md).
+
+## Run the active learning lab
+
+Open [active-learning.ipynb](notebooks/active-learning.ipynb) in a fresh CPU or GPU runtime. For local testing use the foundation models setup above. The notebook stands alone and can reuse the PASTIS100 archive and OlmoEarth v1.2 Tiny weights. Allow 6 GB plus packages. A fresh run downloads 2.04 GB of data and 107 MB of weights.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/active-learning.ipynb
+```
+
+The lab writes validation and test tables, plots and review files under `active-results/` and creates `field-review.zip`. For the [RustGIS walkthrough](active-learning.qmd#rustgis), you can also use the [example pack](images/active-learning/field-review.zip). Follow the included Ai2 licence and pass on its Section 2 restrictions. See the [experiment record](sources/README.md#active-learning-evidence).
 
 ## Run the Sentinel-1 lab
 

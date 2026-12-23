@@ -381,3 +381,37 @@ The four-view comparison uses B at the same checkpoint, selected by recipe befor
 After seeing the pooled results we inspected the Bolivia chip with the largest reference water area (Bolivia_129334) and the two extremes of E minus C chip IoU without B8, restricted to chips with at least 1,000 labelled water pixels (Sri-Lanka_534068 and Spain_7558720). These selections illustrate errors and were not used to tune the models. Figures were regenerated with a common square-root display stretch. The spectrum plot uses all sampled training chips because the example river alone contained no bright land meeting the filter.
 
 The full comparison ran in a fresh local Jupyter kernel. A separate reduced end-to-end CPU run used 192-pixel crops, 17 training chips and a single epoch to check the larger tensor path. Synthetic tests checked matched crops across all five policies, common rotations for images and labels, shared versus independent gains, mean fill, excluded labels in the loss and counts, and reversing rotations on rectangular probability maps. Treat the results as one paired seed on a short schedule. Use several seeds and additional held-out events before choosing a policy for another survey.
+
+## Active learning evidence
+
+[Chapter](../active-learning.qmd) · [Notebook](../notebooks/active-learning.ipynb) · [Field review ZIP and credits](../images/active-learning/ATTRIBUTION.md)
+
+### Sources and scope
+
+- The [PASTIS-R paper](https://arxiv.org/abs/2112.07558), [benchmark](https://github.com/VSainteuf/pastis-benchmark) and [TorchGeo subset](https://huggingface.co/datasets/torchgeo/PASTIS-R-100/tree/acd0180e834e40934b79c0121f606d4f8ca3299d) document the imagery, parcel rasters and folds. The [foundation model evidence](#foundation-model-evidence) describes the eight dates, reference-based six-crop eligibility filter, missing-band substitutions, normalisation and pooling used here. Only the selected labels are available to the classifier. The candidate pool itself assumes known eligible instances.
+- [Ai2’s report](https://allenai.org/papers/olmoearth-v1-2) and [inference example](https://github.com/allenai/olmoearth_pretrain/blob/340df0abfc67a911fdc7894c6789797866a955bc/docs/Inference-Quickstart.md) support the frozen representation. Load [OlmoEarth v1.2 Tiny](https://huggingface.co/allenai/OlmoEarth-v1_2-Tiny/tree/12a9fdbfeff905d7e147e7497f9f7a95c518eefc) at revision `12a9fdbfeff905d7e147e7497f9f7a95c518eefc`. Include the Ai2 licence and require its Section 2 restrictions downstream. No source archive, model weights or encoder cache are committed.
+- [Sener and Savarese](https://arxiv.org/abs/1708.00489) motivate covering feature space. The course uses greedy farthest-first sampling in cosine distance. The 50-field shortlist and the four-way comparison are local choices.
+- Recreate [active-learning.json](active-learning.json) with `python tools/extract_resources.py ../techniques 'Active learning' 'DIAL|AL4EO|whales' > sources/active-learning.json`. [DIAL](https://github.com/alteia-ai/DIAL) connects label acquisition with segmentation, [whales](https://github.com/microsoft/whales) illustrates rare object detection and [AL4EO](https://github.com/Romain3Ch216/AL4EO) connects acquisition with GIS. We did not reproduce their prepared training stages, survey labels or split settings. No upstream scores are used.
+
+### Protocol and local results
+
+The SHA-256 of the ordered 2,939 × 3 matrix of patch ID, instance ID and fold (C order, little-endian signed 64-bit integers) was `88bc4cbe910c664e9c2663fdf8a0cf135c081519a46e103286040e578dcc57af`. The initial pilot used the saved foundation lab features with training folds 1–3 and validation fold 4. The standalone lab recomputed the features and reproduced those validation means. Fold 5 had already been used in the foundation models chapter. This acquisition comparison reserved it for evaluation at 90 labels.
+
+Use NumPy default_rng with seeds 0 through 9. For each seed all four methods draw the same 30 initial indices from 1,430 eligible training fields without replacement. Repeat six batches of ten. StandardScaler and LogisticRegression with max_iter 500 fit only the purchased rows at every budget. The chooser uses uniform random sampling, highest predictive entropy in nats, greedy diversity across the pool or that same greedy rule among the 50 highest-entropy candidates. Update distances after each pick in a batch without using the batch labels. The 1,430-square similarity matrix uses only training embeddings. Seed 9 had no winter barley initially.
+
+Each cell below is mean six-class macro F1 across ten starts. Report the population standard deviation on the test set. The repeated starts use the same 792 validation and 717 test fields. They describe variability in selection on one split.
+
+| Acquisition | Validation 30 | 40 | 50 | 60 | 70 | 80 | 90 | Test 90 | Test SD | Test wins vs random |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random | 0.693 | 0.707 | 0.717 | 0.737 | 0.756 | 0.775 | 0.793 | 0.789 | 0.065 | — |
+| Entropy | 0.693 | 0.768 | 0.784 | 0.812 | 0.821 | 0.837 | 0.846 | 0.854 | 0.024 | 9 |
+| Diversity | 0.693 | 0.696 | 0.704 | 0.711 | 0.720 | 0.727 | 0.767 | 0.764 | 0.066 | 3 |
+| Hybrid | 0.693 | 0.746 | 0.780 | 0.812 | 0.831 | 0.828 | 0.844 | 0.873 | 0.027 | 9 |
+
+A local Apple M1 Pro CPU run used Python 3.12.11, torch 2.16.0, torchvision 0.29.2, TorchGeo 0.10.1, olmoearth-pretrain 0.1.3 in inference mode, scikit-learn 1.10.0, NumPy 2.5.5, pandas 3.1.2, Matplotlib 3.11.2, Rasterio 1.5.2, pyproj 3.8.0 and Shapely 2.2.0. All cells executed in a new kernel in 64.8 seconds from first to last cell with dependencies installed and the archive and weights cached. The 53.1 seconds after imports included 46.0 seconds extracting features and 1.97 seconds running the selection and validation loop. The CSVs contain all paired scores. Fresh Colab GPU timing and independent verification are pending.
+
+### Review pack checks
+
+See the RustGIS 0.12.0 [data](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/data.md), [editing](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/user-guide/editing.md) and [CLI](https://github.com/opengeos/RustGIS/blob/v0.12.0/docs/cli.md) guides. Tile 30UXV has footprints in EPSG:2154. Their UTM 30N extents are 1,280 m squares. Use the recovered origin and 10 m spacing, then convert polygons to WGS84 longitude and latitude. Every exported mask matched the instance raster after a read-back and rasterisation check.
+
+The example ZIP uses the first ten entropy requests of seed 0 across eight patches. It contains no crop labels or model scores. The official RustGIS 0.12.0 macOS ARM CLI loaded both patch 10007 RGB rasters and the ten polygons together, rendered the aligned map and exported all ten features after two simulated attribute edits. The optional import accepted one trial label, skipped an unsure response and eight pending rows, and refitted on 31 rows. Reordering preserved the mapping. Unknown IDs, duplicates, missing features and a misspelling were rejected. These trial edits are excluded from scores and the distributed pack. AI assisted with research, prose, code, plots and tests.
