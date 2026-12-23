@@ -231,6 +231,14 @@ A categorical map supplied with Sentinel-2 Level-2A imagery. Sen2Cor assigns eac
 
 Reflectance measured from above the atmosphere. It includes atmospheric effects. Sentinel-2 Level-1C supplies this quantity, while Level-2A estimates surface reflectance.
 
+**Cloud removal**
+
+Estimating what an optical sensor might have measured at a location hidden by cloud or shadow. In the [cloud removal lab](cloud-removal.qmd) a separate layer records which pixels are estimates.
+
+**Temporal interpolation**
+
+Estimating a missing value between observations. Linear interpolation weights the earlier and later measurements by how close each is to the missing date.
+
 **Super-resolution**
 
 Estimating a finer image from one or more coarse observations. A learned model can infer plausible detail from recurring patterns in training images.

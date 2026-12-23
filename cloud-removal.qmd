@@ -1,0 +1,148 @@
+---
+title: "What can we recover beneath a cloud?"
+subtitle: "Cloud removal in Sentinel-2 time series with interpolation and U-TILISE"
+toc: true
+---
+
+You’re putting together a June vegetation report. A cloud covers part of the image, including a road and the fields beside it. You have clear views from other days. Can you fill the gap? And would you count the result as evidence of what was growing there on 16 June?
+
+![Follow the pale road from the bottom towards the top right. It looks almost continuous in the third image. The status map shows where the satellite observation ends and the estimate begins.](images/cloud-removal/real.png){fig-alt="Sentinel-2 on 16 June 2019, the same scene with clouds masked in grey, a reconstruction and a status map. Gold patches are estimates. A grey strip across the road remains missing."}
+
+In the reconstructed scene, **6,867 of the 16,384 pixels are estimates**. Another 523 are still missing. If you received only the third image, how many of those estimates could you identify?
+
+[Cloud detection](clouds.qmd) tells us which measurements to set aside. **Cloud removal** asks what the sensor might have recorded with a clear view. You’ll compare four ways of answering that question, test them on pixels with known values and save a reconstruction that keeps estimates separate from observations.
+
+[Open the cloud removal lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/cloud-removal.ipynb){.btn .btn-primary .mb-2}
+
+Start with basic Python and tensors. A CPU is enough. The lab downloads about 112 MB of data, code and pretrained weights plus Python packages. The EarthNet2021 data and adapted figures are for [non-commercial use](images/cloud-removal/EarthNet2021-LICENSE.txt).
+
+## How can we check an answer hidden by cloud?
+
+We can’t see the ground beneath the cloud in the opening image. A clear picture taken later might show a different crop, a higher water level or even a new road. Using it as the answer would penalise a model for getting the original date right.
+
+Instead, start on a day when we **can** see the ground. Put a cloud-shaped gap over some of the clear pixels. Keep their measurements aside until we’ve made our predictions.
+
+![The middle image in the top row is the day we want to reconstruct. Look at the pale patch above the trees on the right of the linear result. Which estimate looks more like the withheld image?](images/cloud-removal/reconstruction.png){fig-alt="Three views from 30 August, 4 September and 19 September 2019 above linear interpolation, U-TILISE and the original 4 September image. A light patch persists in the linear estimate. Grey marks unavailable pixels."}
+
+The top row shows three dates from a seven-date sequence. Grey marks gaps. On the bottom row we fill only the pixels included in the comparison. Look at the haze in the upper right on 30 August. Interpolation carries some of that pale colour into September. U-TILISE gives a darker estimate, closer to the reference.
+
+### Build a test with the same gaps for everyone
+
+The [EarthNet2021 collection](https://huggingface.co/datasets/earthnet2021/earthnet2021) was designed to test forecasts [@requena2021earthnet]. We use its images for a different purpose. We’re filling a gap in an archive, so we can look **both backwards and forwards** in time. If you need an answer today, tomorrow’s image is unavailable.
+
+Each example covers 2.56 km by 2.56 km on a 128 × 128 grid at 20 metres per pixel. It has 30 dates at five-day intervals. We use Sentinel-2 top-of-atmosphere reflectance in blue, green, red and near infrared. Each date also has a cloud and shadow mask. Some acquisitions are missing entirely.
+
+In **Hide something we know** the notebook makes one test per time series.
+
+1. Choose the clearest of the middle 14 dates using the supplied mask. Keep up to four views on each side, skipping dates with at least 80% invalid pixels.
+2. Borrow a mask from another example. Apply it to all four bands on the chosen date. Only the **newly hidden** measurements can serve as references.
+3. Repeat with a wider gap. Remove all neighbouring dates within 15 days of the target. Use the same hidden pixels in both tests.
+
+This tests reconstruction given a mask. It doesn’t simulate the physics of thin cloud or test a detector. The reference can still contain haze, shadows or undetected cloud.
+
+## Start with two clear observations
+
+Pick one pixel, row 29 and column 47 in the September example. Its near-infrared reflectance was 0.3640 on 30 August and 0.3535 on 19 September. What would you put in the gap on 4 September?
+
+- **Previous** copies the last clear value, 0.3640. You can make this estimate as soon as the cloudy image arrives.
+- **Nearest** copies whichever clear view is closer. Here the earlier one is five days away and the later one is fifteen days away, so it also gives 0.3640.
+- **Linear interpolation** moves a quarter of the way from the earlier value to the later one. Five of the twenty days have elapsed.
+
+$$
+\hat r = 0.3640 + \frac{5}{20}(0.3535 - 0.3640) \approx 0.3614
+$$
+
+![The yellow circle marks the pixel. The dashed line joins its two nearest clear observations. The withheld value is lower than both.](images/cloud-removal/pixel.png){fig-alt="At the marked pixel the 4 September linear estimate is 0.3614, U-TILISE gives 0.3482 and the measured near-infrared reflectance is 0.3367."}
+
+The withheld value was **0.3367**. No weighted average between those two measurements could reach it. The network got closer at 0.3482. One pixel can illustrate the difference, but it can’t tell us which method to use across the archive.
+
+The dates on either side can differ from pixel to pixel. A cloud over a neighbouring field on 30 August might send you back another fortnight. The notebook searches for clear neighbours separately at every location.
+
+## What does U-TILISE learn from the sequence?
+
+U-TILISE [@stucker2023utilise] extends the temporal attention approach in the [crop mapping chapter](time-series.qmd). For a crop map we combined a season of evidence to predict a class. Here we want four band values **at each date**.
+
+A shared convolutional encoder extracts spatial features from each view. At each location on a coarser grid, attention combines information from different dates. The decoder uses these features and finer spatial detail to reconstruct the images. This lets the network use the visible part of a field on the target date as well as its appearance on other dates.
+
+In **Let a network use the other dates**, a seven-date example goes in as `[1, 7, 4, 128, 128]`. The first dimension is the batch. The output has the same shape. We take the four bands at the target date.
+
+```python
+# x has shape [dates, bands, rows, columns]. Missing values are NaN.
+positions = [(d - date(d.year, 1, 1)).days for d in dates]
+days = torch.tensor([positions], dtype=torch.float32, device=device)
+filled = np.where(np.isfinite(x), x, 1.0)
+inputs = torch.from_numpy(filled[None]).to(device)
+with torch.inference_mode():
+    prediction = model(inputs, batch_positions=days)[0, t]
+```
+
+Why fill gaps with **one**? This checkpoint learnt to recognise missing locations with all four bands set to one. We keep the mask separately so we never have to infer missingness from pixel brightness. The model also receives the number of days since 1 January for each view. After filtering out cloudy dates, adjacent images in the tensor can be weeks apart.
+
+## How much does a longer gap cost?
+
+We use all 14 time series in one small archive from EarthNet2021’s out-of-distribution test split. They come from a single Sentinel-2 tile, **33VXK**, outside the training tiles. We use the released checkpoint without fitting or tuning it here. These results describe one area and our own masking experiment.
+
+We hid 80,812 previously usable pixels. For a fair comparison we require clear observations on **both** sides of a gap in both tests. That leaves **68,967** pixels. This rule excludes some difficult cases where copying an earlier value might be the only option.
+
+**Mean absolute error** (MAE) is the average distance from the withheld value, ignoring the sign. For reflectance we average over four bands at each scored pixel, then over pixels. We also measure error in the normalised difference vegetation index (NDVI). Lower is better for both. Leaving the observed pixels in the score would reward every method for copying known values.
+
+| Method | Reflectance MAE | Reflectance MAE, wider gap | NDVI MAE | NDVI MAE, wider gap |
+|:--|--:|--:|--:|--:|
+| Previous | 0.01080 | 0.01599 | 0.06617 | 0.09835 |
+| Nearest | 0.00935 | 0.01575 | 0.05144 | 0.09836 |
+| Linear | 0.00745 | 0.01096 | 0.04486 | 0.07558 |
+| U-TILISE | **0.00451** | **0.00683** | **0.04261** | **0.06382** |
+
+The median time between the clear observations bracketing a pixel rose from **15 to 55 days**. U-TILISE reduced reflectance MAE by about **39%** compared with interpolation in the original window. It also had the lowest pooled error in the wider gap. Its error still rose by about half when we withdrew nearby observations. We also gave it fewer images, so this experiment measures both effects together.
+
+If you only need a quick baseline, try interpolation first. It requires no model and it’s easy to check the dates and values behind each estimate.
+
+## Can better reflectance give worse vegetation estimates?
+
+Yes. For [NDVI](clouds.qmd#what-happens-to-ndvi) we calculate $(NIR - red)/(NIR + red)$ from each reconstructed pair of bands. We compare that with the index from the withheld bands. The denominator must be positive for the reference and all estimates. This leaves 68,950 pixels for the last two columns.
+
+![Check the water on the left. The network’s largest index errors are concentrated there. White areas are outside the comparison. Both maps use the same scale.](images/cloud-removal/ndvi.png){fig-alt="A dark water body borders land. Linear interpolation has an NDVI error of 0.042 averaged across scored pixels. U-TILISE scores 0.112, with bright errors over water."}
+
+In this example U-TILISE reduced four-band MAE from 0.00388 to 0.00358, yet **NDVI error more than doubled**. Over dark water, the sum of near infrared and red can be tiny. A small absolute error in one band can move the ratio a long way.
+
+The table pools water and land to expose this problem. For a vegetation report, evaluate the fields you actually care about. Keep the dates and the number of clear observations alongside each vegetation curve. A smooth curve can hide a short-lived event.
+
+## What should go in the map?
+
+Return to the opening image. In **Keep a record of what was filled** we use the original quality mask. There is no withheld answer here. The notebook saves `reconstruction.npz` with the four bands, date, source ID, time between bracketing observations and a status layer.
+
+| Status | Pixels | What to do with them |
+|:--|--:|:--|
+| 0 · Observed | 8,994 | Keep the usable measurement unchanged. |
+| 1 · Estimated | 6,867 | Use the model value and retain its status. |
+| 2 · Missing | 523 | Leave a gap because at least one clear neighbour is absent. |
+
+Requiring two neighbours is a choice for this product. The network can output a number everywhere. The time between observations helps you judge how much information was available, but it gives no calibrated probability of error.
+
+For a monthly illustration you might display estimates with a legend. For evidence that a field flooded on a particular day, look for an independent observation such as [Sentinel-1 radar](sar.qmd). A reconstruction based on dry views before and after a flood could miss the entire event.
+
+## Exercise
+
+Suppose the report only accepts estimates when the two clear views are at most 30 days apart. Will that rule improve the predictions? Run **Set a limit** and check how many pixels you lose in the real image and in the original simulated gaps.
+
+::: {.callout-note collapse="true"}
+## Check your answer
+
+The real image keeps 6,716 of its 6,867 estimates. Another **151 pixels** would remain missing.
+
+In the original simulated gaps, the rule keeps 50,838 of 68,967 scored pixels. Reflectance MAE falls from 0.00451 to 0.00442. The estimates themselves haven’t changed. You have dropped more than a quarter of the cases to get a small improvement in the reported average. Whether that’s useful depends on where those gaps fall.
+:::
+
+## Further reading
+
+- [U-TILISE code and demo](https://github.com/prs-eth/U-TILISE) show the full sequence model and the authors’ evaluation protocol. Our smaller experiment uses different masks and dates.
+- [UnCRtainTS](https://github.com/PatrickTUM/UnCRtainTS) [@ebel2023uncrtaints] predicts uncertainty alongside the reconstructed values. To check whether the uncertainty is useful, compare the errors in high- and low-uncertainty regions on withheld observations.
+- [SEN12MS-CR-TS](https://github.com/PatrickTUM/SEN12MS-CR-TS) pairs optical and radar series. It’s a way to extend the [data fusion experiment](data-fusion.qmd) to cloud removal. We haven’t run this comparison. More implementations are in the [techniques collection](https://github.com/satellite-image-deep-learning/techniques#cloud-detection--removal).
+
+## Run notes and credits
+
+The lab ran in 82 seconds on an Apple M1 Pro CPU. That includes all three downloads. The Python packages were already installed. The two tests across 14 time series took 14 seconds of that run. Independent Colab review and GPU timing are pending.
+
+Contains modified Copernicus Sentinel data (2018–2019). EarthNet2021 © 2020 Max Planck Institute for Biogeochemistry, Vitus Benson, Christian Requena-Mesa and Markus Reichstein. The data and adapted figures are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [archive notice](images/cloud-removal/EarthNet2021-LICENSE.txt), [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/cloud-removal/ATTRIBUTION.md) and [run notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#cloud-removal-evidence). AI assisted with research, writing, code and figures.
+
+## References

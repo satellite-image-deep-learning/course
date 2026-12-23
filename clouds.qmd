@@ -116,6 +116,8 @@ Adding shadow rejection reduced contamination by **12.72 percentage points** at 
 
 The buffered mean matches the reference mean to three decimals even though 3.77% of retained pixels are contaminated. Counts and locations tell us something the mean hides. These are top-of-atmosphere measurements pooled across land and water. For vegetation monitoring, align the mask to surface reflectance, restrict it to your fields and track valid counts by date. We cannot measure the true vegetation index beneath an opaque cloud from this image.
 
+What if you need an image for that particular date? In [cloud removal](cloud-removal.qmd) you’ll hide pixels you can see, estimate their values from other dates and measure the errors in both reflectance and NDVI.
+
 ## How much uncertainty can you accept?
 
 Instead of expanding every edge, use the network’s scores. In **Trade coverage for quality**, subtract the softmax score for clear from one. Keep the pixel if that sum of the three contamination scores is below the cutoff. A pixel with class scores 0.40, 0.30, 0.20 and 0.10 would win the clear vote but fail a 0.50 cutoff.

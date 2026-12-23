@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lab: [classification, classification-torchgeo, image-preprocessing, segmentation, change-detection, object-detection, rotated-boxes, instance-segmentation, time-series, regression, foundation-models, active-learning, vision-language-models, sar, data-fusion, clouds, super-resolution, image-registration, augmentation, prediction, dataset-creation]
+        lab: [classification, classification-torchgeo, image-preprocessing, segmentation, change-detection, object-detection, rotated-boxes, instance-segmentation, time-series, regression, foundation-models, active-learning, vision-language-models, sar, data-fusion, clouds, cloud-removal, super-resolution, image-registration, augmentation, prediction, dataset-creation]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

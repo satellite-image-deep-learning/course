@@ -81,7 +81,7 @@ Divide the sum by five and you get **0.477**. Divide it by the three usable obse
 
 Across the patch, 132 pixels have just one usable observation. The three clear measurements at our example pixel are all in summer. **We still cannot answer the winter question.** Even a correctly computed mean of clear observations can miss an entire season.
 
-The [clouds lab](clouds.qmd) explores how to obtain a quality mask when expert labels are unavailable. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.
+The [clouds lab](clouds.qmd) explores how to obtain a quality mask when expert labels are unavailable. The [cloud removal lab](cloud-removal.qmd) shows how to estimate a value for a specific missing date while keeping a record of the gap. Use a mask you can also obtain at prediction time. Feeding the expert answers into a model trained to detect clouds would give the task away.
 
 ## What should the model receive?
 

@@ -8,6 +8,7 @@ project:
     - images/dataset-creation/aircraft.zip
     - images/prediction/prediction-map.zip
     - images/classification/EuroSAT-LICENSE.txt
+    - images/cloud-removal/EarthNet2021-LICENSE.txt
     - images/super-resolution/OpenSR-Test-LICENSE.txt
     - images/image-registration/SpaceNet9-LICENSE.txt
     - images/super-resolution/OpenSR-Model-LICENSE.txt
@@ -62,19 +63,21 @@ website:
         contents:
           - text: "13. Clouds and shadows"
             href: clouds.qmd
-          - text: "14. Super-resolution"
+          - text: "14. Cloud removal"
+            href: cloud-removal.qmd
+          - text: "15. Super-resolution"
             href: super-resolution.qmd
       - section: "Working on your own project"
         contents:
-          - text: "15. Dataset creation"
+          - text: "16. Dataset creation"
             href: dataset-creation.qmd
-          - text: "16. Image preprocessing"
+          - text: "17. Image preprocessing"
             href: image-preprocessing.qmd
-          - text: "17. Image registration"
+          - text: "18. Image registration"
             href: image-registration.qmd
-          - text: "18. Data augmentation"
+          - text: "19. Data augmentation"
             href: augmentation.qmd
-          - text: "19. Prediction and post-processing"
+          - text: "20. Prediction and post-processing"
             href: prediction.qmd
       - glossary.qmd
 

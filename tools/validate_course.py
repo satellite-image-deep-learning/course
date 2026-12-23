@@ -124,6 +124,7 @@ lessons = {
     "dataset-creation": (["dataset-creation"], ["roberts2017", "mcfeeters1996"]),
     "prediction": (["prediction"], ["akyon2022", "kerner2024", "cheng2014"]),
     "super-resolution": (["super-resolution"], ["aybar2024opensr", "donike2025"]),
+    "cloud-removal": (["cloud-removal"], ["requena2021earthnet", "stucker2023utilise", "ebel2023uncrtaints"]),
     "clouds": (["clouds"], ["aybar2022", "aybar2024", "ronneberger2015"]),
     "data-fusion": (["data-fusion"], ["bonafilia2020", "xu2006", "ronneberger2015"]),
     "sar": (["sar"], ["bonafilia2020", "ronneberger2015"]),
