@@ -443,3 +443,40 @@ Python 3.12.11 on Apple M1 Pro with four PyTorch threads, torch 2.16.0, torchvis
 | RemoteCLIP | 0.52 / 0.346 | 0.46 / 0.324 | 0.44 / 0.337 |
 
 The lab saves ordered paths with each image index, `metrics.csv` for the 60 searches, `top10.csv` for their 600 ranked results and `shortlist.csv` for the last custom query. All stay local. Independent Colab verification and GPU timing are pending. Please run the linked notebook in a fresh Colab runtime and record hardware, elapsed time, gallery digest and scores. AI assisted with research, editing, implementation and checks.
+
+## Cloud removal evidence
+
+[Chapter](../cloud-removal.qmd) · [Notebook](../notebooks/cloud-removal.ipynb) · [Figure credits](../images/cloud-removal/ATTRIBUTION.md)
+
+### Sources and scope
+
+- The [EarthNet2021 paper](https://arxiv.org/abs/2104.10066) describes the forecasting challenge. We join the ten context dates with the twenty target dates for retrospective reconstruction. The [official archive](https://huggingface.co/datasets/earthnet2021/earthnet2021/tree/6e568fe04e826fd42e2c8ef29e3501723b7d1ef5/ood) provides the imagery and quality masks. [CC BY-NC-SA 4.0](../images/cloud-removal/EarthNet2021-LICENSE.txt) applies to the data and adapted figures.
+- The [U-TILISE paper](https://arxiv.org/abs/2305.13277) describes the architecture, Sentinel-2 processing, test split and simulated gaps. Follow the authors’ [data loader](https://github.com/prs-eth/U-TILISE/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/lib/datasets/EarthNet2021Dataset.py) for the first date at start plus four days, five-day spacing, B02/B03/B04/B08 order and clipping reflectance to [0, 1]. The [positional encoding helper](https://github.com/prs-eth/U-TILISE/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/lib/datasets/dataset_tools.py) counts days since 1 January from zero. The [demo configuration](https://github.com/prs-eth/U-TILISE/blob/1ea50fe1e4f1840a14b3f23062334077fc5f943b/configs/demo.yaml) specifies the model, one-valued gaps and day-of-year encoding. The lab uses the original MIT-licensed inference modules, keeps their licence locally and obtains the [authors’ EarthNet2021 checkpoint](https://share.phys.ethz.ch/~pf/stuckercdata/u-tilise/checkpoints/) directly. We found no separate weight licence in the download directory. Check with the authors before redistributing weights.
+- The [techniques shortlist](cloud-removal.json) points to the authors’ full IID benchmark. This teaching subset uses the **OOD** split and its own rules for target dates, masks and metrics. The [UnCRtainTS paper](https://arxiv.org/abs/2304.05464) motivates checking uncertainty. The [SEN12MS-CR-TS implementation](https://github.com/PatrickTUM/SEN12MS-CR-TS) provides paired radar and optical time series. Neither alternative was executed here.
+
+### Reproduction
+
+The notebook checks SHA-256 before reading the files or importing code. The three downloads total 112,012,939 bytes.
+
+| File | SHA-256 |
+|---|---|
+| EarthNet2021 `ood_028.tar.gz` | `9d651094b33bb6b908e7fa33388be6fe64bc7d43a2446e2a8fffbc590469496c` |
+| U-TILISE ZIP at `1ea50fe1e4f1840a14b3f23062334077fc5f943b` | `d85a23b9bb81b48b43958b97e5af7511d49596b50b59073802d695a2c5c64c3a` |
+| `utilise_earthnet2021.pth` | `e01ab1908d8fa868acc655c07ec3b1a7516057311c62be500b7ea2f00c7e54b1` |
+
+Use all 14 time series in this archive, sorted by ID. All are on 33VXK. No local fitting or validation split. The checkpoint uses the authors’ training split. Select the first minimum invalid fraction at indices 8 through 21. Exclude dates with at least 80% invalid pixels from the four preceding and four following candidates. Transfer the mask closest to 35% invalid from the next series cyclically. The wider test drops context dates within 15 days inclusive. One window already lacks those dates. For the real example choose the date closest to 35% invalid among indices 8 through 21 of cube 9, without adding a mask.
+
+Use the original mask and reject non-finite bands before computing any baseline. Score only newly hidden pixels with clear observations on both sides in both tests. SHA-256 of the stacked 14 × 128 × 128 Boolean scoring masks in C order is `a9dd293169ec21bd8fda88d8e7f42de6791aa661d1fcb033a97603c03d304544`. NDVI additionally requires positive red plus near infrared for the measurement and all eight predictions. Pool absolute errors by pixel, weighting the four reflectance bands equally. These are correlated samples from one tile. They do not establish generalisation across regions.
+
+### Observed CPU run
+
+A fresh Python 3.12.11 environment on Apple M1 Pro with PyTorch 2.16.0, NumPy 2.5.5 and Matplotlib 3.11.2 installed took 82 seconds for all cells, including the data, code and weight downloads. The 28 masked inferences and baseline comparisons took 14.2 seconds. Four CPU threads. The cached run produced the same per-cube scores. No independent Colab verification or GPU timing yet. Please run the notebook in a fresh Colab runtime and report the hardware, elapsed time, counts and errors.
+
+| Method | Four-band MAE, original / wider | NDVI MAE, original / wider |
+|---|---|---|
+| Previous | 0.01080 / 0.01599 | 0.06617 / 0.09835 |
+| Nearest | 0.00935 / 0.01575 | 0.05144 / 0.09836 |
+| Linear | 0.00745 / 0.01096 | 0.04486 / 0.07558 |
+| U-TILISE | 0.00451 / 0.00683 | 0.04261 / 0.06382 |
+
+Of 80,812 newly hidden pixels, 68,967 qualified for band scores and 68,950 for NDVI. The median bracketing span changed from 15 to 55 days. The real example retained 8,994 measurements, filled 6,867 gaps and left 523 missing. There is no ground reference for these real gaps. The reconstruction NPZ has source ID and pixel coordinates only. Keep it and the 112-row CSV in `removal-results/` locally. AI assisted with source review, implementation, plots, tests and writing.

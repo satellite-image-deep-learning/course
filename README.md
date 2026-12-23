@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 19 chapters and 21 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 20 chapters and 22 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -11,12 +11,12 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 7–9 | Identify crops and [choose fields to label](active-learning.qmd) | Time series, foundation models and active learning |
 | 10 | [Search satellite images with words](vision-language-models.qmd) | Vision-language models, prompts and retrieval metrics |
 | 11–12 | Map water when optical observations are missing | Radar and data fusion |
-| 13–14 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
-| 15 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
-| 16 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
-| 17 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
-| 18 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
-| 19 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 13–15 | Mask clouds, [reconstruct missing observations](cloud-removal.qmd) and test finer detail | Cloud detection, temporal interpolation, U-TILISE and super-resolution |
+| 16 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
+| 17 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
+| 18 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
+| 19 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
+| 20 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
@@ -186,6 +186,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Reserve 1 GB of disk space plus packages and about 8 GB of available RAM. The lab caches 700 MB of CloudSEN12+ TIFF pairs and a 27 MB V2 checkpoint in data/cloudsen12. The ImageNet encoder downloads separately. Keep cloud-course.pt for inference and cloud-ndvi.tif for GIS. See [clouds evidence](sources/README.md#clouds-evidence).
+
+## Run the cloud removal lab
+
+Open [cloud-removal.ipynb](notebooks/cloud-removal.ipynb) in a fresh Colab CPU or GPU runtime or use the local Python 3.12 environment described above. It downloads about 112 MB of data, inference code and weights plus Python packages. The [EarthNet2021 terms](images/cloud-removal/EarthNet2021-LICENSE.txt) restrict the data and adapted figures to non-commercial use.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/cloud-removal.ipynb
+```
+
+The notebook compares three temporal baselines and pretrained U-TILISE. It writes scores, figures and a four-band reconstruction with pixel status under `removal-results/`. See the [run notes](sources/README.md#cloud-removal-evidence) and [figure credits](images/cloud-removal/ATTRIBUTION.md).
 
 ## Run the super-resolution lab
 
