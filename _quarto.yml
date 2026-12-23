@@ -8,6 +8,7 @@ project:
     - images/prediction/prediction-map.zip
     - images/classification/EuroSAT-LICENSE.txt
     - images/super-resolution/OpenSR-Test-LICENSE.txt
+    - images/image-registration/SpaceNet9-LICENSE.txt
     - images/super-resolution/OpenSR-Model-LICENSE.txt
     - images/foundation-models/OlmoEarth-Artifact-License.txt
 
@@ -64,7 +65,9 @@ website:
             href: dataset-creation.qmd
           - text: "14. Image preprocessing"
             href: image-preprocessing.qmd
-          - text: "15. Prediction and post-processing"
+          - text: "15. Image registration"
+            href: image-registration.qmd
+          - text: "16. Prediction and post-processing"
             href: prediction.qmd
       - glossary.qmd
 

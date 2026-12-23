@@ -46,7 +46,7 @@ The name *Sentinel-1* alone doesn't tell you what numbers are in a file. A singl
 
 [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) supplies processed Interferometric Wide swath (IW) GRD imagery. The dataset points to the [Earth Engine Sentinel-1 processing guide](https://developers.google.com/earth-engine/guides/sentinel1). Its processing chain uses orbit information for positioning, removes border and thermal noise where applicable, calibrates the signal to a backscatter coefficient and uses terrain information to geocode the image. The resulting sigma nought ($\sigma^0$) values are stored here in decibels. Geometric terrain correction and radiometric correction for local slope are distinct operations.
 
-For this lab, **do not calibrate the values again or take another logarithm**. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides.
+For this lab, **do not calibrate the values again or take another logarithm**. For a new source, check the product, coefficient, units, scale factor, channel order and no-data convention. Also check orbit direction and incidence angle before comparing scenes. A building can look different from opposite sides. The [image registration lab](image-registration.qmd#radar) shows why this matters when matching radar to an optical basemap.
 
 ## Do the arithmetic in the right units
 

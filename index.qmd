@@ -5,7 +5,7 @@ aliases: [welcome.html, introduction.html, mlops.html]
 toc: false
 ---
 
-**Learn by example with 15 chapters and 17 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
+**Learn by example with 16 chapters and 18 runnable notebooks.** Each chapter starts with a practical question, from “How many aircraft are parked here?” to “Which crop is growing here?” You’ll use real imagery to make a prediction, inspect mistakes and decide whether you can trust the result.
 
 [Start chapter 1](classification.qmd){.btn .btn-primary .mb-2 .me-1} [Find a question](#course-guide){.btn .btn-outline-primary .mb-2}
 
@@ -13,7 +13,7 @@ toc: false
 
 **Working through the course in order?** You’ll need basic Python and some familiarity with tensors. Start with a single land-cover label for each image. Then map individual building pixels and compare two dates to see which buildings changed. Later chapters build on these skills to follow crops through a season and combine radar and optical imagery.
 
-**Already have a project in mind?** The [final three chapters](#working-on-your-own-project) cover dataset design, image preprocessing and making a map from predictions. Each chapter stands on its own, with a worked example, a notebook and an exercise.
+**Already have a project in mind?** The [final four chapters](#working-on-your-own-project) cover dataset design, image preprocessing, registration and making a map from predictions. Each chapter stands on its own, with a worked example, a notebook and an exercise.
 
 **Ready to experiment?** The [first lab](classification.qmd) walks through a plain PyTorch training loop on CPU with a 95 MB download. The [second lab](classification.qmd#torchgeo) introduces TorchGeo and Lightning and downloads 2.07 GB. You’ll compare RGB with all 13 Sentinel-2 bands on the same tiles. You can follow the figures and results without installing anything. Keep the [glossary](glossary.qmd) handy as you go.
 
@@ -48,11 +48,12 @@ toc: false
 
 ### Working on your own project {#working-on-your-own-project}
 
-Each lab uses a different example. Follow all three to see how the decisions you make when collecting data affect the map you deliver.
+Each lab uses a different example. Follow all four to see how the decisions you make when collecting data affect the map you deliver.
 
 13. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.
 14. [**Can I stack these images?**](image-preprocessing.qmd) Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.
-15. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
+15. [**How do I align two images of the same place?**](image-registration.qmd) Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres.
+16. [**How do I turn tiled predictions into a map?**](prediction.qmd) Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS.
 
 ## About the course
 

@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 15 chapters and 17 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 16 chapters and 18 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -13,11 +13,12 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 11–12 | Decide which pixels and fine details to trust | Cloud masking and super-resolution evaluation |
 | 13 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
 | 14 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
-| 15 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 15 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
+| 16 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
-For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). These three CPU labs use separate examples. You can run any one on its own.
+For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab), [register the images](#run-the-image-registration-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). These four CPU labs use separate examples. You can run any one on its own.
 
 Created by [Robin Cole](https://www.linkedin.com/in/robmarkcole/).
 
@@ -191,6 +192,16 @@ Open [image-preprocessing.ipynb](notebooks/image-preprocessing.ipynb) in a fresh
 ```sh
 jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/image-preprocessing.ipynb
 ```
+
+## Run the image registration lab
+
+Use [image-registration.ipynb](notebooks/image-registration.ipynb) in a fresh Colab runtime or a local Python 3.12 environment with PyTorch, torchvision, ipykernel and nbconvert. CPU and CUDA use the same images. Allow 495 MB of downloads plus packages and 1 GB of working space. The [SpaceNet 9 archive terms](images/image-registration/SpaceNet9-LICENSE.txt) restrict imagery use to non-commercial purposes.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/image-registration.ipynb
+```
+
+Delete `data/registration` in the notebook working directory for a cold run. Open `registration-rgb.tif` and `registration-sar.tif` together in a GIS. See the [run record](sources/README.md#image-registration-evidence) for controls, checks and model versions.
 
 ## Run the prediction and post-processing lab
 

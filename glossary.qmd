@@ -71,6 +71,14 @@ Twice the number of shared pixels divided by the sum of predicted and reference 
 
 Aligning images so that pixels at the same grid location refer to the same place on the ground. Misalignment can create false changes along edges.
 
+**Tie point**
+
+A pair of image locations marking the same feature, such as a road junction. Keep some pairs separate as [check points](image-registration.qmd#tie-points) to measure registration error.
+
+**Warping**
+
+Sampling a moving image on a reference grid using a transformation between their coordinates. Each output pixel looks up a location in the source image.
+
 **Siamese network**
 
 A model that applies the same encoder, with shared weights, to two inputs. The change detection lab compares the resulting features at each location.

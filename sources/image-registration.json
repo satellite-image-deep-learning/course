@@ -1,0 +1,122 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Image registration",
+  "pattern": "LoFTR|Siamese_ShiftNet|SOMatch|image-matching-models|ImageCoregistration",
+  "items": [
+    {
+      "line": 3434,
+      "entry": "🟡 [Siamese_ShiftNet](https://github.com/simon-donike/Siamese_ShiftNet) -> NN predicting spatial coregistration shift of remote sensing imagery. Adapted from HighRes-net · *Displacement distribution and reference pairs unclear.*",
+      "links": [
+        "https://github.com/simon-donike/Siamese_ShiftNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "simon-donike/siamese_shiftnet",
+          "Rating": "Yellow",
+          "Experiment": "SiameseShiftNet — NN predicting spatial coregistration shift of remote sensing imagery. Adapted from HighRes-net",
+          "Reason": "Identify the displacement distribution and reference pairs used for error measurement.",
+          "Date": "2026-12-15",
+          "Revision": "f5fbfeaae7329670f81e601d096f0476713471e6",
+          "Source": "https://github.com/simon-donike/siamese_shiftnet/blob/f5fbfeaae7329670f81e601d096f0476713471e6/README.md",
+          "Related passage": "https://github.com/simon-donike/siamese_shiftnet/blob/f5fbfeaae7329670f81e601d096f0476713471e6/utils/dataloader.py#L14",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3440,
+      "entry": "🟡 [LoFTR](https://github.com/zju3dv/LoFTR) -> Detector-Free Local Feature Matching with Transformers. Good performance matching satellite image pairs, tryout the web demo on your data · *Equivalent preprocessing for substitute MegaDepth data unconfirmed.*",
+      "links": [
+        "https://github.com/zju3dv/LoFTR"
+      ],
+      "assessments": [
+        {
+          "Repository": "zju3dv/loftr",
+          "Rating": "Yellow",
+          "Experiment": "LoFTR outdoor MegaDepth training",
+          "Reason": "The original undistorted D2Net images are unavailable. Confirm equivalent preprocessing with the suggested MegaDepth replacement before comparing runs.",
+          "Date": "2026-12-15",
+          "Revision": "df7ca80f917334b94cfbe32cc2901e09a80e70a8",
+          "Source": "https://github.com/zju3dv/loftr/blob/df7ca80f917334b94cfbe32cc2901e09a80e70a8/README.md",
+          "Related passage": "https://github.com/zju3dv/loftr/blob/df7ca80f917334b94cfbe32cc2901e09a80e70a8/README.md#L21",
+          "Code licence indicator": "Apache 2.0",
+          "Licence source": "https://github.com/zju3dv/loftr/blob/df7ca80f917334b94cfbe32cc2901e09a80e70a8/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3456,
+      "entry": "🟡 [SOMatch](https://github.com/system123/SOMatch) -> A deep learning framework for matching of SAR and optical imagery · *Image pairs and geometric matching thresholds unclear.*",
+      "links": [
+        "https://github.com/system123/SOMatch"
+      ],
+      "assessments": [
+        {
+          "Repository": "system123/somatch",
+          "Rating": "Yellow",
+          "Experiment": "SOMatch — A deep learning framework for matching of SAR and optical imagery",
+          "Reason": "Confirm the image pairs and geometric thresholds used by the matching evaluator.",
+          "Date": "2026-12-15",
+          "Revision": "6f10cf28f506998a5e430ccd3faab3076fe350d5",
+          "Source": "https://github.com/system123/somatch/blob/6f10cf28f506998a5e430ccd3faab3076fe350d5/README.md",
+          "Related passage": "https://github.com/system123/somatch/blob/6f10cf28f506998a5e430ccd3faab3076fe350d5/train.py#L150",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/system123/somatch/blob/6f10cf28f506998a5e430ccd3faab3076fe350d5/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3484,
+      "entry": "[image-matching-models](https://github.com/gmberton/image-matching-models) ->  easily try 23 different image matching methods",
+      "links": [
+        "https://github.com/gmberton/image-matching-models"
+      ],
+      "assessments": [
+        {
+          "Repository": "gmberton/image-matching-models",
+          "Rating": "Unrated",
+          "Experiment": "Image matching library",
+          "Reason": "The demonstration supports interchangeable matchers and pairs without one selected benchmark.",
+          "Date": "2026-12-15",
+          "Revision": "f931d505675658e7511ea36d79e1e492f456dc61",
+          "Source": "https://github.com/gmberton/image-matching-models/blob/f931d505675658e7511ea36d79e1e492f456dc61/README.md",
+          "Related passage": "https://github.com/gmberton/image-matching-models/blob/f931d505675658e7511ea36d79e1e492f456dc61/README.md",
+          "Code licence indicator": "BSD",
+          "Licence source": "https://github.com/gmberton/image-matching-models/blob/f931d505675658e7511ea36d79e1e492f456dc61/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    },
+    {
+      "line": 3492,
+      "entry": "[ImageCoregistration](https://github.com/ily-R/ImageCoregistration) -> Image registration with openCV using sift and RANSAC",
+      "links": [
+        "https://github.com/ily-R/ImageCoregistration"
+      ],
+      "assessments": [
+        {
+          "Repository": "ily-r/imagecoregistration",
+          "Rating": "Unrated",
+          "Experiment": "Image coregistration utility",
+          "Reason": "The script aligns user-supplied images without a benchmark reference transform.",
+          "Date": "2026-12-15",
+          "Revision": "8647e7827e3c0ded5e4109f6681fe68acfa6d095",
+          "Source": "https://github.com/ily-r/imagecoregistration/blob/8647e7827e3c0ded5e4109f6681fe68acfa6d095/README.md",
+          "Related passage": "https://github.com/ily-r/imagecoregistration/blob/8647e7827e3c0ded5e4109f6681fe68acfa6d095/README.md",
+          "Code licence indicator": "MIT",
+          "Licence source": "https://github.com/ily-r/imagecoregistration/blob/8647e7827e3c0ded5e4109f6681fe68acfa6d095/LICENSE",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
