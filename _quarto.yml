@@ -67,7 +67,9 @@ website:
             href: image-preprocessing.qmd
           - text: "15. Image registration"
             href: image-registration.qmd
-          - text: "16. Prediction and post-processing"
+          - text: "16. Data augmentation"
+            href: augmentation.qmd
+          - text: "17. Prediction and post-processing"
             href: prediction.qmd
       - glossary.qmd
 

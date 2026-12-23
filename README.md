@@ -1,6 +1,6 @@
 # Deep learning with satellite and aerial imagery
 
-Learn by answering practical questions with satellite and aerial imagery. Across 16 chapters and 18 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
+Learn by answering practical questions with satellite and aerial imagery. Across 17 chapters and 19 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
 [Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
 
@@ -14,11 +14,12 @@ Learn by answering practical questions with satellite and aerial imagery. Across
 | 13 | [Build a dataset from Sentinel-2 and NAIP](dataset-creation.qmd) | rslearn, GeoTIFF annotation and spatial and temporal splits |
 | 14 | [Prepare Sentinel-2 imagery for a model](image-preprocessing.qmd) | Grid alignment, normalisation and missing observations |
 | 15 | [Align images across resolutions and sensors](image-registration.qmd) | Tie points, warping, RANSAC, LoFTR and XoFTR |
-| 16 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
+| 16 | [Test data augmentation on a new flood event](augmentation.qmd) | Spatial transforms, multispectral gains, band dropout and test-time augmentation |
+| 17 | [Combine tiled predictions and check a map in RustGIS](prediction.qmd) | Box merging, probability blending and georeferenced outputs |
 
 Read the worked examples on the [course website](https://satellite-image-deep-learning.github.io/course/) or run the notebooks in Colab. Start with basic Python and tensors. The [first notebook](notebooks/classification.ipynb) uses plain PyTorch on CPU. The [second](notebooks/classification-torchgeo.ipynb) introduces TorchGeo and Lightning.
 
-For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab), [register the images](#run-the-image-registration-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). These four CPU labs use separate examples. You can run any one on its own.
+For your own mapping project, start with [dataset creation](#run-the-dataset-creation-lab), check your [input grids and bands](#run-the-image-preprocessing-lab), [register the images](#run-the-image-registration-lab), [compare augmentations](#run-the-data-augmentation-lab) and [combine predictions into a map](#run-the-prediction-and-post-processing-lab). Each lab runs independently and includes a CPU option.
 
 Created by [Robin Cole](https://www.linkedin.com/in/robmarkcole/).
 
@@ -202,6 +203,16 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 ```
 
 Delete `data/registration` in the notebook working directory for a cold run. Open `registration-rgb.tif` and `registration-sar.tif` together in a GIS. See the [run record](sources/README.md#image-registration-evidence) for controls, checks and model versions.
+
+## Run the data augmentation lab
+
+Open [augmentation.ipynb](notebooks/augmentation.ipynb) in a fresh Colab GPU runtime or use the local CPU setup above. Allow 2 GB plus packages. The lab downloads 1.02 GB of Sen1Floods11 optical images and labels plus about 47 MB of encoder weights. It reuses the data fusion cache in `data/sen1floods11`.
+
+```sh
+jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/augmentation.ipynb
+```
+
+Both paths fit five models, score the standard test and Bolivia, repeat the standard test without near-infrared and compare one view with four rotations at inference. Keep the checkpoints, plots and scores under `augmentation-results/` local. See the [run notes](sources/README.md#data-augmentation-evidence) and [data credits](images/augmentation/ATTRIBUTION.md).
 
 ## Run the prediction and post-processing lab
 

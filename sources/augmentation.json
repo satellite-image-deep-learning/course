@@ -1,0 +1,30 @@
+{
+  "revision": "01e8fa792b1026f1fd09ed621123833a4fd68661",
+  "section": "Change detection",
+  "pattern": "IAug_CDNet",
+  "items": [
+    {
+      "line": 1827,
+      "entry": "🟡 [IAug_CDNet](https://github.com/justchenhao/IAug_CDNet) -> Official Pytorch Implementation of Adversarial Instance Augmentation for Building Change Detection in Remote Sensing Images · *Generator checkpoint and synthetic detector inputs unclear.*",
+      "links": [
+        "https://github.com/justchenhao/IAug_CDNet"
+      ],
+      "assessments": [
+        {
+          "Repository": "justchenhao/iaug_cdnet",
+          "Rating": "Yellow",
+          "Experiment": "IAugCDNet — Official Pytorch Implementation of Adversarial Instance Augmentation for Building Change Detection in Remote Sensing Images",
+          "Reason": "Match the generator checkpoint and synthetic examples to the downstream detector run.",
+          "Date": "2026-12-15",
+          "Revision": "9dffa35567bfd7a860fb4d8e08123226d370b9bb",
+          "Source": "https://github.com/justchenhao/iaug_cdnet/blob/9dffa35567bfd7a860fb4d8e08123226d370b9bb/README.md",
+          "Related passage": "https://github.com/justchenhao/iaug_cdnet/blob/9dffa35567bfd7a860fb4d8e08123226d370b9bb/README.md#L45",
+          "Code licence indicator": "Unclear",
+          "Licence source": "",
+          "Reuse notes": "Data and weight terms unconfirmed.",
+          "Terms source": ""
+        }
+      ]
+    }
+  ]
+}
