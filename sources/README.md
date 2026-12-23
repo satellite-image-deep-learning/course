@@ -505,3 +505,9 @@ Train at seeds 42, 7 and 123 for 30 epochs each. Fit the first model’s tempera
 | Reduced ensemble | 687 | 38.93 | 3.3119 | 337 | 976 |
 
 Recomputed the split, all six sets of metrics and every queue row separately using NumPy and cached predictions. Queue indices refer to the shuffled test tensor. They omit label-bearing filenames. The opening images are SeaLake_2476, HerbaceousVegetation_2131 and AnnualCrop_2452. The detail comparison uses HerbaceousVegetation_940. These examples illustrate outcomes chosen after the audit. For the exercise, the ensemble sent 119 errors to review at a budget of 200, leaving 320 among 1,800.
+
+### Checking the confidence examples
+
+Using the saved probabilities from the reference run, select ensemble scores in [0.95, 0.96). The mean was 95.57% and 68 of 70 matched EuroSAT. The networks assigned Residential 95.03%, 94.72% and 95.94% on test tile 625, with ensemble mean 95.23%. The opening examples were deliberately selected to illustrate different outcomes.
+
+For the fixed-group comparison, select first-network scores in [0.8, 0.9) **after** temperature scaling. Reuse this mask on the original scores, adjusted scores and reference matches. The 277 tiles averaged 79.98% before scaling and 85.41% afterwards. The predicted labels were unchanged and 236 matched EuroSAT. The plotted bins instead group each method by its own scores.

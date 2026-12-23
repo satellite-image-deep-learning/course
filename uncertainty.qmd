@@ -4,27 +4,39 @@ subtitle: "Uncertainty and calibration for Sentinel-2 land-cover classification"
 toc: true
 ---
 
-Your team has classified 2,000 satellite images. There’s time to check 400 before handing over the map. The model gives two of these tiles about 95% confidence. Would you let both through?
+Your team has classified 2,000 Sentinel-2 image tiles. There’s time to check 400 before handing over the map. If you check the least confident predictions first, what might you miss?
 
-![Read the predictions above the tiles, then check the EuroSAT labels below. All three networks called the middle tile Residential. The tile on the right was first in the review queue.](images/uncertainty/tiles.png){fig-alt="The ensemble correctly predicts SeaLake at 95.3%. Its Residential prediction at 95.2% conflicts with the HerbaceousVegetation label. The AnnualCrop prediction at just 25.3% matches the label."}
+We trained three copies of the [convolutional neural network from chapter 1](classification.qmd) on the same EuroSAT images. Each copy started with different random weights and saw the images in a different order. **All three networks looked at every tile** in the figure.
 
-The middle image has a mix of bright patches and dark strips. Could you settle the disagreement from these pixels alone? A reviewer might want a sharper photograph or an observation from a different season. We’ll count disagreements with EuroSAT as errors and keep that limitation in mind.
+Each network gives ten probabilities, one for each land-cover class. We average the three probabilities for each class. This combination is called an **ensemble**. The class with the highest average wins, and that average is the **confidence** printed above the tile.
 
-You’ll test whether confidence scores match observed accuracy, build a review queue and see what happens when a new batch of images contains less detail.
+![Each column shows a different tile. Compare the ensemble’s prediction above each image with the EuroSAT reference label below it.](images/uncertainty/tiles.png){fig-alt="Left, SeaLake at 95.3% matches the reference. Middle, Residential at 95.2% conflicts with HerbaceousVegetation. Right, AnnualCrop at 25.3% matches the reference."}
+
+- **Left — confident and correct.** The ensemble gives SeaLake 95.3%. EuroSAT agrees.
+- **Middle — confident and wrong.** The three networks give Residential 95.0%, 94.7% and 95.9%. Their average is 95.2%. The reference label is HerbaceousVegetation. All three networks made the same mistake.
+- **Right — uncertain and correct.** AnnualCrop wins with just 25.3%. The other classes share the remaining 74.7%. This tile was first in the review queue, yet the prediction matches the reference.
+
+The queue would send you the right-hand tile and let the middle one through. We’ll count disagreements with EuroSAT as errors. To settle a disputed label in practice, you might need a sharper image or a view from another season.
 
 [Open the uncertainty and calibration lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/uncertainty.ipynb){.btn .btn-primary .mb-2}
 
 You’ll need basic Python and familiarity with [image classification](classification.qmd). The notebook runs on CPU or GPU and downloads about 95 MB plus packages. It trains its own models.
 
-## What would 90% confidence mean?
+## Does 95% confidence mean 95% correct?
 
-Imagine collecting 100 predictions with confidence close to 90%. If the classifier is **well calibrated** for these predictions, you’d expect about 90 to agree with their labels. You still need evidence to decide which ten to question.
+The **95.2%** above the middle tile comes entirely from the networks. They can produce that score before anyone checks a reference label. Once we look up the label, we learn that this prediction was wrong. Can we conclude that the ensemble is poorly calibrated?
 
-Three questions matter when deciding what to deliver.
+To check **calibration**, look at many predictions with similar scores. If the ensemble is well calibrated, about 95 out of every 100 predictions scored near 95% should match their labels. A few confident mistakes are exactly what we’d expect.
 
-- **Accuracy.** How often does the winning label match the reference?
-- **Calibration.** When the score says 90%, does the model get about nine in ten right?
-- **Ranking.** If we check the least confident predictions first, how many errors will we find?
+In the full test set, **70 tiles** received ensemble scores from 95% up to, but excluding, 96%. Their average confidence was **95.6%**. We counted **68 correct out of 70 (97.1%)**. The middle tile was one of the two mistakes.
+
+That 97.1% is an observed frequency for a group. It estimates how often predictions in this range were right on these data. It doesn’t give us a hidden “true confidence” for the middle tile. With only 70 examples, a difference of one correct answer would move the observed rate by about 1.4 percentage points.
+
+We’ll use the labels to answer three questions.
+
+- **Accuracy.** How many predictions are correct overall?
+- **Calibration.** How closely do the scores match the fraction correct at each confidence level?
+- **Ranking.** How many errors can we find with our 400 reviews?
 
 A model that always reports 75% confidence and gets 75% right would pass the overall calibration check. Its identical scores would give us no way to prioritise the queue.
 
@@ -46,6 +58,8 @@ The split keeps filenames apart. Nearby tiles can still share fields, towns or a
 
 ## Change confidence without changing the class
 
+For this experiment we’ll use **just the first network**. We’ll compare its original scores with scores adjusted using the calibration set. The ensemble in the opening figure is a separate comparison and uses all three networks’ original probabilities.
+
 A batch of 64 images has shape `[64, 3, 64, 64]`. The network returns `[64, 10]`, one raw score or **logit** per class. Softmax turns each row into probabilities that sum to one. The largest probability is our **confidence**.
 
 **Temperature scaling** divides each logit by the same positive number $T$ before softmax [@guo2017calibration]. A temperature above one pulls probabilities towards an even spread. Below one, the leading class gets more probability. The largest logit stays the largest.
@@ -60,7 +74,7 @@ T = grid[losses.argmin()].item()
 
 The loss is the average **negative log likelihood (NLL)**. For each tile take the negative natural logarithm of the probability given to the reference class. Giving the correct class 0.9 costs about 0.11. Giving it 0.01 costs 4.61. A confident mistake can be expensive.
 
-The lowest calibration loss occurred at **$T = 0.86$**. On the first calibration tile the probability for Forest rose from 47.68% to 52.98%. Forest won both times. Now freeze $T$ and use the test tiles.
+The lowest calibration loss occurred at **$T = 0.86$**. On the first calibration tile the probability for Forest rose from 47.68% to 52.98%. Forest won both times. The new score is a **calibrated estimate**. We fitted a rule using labelled examples, but we still need to check how well it works on fresh images. Freeze $T$ before looking at the test tiles.
 
 ## Read a reliability diagram {#reliability}
 
@@ -68,7 +82,36 @@ Group the predictions into ten confidence intervals of equal width. For each non
 
 ![Start with the orange squares on the left. The square near 85% sits close to the diagonal. Now find the same confidence range on the right. Larger markers represent more tiles.](images/uncertainty/reliability.png){fig-alt="On original tiles the scaled classifier follows the calibration diagonal closely. With reduced detail the scaled group near 85% confidence falls to 29% correct. Both curves lie well below the diagonal at high confidence."}
 
-In the left panel, the scaled model gave **277 tiles** scores from 80% up to 90%. Mean confidence was 85.41% and **236 of 277** were correct (85.20%). Look at a less certain group too. In the 50–60% interval only 103 of 218 were correct (47.25%) against 54.73% mean confidence.
+### Follow the same 277 tiles
+
+Take the orange square near 85% on the left. It represents the 277 test tiles whose **adjusted** scores were at least 80% and below 90%. Keep those exact tiles together and look up what the network originally said.
+
+| What we measured | Result | Where it came from |
+|---|---:|---|
+| Mean original confidence | 79.98% | The network’s probabilities before scaling |
+| Mean adjusted confidence | 85.41% | The same network with $T = 0.86$ |
+| Observed accuracy | 85.20% | 236 matching labels out of 277 |
+
+The network got **236 right both times**. Scaling brought its estimate much closer to the observed rate. It also moved some tiles into a different confidence interval, so the blue point near 85% represents a different group.
+
+::: {.callout-tip collapse="true"}
+## Check these numbers in the notebook
+
+Run this after the lab creates `clean` and `y`. Use the same filter for all three measurements. Your training run may give slightly different numbers.
+
+```python
+original, prediction = clean["Single"].max(1)
+adjusted = clean["Scaled"].amax(1)
+group = (adjusted >= 0.8) & (adjusted < 0.9)
+correct = prediction[group] == y[group]
+
+print(f"Original confidence {original[group].mean():.2%}")
+print(f"Adjusted confidence {adjusted[group].mean():.2%}")
+print(f"Observed accuracy {correct.double().mean():.2%} ({correct.sum()}/{group.sum()})")
+```
+:::
+
+A good match in one group can hide a larger gap elsewhere. In the 50–60% interval only 103 of 218 scaled predictions were correct (47.25%) against 54.73% mean confidence.
 
 **Expected calibration error (ECE)** summarises those gaps. Take each absolute gap in percentage points, multiply by the fraction of test tiles in that group and add the results. The 80–90% group contributes about $0.21 \times 277 / 2000 = 0.03$ points. Bin boundaries matter. A single average can also hide poor results for a small class.
 
@@ -76,7 +119,7 @@ In the left panel, the scaled model gave **277 tiles** scores from 80% up to 90%
 
 Some images are ambiguous even to an experienced interpreter. We call uncertainty from the observations or labels **aleatoric**. Other uncertainty comes from what the model has yet to learn. We call that **epistemic**. Better training coverage can help with the second. Finer imagery might help with the first.
 
-Train the same small convolutional network three times, changing the initial weights and the order of the training examples. A **deep ensemble** averages their probability vectors [@lakshminarayanan2017]. The notebook stacks the unscaled probabilities into `[3, 2000, 10]` and takes `members.mean(0)`. Each network contributes its whole probability vector, so a strong preference from one network can outweigh two narrow votes.
+Now return to the **deep ensemble** from the opening figure [@lakshminarayanan2017]. The notebook stacks the original probabilities into `[3, 2000, 10]` for three networks, 2,000 tiles and ten classes. It takes `members.mean(0)` to give a probability for each class on each tile. A strong preference from one network can outweigh two narrow votes.
 
 Look again at the rightmost opening tile. Two networks voted for Pasture. The average probability favoured AnnualCrop. On 264 tiles where the three votes differed, the ensemble made 149 errors. Even when all three agreed, it made **290 errors in 1,736 tiles**. Disagreement is a useful clue. Shared training data can leave all three models with the same blind spot. These votes cannot cleanly separate the two sources of uncertainty.
 
@@ -127,6 +170,12 @@ A random sample of 400 would contain about $439 \times 400 / 2000 = 87.8$ ensemb
 The lab writes `uncertainty-results/review.csv` with the test index, prediction, confidence and votes. Look up each index in `test_x`. EuroSAT filenames reveal the answer, so we leave them out. In [active learning](active-learning.qmd) the aim was to improve a future model. Here we’re checking a batch for delivery.
 
 Would you deliver the reduced-detail batch? At the same budget the ensemble left **976 errors in 1,600 accepted predictions**. I’d pause delivery, investigate the imagery and check a representative sample, including confident predictions. Reviewing only low scores would tell us little about errors among the tiles we let through.
+
+## What can you tell the person using the map?
+
+For the first network, the 80–90% group averaged about 85% confidence after scaling. On the original images, **236 of 277** predictions in that range were correct. On the reduced-detail images, only **92 of 322** were correct. The scores looked much the same. The evidence for trusting them changed.
+
+When you report a confidence score, say how you checked it, which images you checked it on and how many predictions agreed with the reference labels. That gives the reader a reason to trust the score and a way to recognise when they need fresh evidence.
 
 ## Exercise with half the review time
 
