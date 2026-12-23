@@ -1,0 +1,176 @@
+---
+title: "Can I search satellite images with words?"
+subtitle: "Vision-language models and image retrieval with CLIP and RemoteCLIP"
+toc: true
+---
+
+You need a picture of a winding river with farmland on both banks. You have a thousand satellite images, no captions and five minutes to look through them. What would you type into a search box?
+
+Switch between these searches. Each shows the first five images that RemoteCLIP returned from the same collection. Look for a tile that appears in both the **Winding river** and **Road** results.
+
+::: {.panel-tabset}
+
+## Winding river {.unlisted}
+
+![Which would you keep? The first two results have EuroSAT labels of Highway and AnnualCrop. The numbers above each image show its rank and similarity score.](images/vision-language-models/river.png){fig-alt="For a winding river through green fields, the first tile shows a pale curving road and the second shows strips of farmland. Tiles three to five show water."}
+
+## River {.unlisted}
+
+![All five carry the River label. How many show the bend and the farmland you were looking for?](images/vision-language-models/name.png){fig-alt="Five River tiles returned for the single word river. The first has a narrow winding channel. Several others have broad, straight channels."}
+
+## Road {.unlisted}
+
+![The first result for the winding river reappears in third place. Follow the pale road across the bottom right of the tile.](images/vision-language-models/highway.png){fig-alt="The query for a wide straight road through fields finds four Highway tiles and one AnnualCrop tile. The third is the top result for the winding river."}
+
+## Houses {.unlisted}
+
+![Look at the size of the roofs. Four of the five tiles are labelled Industrial. Only the last is labelled Residential.](images/vision-language-models/residential.png){fig-alt="The search for a neighbourhood of houses along streets returns four scenes with large bright roofs, followed by a residential area."}
+
+:::
+
+The model has given you a **shortlist**. You can inspect a few candidates and change your wording without retraining anything. In this chapter you’ll build that search, compare two models and decide what makes a result relevant.
+
+[Open the image search lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/vision-language-models.ipynb){.btn .btn-primary .mb-2}
+
+Basic Python and tensors are enough. A CPU works. A fresh run downloads about 1.31 GB of images and model weights plus packages. Run all cells once, then edit **Try your own search** to ask a new question.
+
+## What can a tile tell us?
+
+We’re back at [EuroSAT](classification.qmd) [@helber2019]. Each image is a 64 × 64 pixel Sentinel-2 tile in red, green and blue. At 10 metres per pixel you can see about 640 metres across. That can be enough to see a bend in a river. A narrow stream under trees might be invisible.
+
+In classification, we held up one tile and asked which of ten labels fitted it. In **text-to-image retrieval**, we hold the words fixed and rank the tiles. You can type a phrase the dataset creators never used. The output is an ordered list of existing images. To trace the river within an image you’d still need a [water mask](data-fusion.qmd).
+
+The lab takes the same 100 images per class used for training in the first classification notebook. Here all 1,000 form the **gallery**, the collection we search. Neither model trains on them in this lab. The encoders see pixels and text. We keep the filenames, which give away the labels, for looking up the results afterwards.
+
+How good is a random shortlist? There are 100 River tiles among 1,000. Pick ten at random and you’d expect **one River tile** on average. The baseline depends on what’s in the archive. If you search a region with very little water, even one match might be a useful result.
+
+## How do words and images meet?
+
+In the [foundation models lab](foundation-models.qmd#can-we-find-similar-fields-without-fitting-a-classifier) we started with a field and looked for other fields with similar embeddings. What if you have no example image?
+
+A **vision-language model** connects images and text. CLIP stands for *Contrastive Language–Image Pre-training* [@radford2021clip]. One encoder turns a picture into a vector. A second turns a phrase into a vector in the same space.
+
+Imagine a training batch containing a picture of a river and a picture of a warehouse, each with a caption. The model scores all four pairings. Training encourages each image to score its own caption above the other one, and each caption to pick out its image. This is **contrastive learning**. At search time the two encoders can work separately.
+
+We’ll try two sets of pretrained weights.
+
+- **OpenAI CLIP** learnt from a broad collection of images and text from the web.
+- **RemoteCLIP** adapted CLIP to overhead imagery. Its authors expanded the available captions by turning annotations such as bounding boxes and masks into descriptions [@liu2024remoteclip].
+
+Both use a ViT-B/32 vision transformer. Would you expect the specialist model to win? Consider how different a detailed aerial view of an airport looks from a small patch of Sentinel-2 imagery.
+
+## Build an index, then ask a question
+
+### Encode the gallery once
+
+Follow **Encode each image once per model** in the notebook. OpenCLIP resizes a tile to 224 × 224 pixels and normalises its three channels. The transformer reads a grid of 7 × 7 patches of 32 × 32 pixels. Enlarging the tile to fit the model adds no new ground detail.
+
+A batch of 32 images has shape `[32, 3, 224, 224]`. The image encoder returns `[32, 512]`, one vector per tile. Stack the batches to get an **index** with 1,000 rows and 512 columns. Keep the original image path beside each row.
+
+The vectors use about 2 MB per model in 32-bit floating point. Keep the two indexes separate. The models have the same vector length but learnt different coordinates. A RemoteCLIP query needs the RemoteCLIP image index.
+
+### Encode just the new words
+
+Try this after the notebook builds the indexes. The tokenizer converts the phrase into a row of token IDs padded to 77 positions. The text encoder turns that row into a single 512-dimensional vector.
+
+```python
+key = "RemoteCLIP"
+phrase = "a winding river through green fields"
+ids = tokens[key]([phrase]).to(device)
+
+with torch.inference_mode():
+    text = models[key].encode_text(ids, normalize=True).cpu()
+    similarity = text @ index[key].T        # [1, 512] @ [512, 1000]
+    best = similarity[0].argsort(descending=True)[:5]
+
+for i in best.tolist():
+    print(paths[i], round(similarity[0, i].item(), 3))
+```
+
+Both encoders return vectors scaled to length one. Their dot product is **cosine similarity**. A higher score puts a tile earlier in this list. The first result, `Highway_642.jpg`, scored 0.287. You can’t read that as a 28.7% chance of finding a river. Even a query for a feature absent from the archive will produce a first result.
+
+## Does saying “satellite image” help?
+
+Keep the collection fixed and try **a satellite image of a river** with both models.
+
+![Read across each row. CLIP finds three River tiles in its first five. RemoteCLIP finds five. The first CLIP result has the largest score in the figure, yet it’s labelled HerbaceousVegetation.](images/vision-language-models/comparison.png){fig-alt="Two rows of five ranked images. CLIP starts with brown vegetation at 0.355, followed by a river, pasture and two rivers. RemoteCLIP starts with a river at 0.306 and returns four more rivers."}
+
+The first CLIP result scores 0.355, higher than any of the five RemoteCLIP results. The models have different score distributions. Compare them by **what they retrieve**.
+
+Suppose you can inspect ten tiles. **Precision at ten** (P@10) is the number of relevant tiles in those ten divided by ten. For now, call a result relevant if its EuroSAT label matches the class we asked for.
+
+| Query | CLIP | RemoteCLIP |
+|---|---:|---:|
+| river | 10/10 | 10/10 |
+| a satellite image of a river | 5/10 | 10/10 |
+| a winding river through green fields | 3/10 | 6/10 |
+
+Adding the viewpoint cost CLIP five matches and made no difference to RemoteCLIP’s count. The last query changes what we want. A wide straight river can earn full credit under the label rule and still be useless to the person choosing the picture.
+
+### Look beyond the first page
+
+For “river”, both models found ten matches. What if you need to find as many of the 100 River tiles as possible?
+
+**Average precision** (AP) rewards finding relevant tiles early throughout the ranking. Work down the list. Every time you find a match, record the fraction of matches so far. Average those fractions over all 100 matches.
+
+For “river”, CLIP scored **0.634** and RemoteCLIP **0.742**. The identical first-page counts hid a difference further down the list.
+
+### Check all ten classes
+
+We wrote three prompts per class. **Name** uses a short phrase such as “industrial area”. **Satellite** puts it into a sentence about the viewpoint. **Description** names visible features such as “large white warehouse roofs and paved yards”.
+
+![Each cell counts matching labels among ten results. Compare the Forest row with the River row, then see what happens when both models get a description of warehouse roofs.](images/vision-language-models/matches.png){fig-alt="Grids of match counts by class and prompt. For the satellite prompt CLIP finds ten forest tiles and five rivers. RemoteCLIP finds zero forest tiles and ten rivers. Both find ten industrial tiles from the description."}
+
+For “a satellite image of a forest”, RemoteCLIP found **zero** Forest tiles in the first ten. CLIP found ten. For industrial areas, describing roofs and yards raised the count from six to ten for **both** models compared with the short name.
+
+Average each column over the ten classes to give each query equal weight. The last column averages AP in the same way.
+
+| Model | Prompt | Mean P@10 | Mean AP |
+|---|---|---:|---:|
+| CLIP | Name | 0.60 | 0.399 |
+| CLIP | Satellite | 0.57 | 0.330 |
+| CLIP | Description | 0.54 | 0.399 |
+| RemoteCLIP | Name | 0.52 | 0.346 |
+| RemoteCLIP | Satellite | 0.46 | 0.324 |
+| RemoteCLIP | Description | 0.44 | 0.337 |
+
+For a general first pass through **this collection**, start with CLIP and short names. For the river search, try RemoteCLIP with “river” and check the bends and banks by eye. Picking a model from a single successful screenshot would have missed the difference.
+
+## Search your own archive
+
+In **Try your own search**, type “a town beside a river”. Switch models and rerun just that cell. It saves five paths and scores in `shortlist.csv`. Which tiles show both features? Can you see that the town is beside the water? A single land-cover label can’t settle either question.
+
+For your own imagery, make three decisions before you scale up.
+
+1. **Choose the view.** Tile a large scene so the feature and its surroundings fit. Keep the acquisition date, footprint and source ID with each vector. Filter by date and location using that metadata. A picture alone may give no clue which year it was taken.
+2. **Define a useful result.** Write a rule such as “a bend with cultivated fields visible on both banks”. Pool the results from both models, remove duplicates and hide the model names. Have a reviewer judge each candidate against the same rule. Report precision for the number you can afford to inspect. Judging only a shortlist leaves the number of missed matches unknown.
+3. **Test somewhere new.** Tune wording on a development region. Freeze the queries and evaluate on [separate places or dates](dataset-creation.qmd). Neighbouring tiles can look nearly identical. The gallery here has no spatial holdout, and we can’t rule out overlap with pretraining data.
+
+## Check your ranking
+
+Two searches of a tiny gallery each find both relevant images in the first four. Search A finds them at ranks 1 and 4. Search B finds them at ranks 2 and 3. Which would you prefer if you could open only one result? Which has higher AP?
+
+::: {.callout-note collapse="true"}
+## Check your answer
+
+Both have precision at four of $2/4$. Only A gives you a match on the first click.
+
+- A has AP $(1/1 + 2/4)/2 = 0.75$.
+- B has AP $(1/2 + 2/3)/2 \approx 0.58$.
+
+A gives you the better first click even though you wait longer for its second match. If you needed both matches as soon as possible, B would finish first.
+:::
+
+## Further reading
+
+- The [CLIP paper](https://proceedings.mlr.press/v139/radford21a.html) explains the paired training objective and experiments with prompt wording. [OpenCLIP](https://github.com/mlfoundations/open_clip) supplies the encoders and transforms in this lab.
+- The [RemoteCLIP retrieval script](https://github.com/ChenDelong1999/RemoteCLIP/blob/a6a4787507e441f444c20404c90dd18520a8960d/retrieval.py) uses paired captions and images. It asks whether at least one correct match appears in the first few results. Our label-based precision answers a different question.
+- For imagery beyond RGB, [Llama3-MS-CLIP](https://github.com/IBM/MS-CLIP) extends the image encoder to handle multispectral inputs. The [techniques collection](https://github.com/satellite-image-deep-learning/techniques#large-vision--language-models-llms--lvms) links to both projects. We haven’t reproduced the multispectral evaluation.
+
+## Run notes and credits
+
+On an Apple M1 Pro CPU the notebook took 2 minutes 49 seconds including the image and weight downloads, with PyTorch and torchvision already installed. With packages and downloads cached it took 39 seconds. Building both indexes took about 19 seconds. Fresh Colab timing and independent review are pending.
+
+Contains modified Copernicus Sentinel data from EuroSAT by Patrick Helber and colleagues, distributed under the [EuroSAT licence](images/classification/EuroSAT-LICENSE.txt). See the [image credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/vision-language-models/ATTRIBUTION.md) and [run notes](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#vision-language-models-evidence). AI assisted with research, writing, code and figures.
+
+## References

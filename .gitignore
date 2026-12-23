@@ -261,3 +261,6 @@ registration-rgb.tif
 registration-sar.tif
 registration-sar.tif.msk
 registration-figures/
+
+# Vision-language models lab
+search-results/

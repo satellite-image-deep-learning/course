@@ -98,6 +98,8 @@ The top match is spring barley. The next is maize. Both score above 0.98. A scor
 
 This illustration searches the entire training pool. For the label-budget experiment, only the selected labelled examples can vote.
 
+If you have a description instead of an example field, the [vision-language models chapter](vision-language-models.qmd) shows how to search with words.
+
 ## How far do ten labels per crop go?
 
 In **Spend a label budget** we shuffle the training pool within each class, then take the first 1, 5, 10, 25 or 50 fields. With ten per class, each method sees the same 60 examples. When we increase the budget we keep those 60 and add more. We repeat the shuffle with five seeds.
