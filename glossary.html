@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./prediction.html" rel="prev">
+<link href="./uncertainty.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-6fa4fa7202f0af99ea37bdd827a28ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-577335f8c319f312633e425c28eaeeed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -493,6 +493,12 @@ window.Quarto = {
  <span class="menu-text">20. Prediction and post-processing</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">21. Uncertainty and calibration</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -574,6 +580,16 @@ window.Quarto = {
 <p>Nearby or overlapping samples can share information across splits, making performance look too optimistic for deployment in a new region.</p>
 <p><strong>Accuracy</strong></p>
 <p>Correct predictions divided by all predictions. Overall accuracy gives frequent classes more influence.</p>
+<p><strong>Confidence</strong></p>
+<p>For a classifier that chooses one label, the largest predicted class probability. A model can assign high confidence to the wrong label.</p>
+<p><strong>Calibration</strong></p>
+<p>Agreement between predicted probabilities and observed frequencies. For a well-calibrated top prediction, about 80 in every 100 predictions with 80% confidence should be correct.</p>
+<p><strong>Temperature scaling</strong></p>
+<p>Dividing all of a classifier’s raw scores (logits) by one positive number before applying softmax. Fit that number on separate calibration data. It changes the probabilities while preserving the winning class.</p>
+<p><strong>Deep ensemble</strong></p>
+<p>Several independently trained networks whose predictions are combined. For classification we average their class probabilities. They can agree on the same mistake.</p>
+<p><strong>Selective classification</strong></p>
+<p>Accept some predictions and defer the rest. Coverage is the fraction accepted. Selective risk here is the fraction of accepted predictions that are wrong.</p>
 <p><strong>Confusion matrix</strong></p>
 <p>Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.</p>
 </section>
@@ -1283,8 +1299,8 @@ window.Quarto = {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="20. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">20. Prediction and post-processing</span>
+      <a href="./uncertainty.html" class="pagination-link" aria-label="21. Uncertainty and calibration">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">21. Uncertainty and calibration</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

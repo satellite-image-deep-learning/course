@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Which predictions need a second look? – Deep learning with satellite &amp; aerial imagery</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./glossary.html" rel="next">
+<link href="./prediction.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-00ba1a9666ba955722096b236ed3bf12.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-564e2c9d4286251a81516f4b7c56606d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./uncertainty.html">21. Uncertainty and calibration</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">From images to maps</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Classification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Semantic segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./change-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Change detection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Counting and measuring</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object-detection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Object detection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./instance-segmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Instance segmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Pixelwise regression</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Time series and embeddings</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./foundation-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Foundation models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./active-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Active learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vision-language-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Vision-language models</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Radar and optical imagery</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Radar (SAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Data fusion</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Image quality</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./clouds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Clouds and shadows</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cloud-removal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Cloud removal</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Super-resolution</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Working on your own project</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Dataset creation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17. Image preprocessing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18. Image registration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19. Data augmentation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">20. Prediction and post-processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./uncertainty.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">21. Uncertainty and calibration</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#does-95-confidence-mean-95-correct" id="toc-does-95-confidence-mean-95-correct" class="nav-link active" data-scroll-target="#does-95-confidence-mean-95-correct">Does 95% confidence mean 95% correct?</a></li>
+  <li><a href="#keep-the-calibration-tiles-separate" id="toc-keep-the-calibration-tiles-separate" class="nav-link" data-scroll-target="#keep-the-calibration-tiles-separate">Keep the calibration tiles separate</a></li>
+  <li><a href="#change-confidence-without-changing-the-class" id="toc-change-confidence-without-changing-the-class" class="nav-link" data-scroll-target="#change-confidence-without-changing-the-class">Change confidence without changing the class</a></li>
+  <li><a href="#reliability" id="toc-reliability" class="nav-link" data-scroll-target="#reliability">Read a reliability diagram</a>
+  <ul class="collapse">
+  <li><a href="#follow-the-same-277-tiles" id="toc-follow-the-same-277-tiles" class="nav-link" data-scroll-target="#follow-the-same-277-tiles">Follow the same 277 tiles</a></li>
+  </ul></li>
+  <li><a href="#can-three-networks-tell-us-more" id="toc-can-three-networks-tell-us-more" class="nav-link" data-scroll-target="#can-three-networks-tell-us-more">Can three networks tell us more?</a>
+  <ul class="collapse">
+  <li><a href="#results-on-the-original-images" id="toc-results-on-the-original-images" class="nav-link" data-scroll-target="#results-on-the-original-images">Results on the original images</a></li>
+  </ul></li>
+  <li><a href="#shift" id="toc-shift" class="nav-link" data-scroll-target="#shift">What if the next batch looks different?</a></li>
+  <li><a href="#review" id="toc-review" class="nav-link" data-scroll-target="#review">Which 400 would you check?</a></li>
+  <li><a href="#what-can-you-tell-the-person-using-the-map" id="toc-what-can-you-tell-the-person-using-the-map" class="nav-link" data-scroll-target="#what-can-you-tell-the-person-using-the-map">What can you tell the person using the map?</a></li>
+  <li><a href="#exercise-with-half-the-review-time" id="toc-exercise-with-half-the-review-time" class="nav-link" data-scroll-target="#exercise-with-half-the-review-time">Exercise with half the review time</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#run-notes-and-credits" id="toc-run-notes-and-credits" class="nav-link" data-scroll-target="#run-notes-and-credits">Run notes and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./dataset-creation.html">Working on your own project</a></li><li class="breadcrumb-item"><a href="./uncertainty.html">21. Uncertainty and calibration</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Which predictions need a second look?</h1>
+<p class="subtitle lead">Uncertainty and calibration for Sentinel-2 land-cover classification</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Your team has classified 2,000 Sentinel-2 image tiles. There’s time to check 400 before handing over the map. If you check the least confident predictions first, what might you miss?</p>
+<p>We trained three copies of the <a href="./classification.html">convolutional neural network from chapter 1</a> on the same EuroSAT images. Each copy started with different random weights and saw the images in a different order. <strong>All three networks looked at every tile</strong> in the figure.</p>
+<p>Each network gives ten probabilities, one for each land-cover class. We average the three probabilities for each class. This combination is called an <strong>ensemble</strong>. The class with the highest average wins, and that average is the <strong>confidence</strong> printed above the tile.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/tiles.png" class="img-fluid figure-img" alt="Left, SeaLake at 95.3% matches the reference. Middle, Residential at 95.2% conflicts with HerbaceousVegetation. Right, AnnualCrop at 25.3% matches the reference." width="1517" height="580"></p>
+<figcaption>Each column shows a different tile. Compare the ensemble’s prediction above each image with the EuroSAT reference label below it.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Left — confident and correct.</strong> The ensemble gives SeaLake 95.3%. EuroSAT agrees.</li>
+<li><strong>Middle — confident and wrong.</strong> All three networks favour Residential. The ensemble gives it 95.2%, but EuroSAT labels the tile HerbaceousVegetation.</li>
+<li><strong>Right — uncertain and correct.</strong> AnnualCrop wins with just 25.3%. The other classes share the remaining 74.7%. This tile was first in the review queue, yet the prediction matches the reference.</li>
+</ul>
+<p>The queue would send you the right-hand tile and let the middle one through. We’ll count disagreements with EuroSAT as errors. To settle a disputed label in practice, you might need a sharper image or a view from another season.</p>
+<p><a href="https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/uncertainty.ipynb" class="btn btn-primary mb-2">Open the uncertainty and calibration lab in Colab</a></p>
+<p>You’ll need basic Python and familiarity with <a href="./classification.html">image classification</a>. The notebook runs on CPU or GPU and downloads about 95 MB plus packages. It trains its own models.</p>
+<section id="does-95-confidence-mean-95-correct" class="level2">
+<h2 class="anchored" data-anchor-id="does-95-confidence-mean-95-correct">Does 95% confidence mean 95% correct?</h2>
+<p>The <strong>95.2%</strong> above the middle tile comes entirely from the networks. They can produce that score before anyone checks a reference label. Once we look up the label, we learn that this prediction was wrong. Can we conclude that the ensemble is poorly calibrated?</p>
+<p>To check <strong>calibration</strong>, look at many predictions with similar scores. If the ensemble is well calibrated, about 95 out of every 100 predictions scored near 95% should match their labels. A few confident mistakes are exactly what we’d expect.</p>
+<p>In the test set, 70 tiles received ensemble scores of at least 95% but less than 96%. Their mean confidence was <strong>95.6%</strong>. How many would you expect to be right?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/ensemble.svg" class="img-fluid figure-img" style="aspect-ratio: auto 900 / 390;width:100.0%" alt="The networks give Residential 95.0%, 94.7% and 95.9%, averaging 95.2% on one misclassified tile. Among 70 predictions in the same score range, 68 match their labels and two are wrong." loading="lazy"></p>
+<figcaption>On the left, average the three scores for Residential on the middle tile. On the right, each mark represents one tile in the group, regardless of its predicted class. The middle tile accounts for one of the two crosses.</figcaption>
+</figure>
+</div>
+<p>At 95.6% confidence we’d expect about <strong>67 of 70</strong> to be right. We observed <strong>68 of 70 (97.1%)</strong>. One more mistake would shift the observed accuracy by about 1.4 percentage points. That’s a small sample to judge a difference this size.</p>
+<p>The 97.1% tells us how often the ensemble was right in this group. It doesn’t give us a hidden “true confidence” for the middle tile.</p>
+<p>We’ll use the labels to answer three questions.</p>
+<ul>
+<li><strong>Accuracy.</strong> How many predictions are correct overall?</li>
+<li><strong>Calibration.</strong> How closely do the scores match the fraction correct at each confidence level?</li>
+<li><strong>Ranking.</strong> How many errors can we find with our 400 reviews?</li>
+</ul>
+<p>A model that always reports 75% confidence and gets 75% right would pass the overall calibration check. Its identical scores would give us no way to prioritise the queue.</p>
+</section>
+<section id="keep-the-calibration-tiles-separate" class="level2">
+<h2 class="anchored" data-anchor-id="keep-the-calibration-tiles-separate">Keep the calibration tiles separate</h2>
+<p>We return to EuroSAT <span class="citation" data-cites="helber2019">(<a href="#ref-helber2019" role="doc-biblioref">Helber et al. 2019</a>)</span>. Each red, green and blue (RGB) image covers roughly 640 m by 640 m at 10 m sampling. EuroSAT assigns one of ten labels to the whole tile. A road through a field can give the model evidence for several classes.</p>
+<p>The lab samples the same number of tiles from each class in each split. The <strong>calibration set</strong> is a separate validation set reserved for adjusting probabilities after training.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Split</th>
+<th style="text-align: right;">Tiles per class</th>
+<th style="text-align: right;">Total</th>
+<th>What can we learn from it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1,000</td>
+<td>The weights of each network</td>
+</tr>
+<tr class="even">
+<td>Calibration</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">1,500</td>
+<td>One number to adjust confidence</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">2,000</td>
+<td>How the frozen models and review rule perform</td>
+</tr>
+</tbody>
+</table>
+<p>The training tiles match the first lab in chapter 1. Here we take the final weights after 30 epochs, leaving the calibration labels untouched during training. Always predicting one class gives 200 correct answers out of 2,000.</p>
+<p>The split keeps filenames apart. Nearby tiles can still share fields, towns or acquisition conditions. The class balance in your district may also differ. For a new mapping area, <a href="./dataset-creation.html#splits">hold out entire places and dates</a> and reserve representative labels for calibration and evaluation.</p>
+</section>
+<section id="change-confidence-without-changing-the-class" class="level2">
+<h2 class="anchored" data-anchor-id="change-confidence-without-changing-the-class">Change confidence without changing the class</h2>
+<p>For this experiment we’ll use <strong>just the first network</strong>. We’ll compare its original scores with scores adjusted using the calibration set. The ensemble in the opening figure is a separate comparison and uses all three networks’ original probabilities.</p>
+<p>A batch of 64 images has shape <code>[64, 3, 64, 64]</code>. The network returns <code>[64, 10]</code>, one raw score or <strong>logit</strong> per class. Softmax turns each row into probabilities that sum to one. The largest probability is our <strong>confidence</strong>.</p>
+<p><strong>Temperature scaling</strong> divides each logit by the same positive number <span class="math inline">\(T\)</span> before softmax <span class="citation" data-cites="guo2017calibration">(<a href="#ref-guo2017calibration" role="doc-biblioref">Guo et al. 2017</a>)</span>. A temperature above one pulls probabilities towards an even spread. Below one, the leading class gets more probability. The largest logit stays the largest.</p>
+<p>In the notebook, <code>z_cal</code> holds all 1,500 rows of calibration logits from the first network. Try 376 temperatures from 0.25 to 4, including the original setting of 1.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> torch.linspace(<span class="fl">0.25</span>, <span class="dv">4</span>, <span class="dv">376</span>, dtype<span class="op">=</span>torch.float64)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>losses <span class="op">=</span> torch.stack([F.cross_entropy(z_cal <span class="op">/</span> t, cal_y) <span class="cf">for</span> t <span class="kw">in</span> grid])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> grid[losses.argmin()].item()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The loss is the average <strong>negative log likelihood (NLL)</strong>. For each tile take the negative natural logarithm of the probability given to the reference class. Giving the correct class 0.9 costs about 0.11. Giving it 0.01 costs 4.61. A confident mistake can be expensive.</p>
+<p>The lowest calibration loss occurred at <strong><span class="math inline">\(T = 0.86\)</span></strong>. On the first calibration tile the probability for Forest rose from 47.68% to 52.98%. Forest won both times. The new score is a <strong>calibrated estimate</strong>. We fitted a rule using labelled examples, but we still need to check how well it works on fresh images. Freeze <span class="math inline">\(T\)</span> before looking at the test tiles.</p>
+</section>
+<section id="reliability" class="level2">
+<h2 class="anchored" data-anchor-id="reliability">Read a reliability diagram</h2>
+<p>Group the predictions into ten confidence intervals of equal width. For each non-empty group, plot its mean confidence horizontally and the fraction correct vertically. A point below the diagonal means the classifier was overconfident.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/reliability.png" class="img-fluid figure-img" alt="On original tiles the scaled classifier follows the calibration diagonal closely. With reduced detail the scaled group near 85% confidence falls to 29% correct. Both curves lie well below the diagonal at high confidence." loading="lazy" width="1517" height="647"></p>
+<figcaption>Start with the orange squares on the left. The square near 85% sits close to the diagonal. Now find the same confidence range on the right. Larger markers represent more tiles.</figcaption>
+</figure>
+</div>
+<section id="follow-the-same-277-tiles" class="level3">
+<h3 class="anchored" data-anchor-id="follow-the-same-277-tiles">Follow the same 277 tiles</h3>
+<p>Take the orange square near 85% on the left. It represents the 277 test tiles whose <strong>adjusted</strong> scores were at least 80% and below 90%. Keep those exact tiles together and look up what the network originally said.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/calibration.svg" class="img-fluid figure-img" style="aspect-ratio: auto 900 / 365;width:100.0%" alt="On the same 277 tiles, mean confidence rises from 79.98% before scaling to 85.41% afterwards. Accuracy stays at 85.20%. The gap shrinks from 5.22 percentage points to 0.21." loading="lazy"></p>
+<figcaption>The dashed line marks the accuracy measured from the EuroSAT labels. Follow the blue circle and orange square to see how far each estimate sits from that line.</figcaption>
+</figure>
+</div>
+<p>The network got <strong>236 of 277 right both times</strong> (85.20%). With <span class="math inline">\(T = 0.86\)</span>, its mean confidence rose from 79.98% to 85.41%. Scaling brought the estimate closer to the measured accuracy without changing a single predicted label.</p>
+<p>Why doesn’t the blue point near 85% in the reliability diagram show the same result? The diagram groups tiles by each method’s own scores. As scores change, tiles can move into a different interval. Here we kept the group fixed.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check these numbers in the notebook
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run this after the lab creates <code>clean</code> and <code>y</code>. Use the same filter for all three measurements. Your training run may give slightly different numbers.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>original, prediction <span class="op">=</span> clean[<span class="st">"Single"</span>].<span class="bu">max</span>(<span class="dv">1</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>adjusted <span class="op">=</span> clean[<span class="st">"Scaled"</span>].amax(<span class="dv">1</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> (adjusted <span class="op">&gt;=</span> <span class="fl">0.8</span>) <span class="op">&amp;</span> (adjusted <span class="op">&lt;</span> <span class="fl">0.9</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>correct <span class="op">=</span> prediction[group] <span class="op">==</span> y[group]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Original confidence </span><span class="sc">{</span>original[group]<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Adjusted confidence </span><span class="sc">{</span>adjusted[group]<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Observed accuracy </span><span class="sc">{</span>correct<span class="sc">.</span>double()<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss"> (</span><span class="sc">{</span>correct<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>group<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>A good match in one group can hide a larger gap elsewhere. In the 50–60% interval only 103 of 218 scaled predictions were correct (47.25%) against 54.73% mean confidence.</p>
+<p><strong>Expected calibration error (ECE)</strong> summarises those gaps. Take each absolute gap in percentage points, multiply by the fraction of test tiles in that group and add the results. The 80–90% group contributes about <span class="math inline">\(0.21 \times 277 / 2000 = 0.03\)</span> points. Bin boundaries matter. A single average can also hide poor results for a small class.</p>
+</section>
+</section>
+<section id="can-three-networks-tell-us-more" class="level2">
+<h2 class="anchored" data-anchor-id="can-three-networks-tell-us-more">Can three networks tell us more?</h2>
+<p>Some images are ambiguous even to an experienced interpreter. We call uncertainty from the observations or labels <strong>aleatoric</strong>. Other uncertainty comes from what the model has yet to learn. We call that <strong>epistemic</strong>. Better training coverage can help with the second. Finer imagery might help with the first.</p>
+<p>Now return to the <strong>deep ensemble</strong> from the opening figure <span class="citation" data-cites="lakshminarayanan2017">(<a href="#ref-lakshminarayanan2017" role="doc-biblioref">Lakshminarayanan et al. 2017</a>)</span>. The notebook stacks the original probabilities into <code>[3, 2000, 10]</code> for three networks, 2,000 tiles and ten classes. It takes <code>members.mean(0)</code> to give a probability for each class on each tile. A strong preference from one network can outweigh two narrow votes.</p>
+<p>Look again at the rightmost opening tile. Two networks voted for Pasture. The average probability favoured AnnualCrop. On 264 tiles where the three votes differed, the ensemble made 149 errors. Even when all three agreed, it made <strong>290 errors in 1,736 tiles</strong>. Disagreement is a useful clue. Shared training data can leave all three models with the same blind spot. These votes cannot cleanly separate the two sources of uncertainty.</p>
+<section id="results-on-the-original-images" class="level3">
+<h3 class="anchored" data-anchor-id="results-on-the-original-images">Results on the original images</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Correct / 2,000</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Mean confidence</th>
+<th style="text-align: right;">ECE (points)</th>
+<th style="text-align: right;">NLL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single network</td>
+<td style="text-align: right;">1,544</td>
+<td style="text-align: right;">77.20%</td>
+<td style="text-align: right;">74.09%</td>
+<td style="text-align: right;">3.82</td>
+<td style="text-align: right;">0.6360</td>
+</tr>
+<tr class="even">
+<td>Same network, scaled</td>
+<td style="text-align: right;">1,544</td>
+<td style="text-align: right;">77.20%</td>
+<td style="text-align: right;">77.78%</td>
+<td style="text-align: right;"><strong>1.86</strong></td>
+<td style="text-align: right;">0.6292</td>
+</tr>
+<tr class="odd">
+<td>Three-network ensemble</td>
+<td style="text-align: right;"><strong>1,561</strong></td>
+<td style="text-align: right;"><strong>78.05%</strong></td>
+<td style="text-align: right;">73.95%</td>
+<td style="text-align: right;">4.32</td>
+<td style="text-align: right;"><strong>0.6193</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Scaling gave the closest agreement across bins. The ensemble got 17 more labels right and had the lowest NLL. It was also underconfident on average. Which result matters depends on what you plan to do with the scores.</p>
+<p>Try the notebook’s per-class check. Among scaled predictions with at least 90% confidence, <strong>153 of 156</strong> Residential calls were correct. Only <strong>17 of 21</strong> River calls were correct. That’s a reason to collect more river examples before promising a client 90% accuracy for river predictions.</p>
+</section>
+</section>
+<section id="shift" class="level2">
+<h2 class="anchored" data-anchor-id="shift">What if the next batch looks different?</h2>
+<p>Average each 4 × 4 block of pixels, then resize the resulting 16 × 16 image back to 64 × 64 with bilinear interpolation. We keep the labels, weights and temperature fixed. This isolates one change in the input distribution, a loss of fine detail <span class="citation" data-cites="ovadia2019">(<a href="#ref-ovadia2019" role="doc-biblioref">Ovadia et al. 2019</a>)</span>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/detail.png" class="img-fluid figure-img" style="aspect-ratio: auto 1055 / 595;width:78.0%" alt="The original tile is correctly classified as HerbaceousVegetation with 52.7% confidence. The smoothed tile is classified as AnnualCrop with 99.3% confidence." loading="lazy"></p>
+<figcaption>Follow the pale diagonal line in the upper right. As it fades, the ensemble switches from the reference class to an almost certain wrong answer. This is the most confident error among the tiles it previously got right.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method on reduced detail</th>
+<th style="text-align: right;">Correct / 2,000</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Mean confidence</th>
+<th style="text-align: right;">ECE (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single network</td>
+<td style="text-align: right;">712</td>
+<td style="text-align: right;">35.60%</td>
+<td style="text-align: right;">72.03%</td>
+<td style="text-align: right;">36.43</td>
+</tr>
+<tr class="even">
+<td>Same network, scaled</td>
+<td style="text-align: right;">712</td>
+<td style="text-align: right;">35.60%</td>
+<td style="text-align: right;">76.13%</td>
+<td style="text-align: right;">40.56</td>
+</tr>
+<tr class="odd">
+<td>Three-network ensemble</td>
+<td style="text-align: right;">687</td>
+<td style="text-align: right;">34.35%</td>
+<td style="text-align: right;">73.28%</td>
+<td style="text-align: right;">38.93</td>
+</tr>
+</tbody>
+</table>
+<p>Return to the <a href="#reliability">right panel</a>. At 80–90% confidence the scaled model now got <strong>92 of 322</strong> correct (28.57%). Even at or above the 90% threshold, only <strong>425 of 685</strong> agreed with the labels. The groups contain different tiles because the scores changed.</p>
+<p>The temperature learned on the originals sharpened predictions that were already overconfident on the new inputs. Check the <a href="./image-preprocessing.html">image preparation steps</a> before changing the temperature. A different resampling method, season or sensor deserves a fresh audit. This artificial test tells us only about the specific change we made.</p>
+</section>
+<section id="review" class="level2">
+<h2 class="anchored" data-anchor-id="review">Which 400 would you check?</h2>
+<p>Sort each model’s predictions from most to least confident. Accept the first 1,600 automatically and set aside 400 for inspection. This is <strong>selective classification</strong> <span class="citation" data-cites="geifman2017">(<a href="#ref-geifman2017" role="doc-biblioref">Geifman and El-Yaniv 2017</a>)</span>. <strong>Coverage</strong> is the share accepted, here 1,600 / 2,000 or 80%. <strong>Risk</strong> is the error rate among the accepted predictions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/uncertainty/risk.png" class="img-fluid figure-img" alt="At 80% coverage the ensemble has 13.2% error on the original tiles and 61% error on reduced detail. All three methods exceed 59% error on reduced detail at that coverage." loading="lazy" width="1517" height="602"></p>
+<figcaption>Read the dotted line at 80% coverage. Moving left means paying for more reviews. The single and scaled curves almost overlap. On the right, even the most confident fifth contains many errors.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Original tiles</th>
+<th style="text-align: right;">Total errors</th>
+<th style="text-align: right;">Errors sent for review</th>
+<th style="text-align: right;">Errors left in 1,600</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single network</td>
+<td style="text-align: right;">456</td>
+<td style="text-align: right;">229</td>
+<td style="text-align: right;">227</td>
+</tr>
+<tr class="even">
+<td>Same network, scaled</td>
+<td style="text-align: right;">456</td>
+<td style="text-align: right;">226</td>
+<td style="text-align: right;">230</td>
+</tr>
+<tr class="odd">
+<td>Three-network ensemble</td>
+<td style="text-align: right;">439</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;"><strong>211</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Scaling preserves the winning class <strong>within a tile</strong>. It can still change the order <strong>between tiles</strong> because probability shifts depend on all ten logits. Better calibration did little for this queue.</p>
+<p>A random sample of 400 would contain about <span class="math inline">\(439 \times 400 / 2000 = 87.8\)</span> ensemble errors on average. The ensemble’s queue contains <strong>228 of the 439 errors</strong>. The remaining 211 errors among 1,600 accepted tiles give a risk of <strong>13.2%</strong>. We haven’t measured how many flagged errors a person could resolve.</p>
+<p>The lab writes <code>uncertainty-results/review.csv</code> with the test index, prediction, confidence and votes. Look up each index in <code>test_x</code>. EuroSAT filenames reveal the answer, so we leave them out. In <a href="./active-learning.html">active learning</a> the aim was to improve a future model. Here we’re checking a batch for delivery.</p>
+<p>Would you deliver the reduced-detail batch? At the same budget the ensemble left <strong>976 errors in 1,600 accepted predictions</strong>. I’d pause delivery, investigate the imagery and check a representative sample, including confident predictions. Reviewing only low scores would tell us little about errors among the tiles we let through.</p>
+</section>
+<section id="what-can-you-tell-the-person-using-the-map" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-you-tell-the-person-using-the-map">What can you tell the person using the map?</h2>
+<p>For the first network, the 80–90% group averaged about 85% confidence after scaling. On the original images, <strong>236 of 277</strong> predictions in that range were correct. On the reduced-detail images, only <strong>92 of 322</strong> were correct. The scores looked much the same. The evidence for trusting them changed.</p>
+<p>When you report a confidence score, say how you checked it, which images you checked it on and how many predictions agreed with the reference labels. That gives the reader a reason to trust the score and a way to recognise when they need fresh evidence.</p>
+</section>
+<section id="exercise-with-half-the-review-time" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-with-half-the-review-time">Exercise with half the review time</h2>
+<p>Your team can now inspect only 200 tiles. You want fewer than 15% errors among those accepted automatically. How many errors can remain? Run <code>review(clean["Ensemble"], y, 200)</code> to check the decision.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check your answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>You accept 1,800 tiles. Exactly 15% would be 270 errors, so the limit is <strong>269</strong>. In this run, 119 of the 439 errors went to review, leaving <strong>320 / 1,800</strong> or 17.8%. The smaller budget misses the target.</p>
+<p>At 400 reviews the observed risk was below 15%. To set a policy, choose the budget or threshold with validation data and check it on an independent sample from the deployment area. Trying budgets on this test set makes it part of your design process.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/gpleiss/temperature_scaling/blob/ce1154ec7d5235eee046f28875c3dd8421f11d45/temperature_scaling.py#L23-L60">Guo and colleagues’ reference implementation</a> shows where temperature enters a network. The lab uses a short CPU grid search.</li>
+<li><a href="https://arxiv.org/abs/1612.01474">Deep ensembles</a> covers classification and regression. For a remote sensing application, <a href="https://github.com/langnico/GEDI-BDL">GEDI-BDL</a> estimates canopy height and its uncertainty from lidar waveforms. Consider how you’d evaluate an interval in metres in the <a href="./regression.html">canopy height chapter</a>.</li>
+<li><a href="https://arxiv.org/abs/1705.08500">Selective classification</a> goes further into choosing rejection thresholds with statistical guarantees. Here we report observed error rates at a fixed review budget.</li>
+</ul>
+</section>
+<section id="run-notes-and-credits" class="level2">
+<h2 class="anchored" data-anchor-id="run-notes-and-credits">Run notes and credits</h2>
+<p>The complete notebook ran in about two minutes on an Apple M1 Pro CPU including the 95 MB download, with packages installed. Different hardware and software can change training results. Independent Colab verification is pending. See the <a href="https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#uncertainty-and-calibration-evidence">run notes</a> for the split, versions and checks.</p>
+<p>Images from EuroSAT by Patrick Helber and colleagues contain modified Copernicus Sentinel data. See the <a href="images/classification/EuroSAT-LICENSE.txt">EuroSAT licence</a>. AI assisted with research, writing, code, tests and figures.</p>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-geifman2017" class="csl-entry" role="listitem">
+Geifman, Yonatan, and Ran El-Yaniv. 2017. <span>“Selective Classification for Deep Neural Networks.”</span> <em>Advances in Neural Information Processing Systems</em>. <a href="https://arxiv.org/abs/1705.08500">https://arxiv.org/abs/1705.08500</a>.
+</div>
+<div id="ref-guo2017calibration" class="csl-entry" role="listitem">
+Guo, Chuan, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. 2017. <span>“On Calibration of Modern Neural Networks.”</span> <em>Proceedings of the 34th International Conference on Machine Learning</em>, 1321–30. <a href="https://proceedings.mlr.press/v70/guo17a.html">https://proceedings.mlr.press/v70/guo17a.html</a>.
+</div>
+<div id="ref-helber2019" class="csl-entry" role="listitem">
+Helber, Patrick, Benjamin Bischke, Andreas Dengel, and Damian Borth. 2019. <span>“<span>EuroSAT</span>: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification.”</span> <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em> 12 (7): 2217–26. <a href="https://doi.org/10.1109/JSTARS.2019.2918242">https://doi.org/10.1109/JSTARS.2019.2918242</a>.
+</div>
+<div id="ref-lakshminarayanan2017" class="csl-entry" role="listitem">
+Lakshminarayanan, Balaji, Alexander Pritzel, and Charles Blundell. 2017. <span>“Simple and Scalable Predictive Uncertainty Estimation Using Deep Ensembles.”</span> <em>Advances in Neural Information Processing Systems</em>. <a href="https://arxiv.org/abs/1612.01474">https://arxiv.org/abs/1612.01474</a>.
+</div>
+<div id="ref-ovadia2019" class="csl-entry" role="listitem">
+Ovadia, Yaniv, Emily Fertig, Jie Ren, et al. 2019. <span>“Can You Trust Your Model’s Uncertainty? <span>E</span>valuating Predictive Uncertainty Under Dataset Shift.”</span> <em>Advances in Neural Information Processing Systems</em>. <a href="https://arxiv.org/abs/1906.02530">https://arxiv.org/abs/1906.02530</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+(() => {
+  // Keep Quarto's keyboard handling, switch state and saved theme preference.
+  const toggle = document.querySelector("#quarto-sidebar .quarto-color-scheme-toggle");
+  const header = document.getElementById("quarto-header");
+  if (!toggle || !header) return;
+
+  toggle.setAttribute("aria-label", "Dark mode");
+  toggle.innerHTML = `
+    <span class="bi-moon" aria-hidden="true"></span>
+    <span class="bi-sun" aria-hidden="true"></span>`;
+  const updateTitle = () => {
+    toggle.title = document.body.classList.contains("quarto-dark")
+      ? "Switch to light mode" : "Switch to dark mode";
+  };
+  updateTitle();
+  toggle.addEventListener("click", updateTitle);
+
+  // The centred desktop layout ends at the contents column, or the title on Welcome.
+  const desktop = window.matchMedia("(min-width: 992px)");
+  const corner = document.getElementById("TOC") || document.getElementById("title-block-header");
+  const placeToggle = () => (desktop.matches && corner ? corner : header).append(toggle);
+  placeToggle();
+  desktop.addEventListener("change", placeToggle);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./prediction.html" class="pagination-link" aria-label="20. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">20. Prediction and post-processing</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./glossary.html" class="pagination-link" aria-label="Glossary">
+        <span class="nav-page-text">Glossary</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

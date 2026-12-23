@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" font-family="system-ui, sans-serif" font-size="19" fill="#193449">
+  <title>One confident error among 70 predictions</title>
+  <desc>Three estimates for Residential average to 95.2% on the middle tile. Across 70 tiles with scores from 95% to below 96%, 68 match the labels. The two crosses represent the mistakes.</desc>
+  <defs>
+    <circle id="hit" r="9" fill="#08786e"/>
+    <g id="row">
+      <use href="#hit"/><use href="#hit" x="34"/><use href="#hit" x="68"/><use href="#hit" x="102"/>
+      <use href="#hit" x="136"/><use href="#hit" x="170"/><use href="#hit" x="204"/><use href="#hit" x="238"/>
+    </g>
+    <g id="ten">
+      <use href="#row"/><use href="#hit" x="272"/><use href="#hit" x="306"/>
+    </g>
+    <path id="miss" d="M-7-7 L7 7 M-7 7 L7-7" stroke="#ba481a" stroke-width="5" stroke-linecap="round"/>
+  </defs>
+
+  <rect width="900" height="390" fill="#f4f7fa" rx="12"/>
+  <path d="M450 25V365" stroke="#c5d3df" stroke-width="2"/>
+  <g font-size="25" font-weight="700">
+    <text x="28" y="44">One tile</text>
+    <text x="480" y="44">70 tiles</text>
+  </g>
+  <text x="28" y="78">Probability of Residential</text>
+  <text x="480" y="78">Scores from 95% to under 96%</text>
+
+  <!-- Average the three scores for the same class on the same tile. -->
+  <g fill="#dfebf6">
+    <rect x="28" y="106" width="201" height="44" rx="7"/>
+    <rect x="28" y="166" width="201" height="44" rx="7"/>
+    <rect x="28" y="226" width="201" height="44" rx="7"/>
+  </g>
+  <g font-size="18">
+    <text x="39" y="134">Network 1</text>
+    <text x="39" y="194">Network 2</text>
+    <text x="39" y="254">Network 3</text>
+  </g>
+  <g text-anchor="end" font-weight="700" fill="#215786">
+    <text x="218" y="135">95.0%</text>
+    <text x="218" y="195">94.7%</text>
+    <text x="218" y="255">95.9%</text>
+  </g>
+  <path d="M229 128H244Q254 128 254 138V238Q254 248 244 248H229 M229 188H279" stroke="#516a7e" stroke-width="2.5" fill="none"/>
+  <path d="M274 181L285 188L274 195Z" fill="#516a7e"/>
+  <rect x="287" y="144" width="135" height="88" rx="9" fill="#245688"/>
+  <g fill="#fff" text-anchor="middle">
+    <text x="354" y="174" font-size="18">Average</text>
+    <text x="354" y="211" font-size="31" font-weight="700">95.2%</text>
+  </g>
+  <use href="#miss" x="40" y="316"/>
+  <text x="62" y="323" font-weight="700" fill="#a53e13">Wrong on the middle tile</text>
+  <text x="28" y="357">EuroSAT labels it HerbaceousVegetation.</text>
+
+  <!-- Group by outcome for counting. Each mark represents one test tile. -->
+  <g transform="translate(522 113)">
+    <use href="#ten"/><use href="#ten" y="26"/><use href="#ten" y="52"/>
+    <use href="#ten" y="78"/><use href="#ten" y="104"/><use href="#ten" y="130"/>
+    <use href="#row" y="156"/><use href="#miss" x="272" y="156"/><use href="#miss" x="306" y="156"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="675" y="321" font-size="22" font-weight="700"><tspan fill="#006b62">68 correct</tspan><tspan fill="#526b7c">  ·  </tspan><tspan fill="#a53e13">2 errors</tspan></text>
+    <text x="675" y="357">Observed accuracy    68 / 70 = 97.1%</text>
+  </g>
+</svg>
