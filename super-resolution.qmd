@@ -1,6 +1,7 @@
 ---
 title: "Can we trust the extra detail?"
 subtitle: "Evaluating Sentinel-2 super-resolution with ESA OpenSR"
+description: "Compare five ways to sharpen Sentinel-2 imagery and use aerial photographs to check which details are real."
 toc: true
 ---
 
@@ -230,11 +231,12 @@ OpenSR returned the original band averages almost exactly. But the mean of the f
 One half has NIR 0.50 and red 0.10. The other has NIR 0.10 and red 0.10. Calculate the average of the two NDVI values. Now average the bands first and calculate one NDVI. Which result would a sensor that averages reflectance report?
 :::
 
-::: {.callout-tip collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 The individual indices are 0.667 and 0, giving an average of 0.333. The averaged bands are 0.30 and 0.10, giving an index of 0.50. The simplified sensor reports the latter after converting the averaged reflectances to NDVI. Only the second calculation gives more weight to the brighter half.
-:::
+
+</details>
 
 ## What would you put on a map?
 

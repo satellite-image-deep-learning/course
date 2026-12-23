@@ -1,6 +1,7 @@
 ---
 title: "How do I turn tiled predictions into a map?"
 subtitle: "Prediction and post-processing for large images, from aircraft counts to field polygons"
+description: "Remove duplicate aircraft detections, blend field predictions across tile edges and inspect the exported polygons in RustGIS."
 toc: true
 ---
 
@@ -158,14 +159,14 @@ The lab groups parts with the same ID, checks each geometry and stores the mean 
 
 ## Inspect the map in RustGIS {#rustgis}
 
-Use the [example ZIP](images/prediction/prediction-map.zip) or download `prediction-map.zip` from the Files panel in Colab. Unzip it on your computer. The following steps use [RustGIS desktop](https://rustgis.app/user-guide/data/).
+Use the [example ZIP](images/prediction/prediction-map.zip) or download `prediction-map.zip` from the Files panel in Colab. Unzip it on your computer. Use [RustGIS desktop 0.12.0](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0) and follow the [data guide](https://rustgis.app/user-guide/data/).
 
 1. Start a new project. Use **Home → Add Data** to open `scene.tif`, then `scores.tif` and `field_ids.tif`. Add `fields.geojson` and finally `tiles.geojson`. For each GeoJSON layer choose **Copy into the project** and **Add** if prompted.
 2. In **Layers**, untick the ID and score rasters. Select **fields**, open **Style** and choose **No Fill**. Keep **tiles** at the top. The two straight lines mark the original joins. The map looks taller than the notebook plots because the GIS displays the geographic extent and the plots show rows and columns.
 3. Select **fields** and choose **Home → Identify**. Near the bottom of the image, click inside the broad field just left of the vertical join. Try again just right of the line. Use **Zoom To** on the selected feature. Do the two clicks give the same ID?
 4. Hide **tiles** and toggle **fields** to compare the outline with the summer image. Turn on **scores** with the ID raster hidden. Inspect the interior score first, then the boundary band where the outline looks doubtful. Repeat at the edge of the scene and check the `edge` attribute.
 
-![The cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.](images/prediction/rustgis.jpg){fig-alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes."}
+![In this RustGIS 0.9.0 screenshot, the cyan selection crosses the vertical purple join. Both clicks return field 10. Its area is 4.6144 ha and its mean interior probability is 0.6866. The edge flag is false.](images/prediction/rustgis.jpg){fig-alt="RustGIS showing the layer list on the left, a highlighted field extending across a straight seam and an Identify pop-up with four field attributes."}
 
 The mean score summarises pixels inside the outline. It cannot tell you the probability that the entire parcel is correct. If RustGIS marks a raster **changed on disk** as in the screenshot, right-click it and choose **Reload Data** before checking the overlay again.
 
@@ -181,25 +182,27 @@ A 256 × 256 chip is small enough to hold all the scores in memory. For a large 
 
 In section 11, halve the overlap from 64 to 32 pixels. How many 128-pixel windows will you need? Will the original cross still catch every seam? Compare the linear result with the first run, then decide whether you would use the faster layout.
 
-::: {.callout-tip collapse="true"}
-## Check your reasoning
+<details class="course-answer">
+<summary>Check your reasoning</summary>
 
 The stride increases to 96 pixels. Starts at 0, 96 and 192 on each padded axis give **nine windows instead of sixteen**. The last window extends beyond the source. The number of model calls depends on how many windows you batch together.
 
 For the example chip, the linear seam difference on the original cross changed from 0.0086 to 0.0088. The cropped regions now meet at 96 and 192. Measure strips there too and inspect any split fields before accepting the saving.
-:::
+
+</details>
 
 ## Would you deliver this map in a new district?
 
 A client wants field boundaries for a district you’ve never mapped. Which [locations would you hold out](dataset-creation.qmd#splits)? How would you [check the image grids](image-preprocessing.qmd#reference-grid)? Pick a field crossing a tile join in [the GIS example](#rustgis) and explain what that check tells you about the new district.
 
-::: {.callout-tip collapse="true"}
-## Check your decision
+<details class="course-answer">
+<summary>Check your decision</summary>
 
 Keep entire districts apart and check that no parcel crosses a split. Compare the image grids and inspect stable landmarks before combining the two seasons. In the supplied map, clicking on either side of the join returns field 10. The export has preserved one field across the seam.
 
 How well would those boundaries match a survey in the new district? The [Luxembourg example](instance-segmentation.qmd) has 472 parcel IDs in common between the full training and test splits. Compare predictions with independently reviewed boundaries in a held-out district before promising the client a level of accuracy.
-:::
+
+</details>
 
 Blending overlapping windows can change the scores you deliver. In the [uncertainty and calibration lab](uncertainty.qmd), you’ll test confidence against labels and decide which predictions need review.
 
@@ -213,6 +216,6 @@ Blending overlapping windows can change the scores you deliver. In the [uncertai
 
 The default notebook ran in 29 seconds on an Apple M1 Pro CPU with packages installed. The optional live paths need `aircraft.pt` from the [object detection lab](object-detection.qmd) or `fields.pt` from the [instance segmentation lab](instance-segmentation.qmd). Allow another 77 MB for the aircraft data and 669 MB for the optional full Luxembourg evaluation. New training runs can change the IDs and scores. See the [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#prediction-and-post-processing-evidence) for versions and checks. Independent Colab review and GPU timings are pending.
 
-NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via [Fields of The World](https://fieldsofthe.world/). Luxembourg reference parcels come from ASTA under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We inspected the example in RustGIS 0.9.0 on macOS. AI assisted with writing, code, tests and figures.
+NWPU VHR-10 is from Cheng and colleagues, with Google Earth and DGPF Vaihingen imagery and instance annotations from Su and colleagues. The diagrams show invented coordinates and course model outputs. The field figures and download contain modified Copernicus Sentinel data (2022) via [Fields of The World](https://fieldsofthe.world/). Luxembourg reference parcels come from ASTA under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We captured the desktop view in RustGIS 0.9.0 on macOS and rechecked the five layers and field 10 with the RustGIS 0.12.0 command line. AI assisted with writing, code, tests and figures.
 
 ## References

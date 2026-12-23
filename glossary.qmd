@@ -1,5 +1,6 @@
 ---
 title: "Glossary"
+description: "Look up satellite imagery, deep learning and evaluation terms with examples from the course, from pixel size to precision, recall and calibration."
 toc: true
 ---
 
@@ -72,6 +73,32 @@ Accept some predictions and defer the rest. Coverage is the fraction accepted. S
 **Confusion matrix**
 
 Counts of true versus predicted classes. In this course rows are true labels and columns are predictions.
+
+### Measuring predictions
+
+**Precision**
+
+Of the detections we kept, what fraction matched a reference object? In the [aircraft test](object-detection.qmd#what-changed-after-training), 79 of 96 reported boxes matched (82.3%). A second box on an already matched plane counts as a false alarm. For a ranked list, see [precision at k](#precision-at-k).
+
+**Recall**
+
+Of the reference objects, what fraction did we find? The [aircraft detector](object-detection.qmd#what-changed-after-training) found 79 of 88 labelled aircraft (89.8%) and missed nine.
+
+**F1 score**
+
+The harmonic mean of precision and recall. Count each hit twice and divide by twice the hits plus false alarms and misses. For the [aircraft detections](object-detection.qmd#what-changed-after-training) this gives 158 / (158 + 17 + 9) = 0.859.
+
+**Macro F1**
+
+Calculate F1 separately for each class, then take the simple average. In the [crop comparison](foundation-models.qmd#give-each-crop-equal-weight) a rare crop counts as much as a common one.
+
+**Mean absolute error (MAE)**
+
+Average the sizes of the errors, ignoring their signs. In a [canopy height map](regression.qmd#score-all-128-test-patches), two errors of −1 m and +3 m would give an MAE of 2 m.
+
+**Root mean squared error (RMSE)**
+
+Square the errors, average them, then take the square root. Those same [height errors](regression.qmd#score-all-128-test-patches) give $\sqrt{(1 + 9)/2} \approx 2.24$ m. Large misses have more influence here than in MAE.
 
 ## From images to maps
 
@@ -195,9 +222,9 @@ A model that connects images and text. In the [image search lab](vision-language
 
 Ranking existing images by how well they match a written query. A search for “a river” returns a shortlist of tiles. You still have to check whether the feature is present.
 
-**Precision at k**
+[**Precision at k**]{#precision-at-k}
 
-The fraction of the first $k$ results that are relevant. If six of the first ten match the request, precision at ten is 0.6.
+The fraction of the [first $k$ search results](vision-language-models.qmd#look-beyond-the-first-page) that are relevant. If six of the first ten match the request, precision at ten is 0.6.
 
 **Average precision (retrieval)**
 

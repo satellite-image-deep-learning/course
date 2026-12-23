@@ -1,6 +1,7 @@
 ---
 title: "How many labelled fields do we need?"
 subtitle: "Foundation models, similarity search and linear probing with OlmoEarth"
+description: "Reuse features from the OlmoEarth foundation model and measure how macro F1 changes as you collect more labels."
 toc: true
 ---
 
@@ -142,13 +143,14 @@ The most frequent mistake is winter wheat predicted as winter barley. These are 
 
 **Exercise.** Calculate the winter barley F1 from the matrix. Why can winter barley have high recall and a lower F1?
 
-::: {.callout-note collapse="true"}
-## Check your calculation
+<details class="course-answer">
+<summary>Check your calculation</summary>
 
 The model found 45 of the 47 winter barley fields, so recall is $45/47 = 0.957$. But the prediction column contains 12 winter wheat fields and one spring barley field too. Precision is $45/58 = 0.776$. The class F1 is $90/(90+13+2) = 0.857$.
 
 If a surveyor visited every predicted winter barley field, 13 of the 58 visits would find a different crop.
-:::
+
+</details>
 
 **Try it yourself.** Use the validation split to check whether fields with fewer than 64 pixels behave differently from larger fields. Count examples in each group before interpreting a difference.
 

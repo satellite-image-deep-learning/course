@@ -4,6 +4,19 @@ The techniques shortlists here are filtered, reformatted extracts of the [techni
 
 Refresh a shortlist from a local techniques checkout using the command in the course README. The extractor reads committed files at HEAD. It retains unmatched bullets with empty assessments and multiple matches for review. Inspect changes before replacing a shortlist. Never automatically rewrite the published lesson from these records.
 
+## Release checks, 23 December 2026
+
+We ran the four changed notebooks with nbconvert in separate Python 3.12.11 environments on an Apple M1 Pro CPU. We installed the notebook runner and each lab’s dependencies, leaving Matplotlib to the install cells for the three repaired labs. All used NumPy 2.5.5 and Matplotlib 3.11.2. The PyTorch labs used torch 2.16.0 and torchvision 0.29.2. Times include notebook execution, installation cells and imagery downloads. They exclude environment creation. We reused cached model weights where available.
+
+| Lab | Inputs and versions | Observed result |
+|---|---|---|
+| Clouds, 8m 09s | CloudSEN12+ 256 train, 64 validation and 128 test scenes. Lightning 2.6.6, segmentation-models-pytorch 0.6.0, Rasterio 1.5.2. | Epoch 8 selected. Test cloud F1 0.838 and shadow F1 0.544 for the course model. |
+| Dataset creation, 1m 31s | Folsom Lake and the three airport examples. Rasterio 1.5.2, Shapely 2.2.0. | All 3,600 lake pixels survived the round trip. The combined split held out the June 2024 San Luis and Millerton scenes. |
+| Prediction, 2m 27s | Saved NWPU validation and test predictions (20 images each) and Luxembourg g0_00001_7. Rasterio 1.5.2, scikit-image 0.26.0, Shapely 2.2.0. | 29 fields, 12 at the edge. All 65,536 pixels survived the round trip. |
+| Rotated boxes, 2m 22s | Four NAIP crops for illustration, no training. RF-DETR 1.13.2, supervision 0.34.2, Shapely 2.2.0. | Long Beach area reduction 57.3%. Hayward label IoU 0.672 upright and 0.630 rotated. |
+
+The [notebook guide](../notebooks/README.md) lists earlier Ubuntu CPU jobs including setup. Independent Colab checks remain open. AI assisted with code, text, figures and tests.
+
 ## Classification evidence
 
 - [EuroSAT authors](https://github.com/phelber/EuroSAT) and [paper](https://doi.org/10.1109/JSTARS.2019.2918242) support the class count, sensor and task. The notebook checks the [RGB archive](https://zenodo.org/records/7711810) by SHA-256 before reading any images. The image licence is included with the chapter assets.
@@ -97,6 +110,8 @@ On the original validation split, the saved weights reproduced both NMS rows. At
 
 ### Rotated box evidence
 
+- The [Queen Mary window](../images/object-detection/ATTRIBUTION.md) is pinned at course commit `e04cfbbb503a1f1108c31cb234bb9d10af3e31a5`. We chose the 0.20 score cutoff after inspecting the prediction. The boat scored 0.261, with 30,361 mask pixels. Fitted areas were 103,207 and 44,081 square pixels. Run the notebook to produce `ship-rotated.png`. The [course sharing card](../images/course-preview.jpg) combines the course logo with this public-domain NAIP image and the same rectangle, with corners (118, 318), (574.8, 546.4), (613.4, 469.2) and (156.6, 240.8) in source pixels.
+
 - The [RF-DETR paper](https://arxiv.org/abs/2511.09554) describes the model family. The [Nano segmentation configuration](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/config.py) uses a 312-pixel square input. The [inference implementation](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/_prediction/core.py) returns instance masks and class names. The [weight registry](https://github.com/roboflow/rf-detr/blob/1.13.2/src/rfdetr/assets/model_weights.py) identifies the COCO checkpoint. The lab downloads the Apache 2.0 Nano weights (134,545,398 bytes, SHA-256 `a44613a4ecd6b5ba61a62002c600b0b6cb7a9da2936a45317ec4b62c635fb99b`). No weights are redistributed.
 - All three 112 × 112 RGB crops come from the [USDA NAIP annotation bundle](../images/dataset-creation/ATTRIBUTION.md) at course commit `717aea5809d852ec2831c0480937f5efde6ea22d`. The notebook checks the ZIP digest. The three sites are demonstrations only. No training, split selection or comparison with Faster R-CNN was performed.
 - [Shapely’s minimum rotated rectangle](https://shapely.readthedocs.io/en/stable/reference/shapely.minimum_rotated_rectangle.html) minimises enclosing area. Both fits use the corners of all foreground pixels in one predicted instance. The upright fit is calculated independently of the network’s box output. The gold reference uses the pixel measurements in the ZIP README. Reprojecting the Hayward GeoJSON into the GeoTIFF grid reproduced the reference within 0.001 pixels. A separate check polygonised the mask with Rasterio and reproduced both areas and overlaps.
@@ -176,7 +191,7 @@ python tools/extract_resources.py ../techniques Segmentation 'taylor-millin-read
 
 ### Radar and labels
 
-- [NASA radar interpretation](https://airsar.jpl.nasa.gov/documents/genairsar/radar.html) supports polarisation, scattering and geometry. [Earth Engine's processing guide](https://developers.google.com/earth-engine/guides/sentinel1) describes orbit files, noise removal, calibration and geometric terrain correction. The [JRC report](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf) discusses wind and flooded vegetation.
+- [ESA’s SAR Basics tutorial](https://step.esa.int/docs/tutorials/S1TBX%20SAR%20Basics%20Tutorial.pdf#page=9) illustrates foreshortening, layover and shadow in figure 11. [Earth Engine's processing guide](https://developers.google.com/earth-engine/guides/sentinel1) describes orbit files, noise removal, calibration and geometric terrain correction. [Copernicus Global Flood Monitoring](https://global-flood.emergency.copernicus.eu/technical-information/glofas-gfm) lists advisory flags for wind, ice, snow and dry soil.
 - [Bonafilia et al.](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html) motivate water segmentation. The [v1.1 repository](https://github.com/cloudtostreet/Sen1Floods11) documents IW GRD, dB, VV/VH order, QC codes and public storage. [Event metadata](https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson) give 31 October 2018 for both Paraguay acquisitions and 15 February 2018 for Bolivia. Use the four actual split CSVs in v1.1/splits/flood_handlabeled for membership.
 - The [image](https://storage.googleapis.com/sen1floods11/v1.1/catalog/sen1floods11_hand_labeled_source/collection.json) and [label](https://storage.googleapis.com/sen1floods11/v1.1/catalog/sen1floods11_hand_labeled_label/collection.json) collections say proprietary. Keep source imagery and reference masks outside the repository. The notebook fetches directly from the publisher. See [figure credits](../images/sar/ATTRIBUTION.md).
 - [ETCI](https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection) and [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) illustrate pseudo-labelling and fusion respectively. We did not run these external pipelines.
@@ -261,6 +276,8 @@ The [registration shortlist](image-preprocessing.json) points to an example of l
 A local CPU run used Python 3.12.11, NumPy 2.5.5, Rasterio 1.5.2, Matplotlib 3.11.2, requests 2.34.2 and PyTorch 2.16.0. The full notebook took 14.8 seconds with dependencies installed and a fresh download, including 3.4 seconds after imports. AI assisted with the research, code, text and plots. Independent Colab review is pending.
 
 ## Prediction and post-processing evidence
+
+On 23 December 2026 we opened the five files in the [map bundle](../images/prediction/prediction-map.zip) with the [RustGIS 0.12.0 CLI](https://github.com/opengeos/RustGIS/releases/tag/v0.12.0). Map export succeeded. The exported GeoJSON retained 29 features in EPSG:4326. The pixel centres in row 203, columns 126 and 129 (zero-based), both fell inside field 10 on either side of the join. Area was 4.6144 ha, mean score 0.6866 and edge false. This checks the files and geometry. The desktop screenshot and original click-through are from 0.9.0.
 
 - The [techniques shortlist](prediction.json) led to the [SAHI paper](https://arxiv.org/abs/2202.06934). The [slicing configuration](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/predict.py#L196-L199) and [box merge](https://github.com/obss/sahi/blob/d9b4148d843bd2dc12612bcab765163d357c1931/sahi/postprocess/utils.py#L408-L438) informed the example. We compare each remaining box with the highest-scoring anchor and merge the group once. We did not run the package, enlarge the crops, combine whole and sliced predictions or reproduce its benchmark.
 - [UKFields weighting](https://github.com/Spiruel/UKFields/blob/73547f245314bdf26cd3768cc85a482d42db458e/code/utils.py#L199-L225) and [vectorisation](https://github.com/Spiruel/UKFields/blob/73547f245314bdf26cd3768cc85a482d42db458e/code/4_vectorise_preds.py#L7-L20) illustrate edge ramps and buffered tiles. Our symmetric ramp and separate radial Gaussian use the existing field U-Net. We did not run UKFields or copy its model or imagery.

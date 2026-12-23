@@ -1,6 +1,7 @@
 ---
 title: "What can we recover beneath a cloud?"
 subtitle: "Cloud removal in Sentinel-2 time series with interpolation and U-TILISE"
+description: "Hide clear pixels to test four ways of filling gaps, then mark which parts of a reconstructed image you actually observed."
 toc: true
 ---
 
@@ -125,13 +126,14 @@ For a monthly illustration you might display estimates with a legend. For eviden
 
 Suppose the report only accepts estimates when the two clear views are at most 30 days apart. Will that rule improve the predictions? Run **Set a limit** and check how many pixels you lose in the real image and in the original simulated gaps.
 
-::: {.callout-note collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 The real image keeps 6,716 of its 6,867 estimates. Another **151 pixels** would remain missing.
 
 In the original simulated gaps, the rule keeps 50,838 of 68,967 scored pixels. Reflectance MAE falls from 0.00451 to 0.00442. The estimates themselves haven’t changed. You have dropped more than a quarter of the cases to get a small improvement in the reported average. Whether that’s useful depends on where those gaps fall.
-:::
+
+</details>
 
 ## Further reading
 

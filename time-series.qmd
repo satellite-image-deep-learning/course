@@ -2,6 +2,7 @@
 title: "Which crop is growing here?"
 subtitle: "A year of Sentinel-2 imagery with PASTIS100, LSTM and U-TAE"
 aliases: [crop-monitoring.html]
+description: "Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help."
 toc: true
 ---
 
@@ -13,7 +14,7 @@ The [field delineation lesson](instance-segmentation.qmd) asks where one field e
 
 [Open the time-series lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/time-series.ipynb){.btn .btn-primary}
 
-Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Choose a fresh GPU runtime if available. The notebook also runs on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). For U-TAE the lab uses 64 × 64 crops on GPU and 48 × 48 on CPU. Allow 6 GB of disk plus packages. The first download is 2.04 GB, with another 3 MB for model code.
 
 ## Read the calendar before the images
 
@@ -92,7 +93,7 @@ A full patch goes in as `[1, 16, 10, 128, 128]`. Three downsampling steps give a
 
 Sections 6–8 standardise inputs using training statistics, give extra weight to rare classes and save each model at its lowest validation loss. Lightning runs the training loops. The notebook reloads the weights in regular PyTorch for prediction.
 
-The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Crops are 64 × 64 on GPU and 48 × 48 on CPU. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.
+The MLP and LSTM use the same sampled pixel locations for 20 epochs. U-TAE trains from scratch for 30 epochs on two random crops per training patch per epoch. Validation uses fixed central crops for U-TAE and sampled pixels for the other models. Compare their predictions on the same complete test patches. Differences reflect architecture, sampling and optimisation together.
 
 ## How much did the extra dates help?
 
@@ -135,13 +136,14 @@ Section 10 requests attention alongside the prediction. On this patch, 1 June ha
 
 A high attention weight does not establish how much accuracy depends on a date. To investigate that question, remove the observation, retrain with the same split and compare validation scores over several seeds.
 
-::: {.callout-tip collapse="true"}
-## Could we issue this map on 1 June?
+<details class="course-answer">
+<summary>Could we issue this map on 1 June?</summary>
 
 The model uses observations through September. Hiding the late images in the figure would still leave future information in the predictions.
 
 For an early-season experiment, keep only dates available by 1 June, choose an available snapshot and recompute band statistics on those training observations. Retrain all three models and select checkpoints on validation patches. Compare winter wheat and maize separately. Which crop suffers more when the model can no longer observe the late rise in maize greenness?
-:::
+
+</details>
 
 ## Further experiments
 

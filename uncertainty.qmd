@@ -1,6 +1,7 @@
 ---
 title: "Which predictions need a second look?"
 subtitle: "Uncertainty and calibration for Sentinel-2 land-cover classification"
+description: "Check whether a classifier gets nine out of ten predictions right when it reports 90% confidence. Decide which tiles to send for review."
 toc: true
 ---
 
@@ -96,8 +97,8 @@ The network got **236 of 277 right both times** (85.20%). With $T = 0.86$, its m
 
 Why doesn’t the blue point near 85% in the reliability diagram show the same result? The diagram groups tiles by each method’s own scores. As scores change, tiles can move into a different interval. Here we kept the group fixed.
 
-::: {.callout-tip collapse="true"}
-## Check these numbers in the notebook
+<details class="course-answer">
+<summary>Check these numbers in the notebook</summary>
 
 Run this after the lab creates `clean` and `y`. Use the same filter for all three measurements. Your training run may give slightly different numbers.
 
@@ -111,7 +112,8 @@ print(f"Original confidence {original[group].mean():.2%}")
 print(f"Adjusted confidence {adjusted[group].mean():.2%}")
 print(f"Observed accuracy {correct.double().mean():.2%} ({correct.sum()}/{group.sum()})")
 ```
-:::
+
+</details>
 
 A good match in one group can hide a larger gap elsewhere. In the 50–60% interval only 103 of 218 scaled predictions were correct (47.25%) against 54.73% mean confidence.
 
@@ -183,13 +185,27 @@ When you report a confidence score, say how you checked it, which images you che
 
 Your team can now inspect only 200 tiles. You want fewer than 15% errors among those accepted automatically. How many errors can remain? Run `review(clean["Ensemble"], y, 200)` to check the decision.
 
-::: {.callout-tip collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 You accept 1,800 tiles. Exactly 15% would be 270 errors, so the limit is **269**. In this run, 119 of the 439 errors went to review, leaving **320 / 1,800** or 17.8%. The smaller budget misses the target.
 
 At 400 reviews the observed risk was below 15%. To set a policy, choose the budget or threshold with validation data and check it on an independent sample from the deployment area. Trying budgets on this test set makes it part of your design process.
-:::
+
+</details>
+
+## Take one map from imagery to review {#project-checklist}
+
+Pick a map someone could use, such as a flood extent map for a local council. The last six labs use different datasets. Apply these checks to your map and keep a short record of each decision.
+
+1. [Define the dataset](dataset-creation.qmd). What counts as flooded? Reserve a separate area or event for the final test.
+2. [Prepare the imagery](image-preprocessing.qmd). Record pixel size, band order, units and how you mark missing observations.
+3. [Check registration](image-registration.qmd). Measure the offset at landmarks you did not use for alignment.
+4. [Test an augmentation](augmentation.qmd). Choose a plausible variation and compare validation results with and without it.
+5. [Export the map](prediction.qmd#rustgis). Open it in a GIS. Trace one feature across a tile join and inspect the edges.
+6. [Choose a review rule](#review). Use separate validation data to decide what needs a second look. On the held-out area, report how much of the map you accepted, how often it was wrong and where the errors clustered.
+
+Give the reader the map, its date and a short statement of where it is safe to rely on the result. Explain when they should check the original imagery.
 
 ## Further reading
 

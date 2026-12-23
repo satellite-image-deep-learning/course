@@ -1,6 +1,7 @@
 ---
 title: "Which Sentinel-2 pixels can we trust?"
 subtitle: "Detect clouds and shadows before measuring vegetation"
+description: "Detect clouds and shadows and measure how much usable vegetation data each filter keeps."
 toc: true
 ---
 
@@ -12,7 +13,7 @@ You’ll compare four cloud detectors, train a four-class segmentation model and
 
 [Open the clouds lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/clouds.ipynb){.btn .btn-primary}
 
-Choose a fresh GPU runtime if available. The shorter CPU schedule uses the same test scenes. Allow 1 GB of disk space plus packages and about 8 GB of available memory. The lab downloads 700 MB of paired images and masks, a 27 MB checkpoint and an ImageNet encoder. No Earth Engine account is needed.
+Use a GPU for 15 epochs on 256 × 256 crops or a CPU for eight epochs on 160 × 160 crops. Both runs use the same test scenes. Allow 1 GB of disk space plus packages and about 8 GB of available memory. The lab downloads 700 MB of paired images and masks, a 27 MB checkpoint and an ImageNet encoder. No Earth Engine account is needed.
 
 ## Where is the cloud that cast this shadow?
 
@@ -158,11 +159,12 @@ The scores rank pixels. A score of 0.20 need not mean a one-in-five chance of co
 
 A field team requires at least 90% clear recall and less than 5% contamination. Which of the four cutoffs meets both conditions in this run? Can a spatial rule do better?
 
-::: {.callout-tip collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 None of the four cutoffs passes both checks. The two stricter ones lose too many clear pixels. The other two retain too much contamination. The three-pixel buffer meets both conditions with 90.3% clear recall and 3.77% contamination. Try a one-pixel buffer in the notebook. It must keep at least as much area, but the fraction contaminated depends on which pixels it adds back.
-:::
+
+</details>
 
 What happens if every pixel is obscured? [Follow five dates in Oregon](image-preprocessing.qmd#missing-dates) to see how a missing observation affects a vegetation estimate.
 
@@ -175,7 +177,7 @@ What happens if every pixel is obscured? [Follow five dates in Oregon](image-pre
 
 ### Satellite Cloud Generator with Mikolaj Czerkawski
 
-{{< video https://youtu.be/RgAF2Y4O9zA >}}
+{{< video https://youtu.be/RgAF2Y4O9zA title="Satellite Cloud Generator with Mikołaj Czerkawski" >}}
 
 ## Run notes and credits
 

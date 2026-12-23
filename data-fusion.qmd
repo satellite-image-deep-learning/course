@@ -1,6 +1,7 @@
 ---
 title: "Are two satellites better than one?"
 subtitle: "Mapping water with Sentinel-1, Sentinel-2 and two ways to combine them"
+description: "Combine radar and optical imagery, then test what happens as optical observations disappear."
 toc: true
 ---
 
@@ -12,7 +13,7 @@ We'll revisit the river in Paraguay from the [SAR lesson](sar.qmd). This time th
 
 [Open the data fusion lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/data-fusion.ipynb){.btn .btn-primary}
 
-Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Choose a fresh GPU runtime if available. The notebook also runs on CPU. Reserve 3 GB on disk plus the Python environment. A first run downloads 1.75 GB of Sen1Floods11 and about 47 MB of encoder weights. The notebook reuses the SAR lab's cache if present.
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Each network trains for 12 epochs on 256 × 256 crops on GPU or six epochs on 128 × 128 crops on CPU. Reserve 3 GB on disk plus the Python environment. A first run downloads 1.75 GB of Sen1Floods11 and about 47 MB of encoder weights. The notebook reuses the SAR lab's cache if present.
 
 ## What does each sensor tell us?
 
@@ -231,11 +232,12 @@ Late fusion keeps the main river at 100% loss, but its map is thinner than the r
 
 At one hidden pixel the radar model returns 0.72. The optical model sees a constant input and returns 0.16. What does late fusion predict? Which optical score would leave the radar decision boundary unchanged?
 
-::: {.callout-note collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 The average is 0.44, so the ensemble calls the pixel dry. If the optical branch always returned 0.5, then $(p_{S1}+0.5)/2$ would reach 0.5 exactly when $p_{S1}$ reached 0.5. Filling the image with the training mean does not force a neural network to output 0.5.
-:::
+
+</details>
 
 **Try an availability-aware rule.** If you have a reliable optical validity mask, use radar alone inside the strip and average outside it. For a batch of score maps the rule is
 

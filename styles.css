@@ -70,6 +70,10 @@ button.quarto-color-scheme-toggle:focus-visible {
     padding-right: 2.5rem;
   }
 
+  .fullcontent #title-block-header {
+    margin-bottom: 1rem;
+  }
+
   #quarto-header .breadcrumb {
     padding: 0;
     background: transparent;
@@ -79,4 +83,72 @@ button.quarto-color-scheme-toggle:focus-visible {
   #quarto-header button.quarto-search-button {
     padding-inline: 0.7rem;
   }
+}
+
+/* Keep inline examples inside list items. Preserve scrolling in code blocks. */
+main li code:not(pre code) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+details.course-answer {
+  border: 1px solid var(--bs-border-color);
+  border-left: 4px solid var(--bs-link-color);
+  border-radius: .3rem;
+  margin: 1.25rem 0;
+  padding: 0 1rem;
+}
+
+.course-answer summary {
+  color: var(--bs-body-color);
+  padding: .65rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+main :is(summary, table, .math.display):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+main a[role="doc-biblioref"] {
+  text-decoration: underline;
+}
+
+.quarto-light main figcaption,
+.quarto-light main caption {
+  color: #536577;
+}
+
+.quarto-light main .btn-primary,
+.quarto-light main .btn-outline-primary {
+  --bs-btn-border-color: #1765ad;
+  --bs-btn-hover-bg: #114f89;
+  --bs-btn-hover-border-color: #114f89;
+  --bs-btn-hover-color: white;
+}
+
+.quarto-light main .btn-primary {
+  --bs-btn-bg: #1765ad;
+}
+
+.quarto-light main .btn-outline-primary {
+  --bs-btn-color: #1765ad;
+}
+
+.quarto-light main #refs a {
+  color: #1955aa;
+}
+
+.quarto-dark .page-navigation .nav-page-text,
+.quarto-dark .quarto-title-breadcrumbs .breadcrumb li:last-of-type a {
+  color: #d4dce4;
+}
+
+.quarto-dark main .btn-outline-primary {
+  --bs-btn-color: #a8d4ff;
+  --bs-btn-border-color: #a8d4ff;
+  --bs-btn-hover-bg: #a8d4ff;
+  --bs-btn-hover-border-color: #a8d4ff;
+  --bs-btn-hover-color: #132535;
 }

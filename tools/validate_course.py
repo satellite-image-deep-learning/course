@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 SITE = Path("_site").resolve()
+PUBLIC_ROOT = "https://satellite-image-deep-learning.github.io/course/"
 COLAB = "https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/"
 errors = []
 
@@ -24,20 +25,35 @@ class Page(HTMLParser):
         self.links = []
         self.ids = set()
         self.citations = set()
+        self.meta = {}
+        self.answers = 0
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "main":
             self.in_main = True
+        if tag == "meta":
+            key = attrs.get("property") or attrs.get("name")
+            self.meta[key] = (attrs.get("content") or "").strip()
+        classes = attrs.get("class", "").split()
+        if tag == "img" and (self.in_main or "sidebar-logo" in classes):
+            if not (attrs.get("alt") or "").strip():
+                errors.append(f"{self.path.name}: missing alt text on {attrs.get('src')}")
+        if self.in_main and tag == "summary":
+            self.answers += 1
+        if self.in_main and "callout-header" in classes and attrs.get("data-bs-toggle") == "collapse":
+            errors.append(f"{self.path.name}: use a keyboard-accessible details/summary instead of a collapsed callout")
         if tag == "img" and self.in_main:
             expected = "lazy" if self.seen_image else "eager"
             if attrs.get("loading", "eager") != expected:
                 errors.append(f"{self.path.name}: expected {expected} loading for {attrs.get('src')}")
             self.seen_image = True
         if tag == "template":
-            self.in_video_template = "youtube-player" in attrs.get("class", "").split()
+            self.in_video_template = "youtube-player" in classes
         if tag == "iframe" and "youtube.com/embed/" in attrs.get("src", ""):
+            if not (attrs.get("title") or "").strip():
+                errors.append(f"{self.path.name}: missing video title for {attrs['src']}")
             if not self.in_video_template or attrs.get("loading") != "lazy":
                 errors.append(f"{self.path.name}: expected a lazy YouTube player for {attrs['src']}")
         if tag == "link" and attrs.get("rel") in ("prev", "next"):
@@ -98,8 +114,22 @@ def check_lab(path):
 
 pages = {p: Page(p) for p in SITE.glob("*.html")}
 for source in Path(".").glob("*.qmd"):
-    if SITE / source.with_suffix(".html") not in pages:
+    page = pages.get(SITE / source.with_suffix(".html"))
+    if page is None:
         errors.append(f"{source}: page missing")
+        continue
+    if not page.meta.get("description"):
+        errors.append(f"{source}: missing page description")
+    for prefix in ("og", "twitter"):
+        for field in ("title", "description", "image:alt"):
+            if not page.meta.get(f"{prefix}:{field}"):
+                errors.append(f"{source}: missing {prefix}:{field}")
+        image = page.meta.get(f"{prefix}:image", "")
+        if not image.startswith(PUBLIC_ROOT) or not (SITE / image.removeprefix(PUBLIC_ROOT)).is_file():
+            errors.append(f"{source}: expected published {prefix} image under {PUBLIC_ROOT}")
+    if source.stem not in ("index", "glossary") and not page.answers:
+        errors.append(f"{source}: missing exercise disclosure")
+
 for path, page in pages.items():
     for citation in page.citations:
         if f"ref-{citation}" not in page.ids:
