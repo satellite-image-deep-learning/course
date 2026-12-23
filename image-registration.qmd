@@ -1,0 +1,167 @@
+---
+title: "How do I align two images of the same place?"
+subtitle: "Image registration across resolutions and sensors"
+toc: true
+---
+
+Follow the narrow road down to the highway in the aerial photo. Can you find the same junction in the blurrier Sentinel-2 satellite image? Why does it appear twice in the top-right overlay?
+
+![The aerial photo stays fixed. On the right, red shows the aerial photo’s brightness and cyan shows the satellite image’s brightness. Where they agree, the overlay is grey. [View full size](images/image-registration/road.jpg)](images/image-registration/road.jpg){fig-alt="Two rows compare a fixed NAIP aerial photo, a Sentinel-2 satellite image and their false-colour overlay. Before registration the cyan junction lies above and to the right of the red junction. After the satellite image shifts left and down, the roads coincide."}
+
+We deliberately shifted the satellite image so you can check whether you recover the right correction. In the bottom row, the two copies of the road line up. Differences in sharpness and brightness leave some colour along the edges.
+
+Later you’ll face a harder question. **Can you put a radar observation within three metres of the right spot on an RGB basemap?**
+
+[Open the image registration lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/image-registration.ipynb){.btn .btn-primary}
+
+You’ll need basic Python and array indexing. The seven experiments took about two minutes on a local CPU, including about 495 MB of downloads plus packages. A GPU is optional. We use pretrained models. The [SpaceNet 9 training archive](https://github.com/SpaceNetChallenge/SpaceNet9) contains imagery for **non-commercial use**. Read the [archive licence](images/image-registration/SpaceNet9-LICENSE.txt) before running.
+
+## Choose what stays fixed
+
+**Georeferencing** tells us where each image belongs on a map. **Reprojection** expresses those locations in another coordinate reference system (CRS). **Resampling** estimates values on a new grid. The [preprocessing lab](image-preprocessing.qmd#reference-grid) uses the supplied coordinates to place two windows on one grid.
+
+**Registration** uses evidence in the images to estimate how corresponding features line up. Keep the **reference** image still and transform the **moving** image to match it. Both images can agree perfectly with each other and still be displaced from a surveyed position.
+
+Our [OpenSR-Test](https://huggingface.co/datasets/isp-uv-es/opensr-test) pair covers the same 1,210 m square on 1 May 2020 [@aybar2024opensr]. The benchmark has already adjusted the aerial colours towards those of Sentinel-2.
+
+| Image | RGB channels | Original grid in the lab | Role |
+|:--|:--|:--|:--|
+| Sentinel-2 Level-2A | B04, B03, B02 | 121 × 121 at 10 m | Moving |
+| NAIP aerial reference | Red, green, blue | 484 × 484 at 2.5 m | Fixed |
+
+One satellite pixel spans four reference pixels along each axis. We enlarge the satellite image to the reference grid and trim two pixels from each edge of both images. That gives the neural matcher a 480 × 480 input divisible by eight. The soft edges still reflect the coarser observation.
+
+## Find tie points {#tie-points}
+
+A **tie point** marks the same feature in two images. A ground control point links an image feature to a known map position. An independent **check point** lets us measure error away from the points used to fit the transformation.
+
+![Try finding junction 2 in both views. Then follow the highway east to point 3. The black strips are outside the shifted image. [View full size](images/image-registration/ties.jpg)](images/image-registration/ties.jpg){fig-alt="Six numbered crosses mark road and track junctions across a blurred satellite image and a sharper aerial image."}
+
+**Experiment 1** starts with six visual picks. Choose distinctive points spread across the overlap. A whole row of points on the highway tells you little about distortion away from it. Avoid drifting shadows, moving vehicles, changing shorelines and the tops of tall buildings seen from different directions.
+
+Use **(x, y) = (column, row)**, with the first pixel centre at (0, 0). The moving image’s point 2 is at (214, 266). Its reference position is (190, 282). Subtract the moving coordinates from the reference coordinates. The correction is **24 pixels left and 16 down**. At 2.5 m per pixel that’s 60 m west and 40 m south on this north-up grid.
+
+::: {.callout-tip collapse="true"}
+## Pick your own points in QGIS
+
+1. Open the NAIP reference GeoTIFF from the lab’s `data/registration` directory. To practise on the deliberately shifted image, save it from Colab with `plt.imsave("moving.png", mov)` and download the PNG too.
+2. Choose **Layer → Georeferencer** and open the PNG. Use **Add Point** at a junction, then **From map canvas** to click its partner on the reference. Zoom in and repeat across the image. The reference TIFF includes the two-pixel border, so click the actual junctions.
+3. In **Transformation Settings** choose first-order polynomial (affine), the reference CRS, bilinear resampling and a new GeoTIFF. Start georeferencing. Toggle the result over the reference and inspect landmarks you left out.
+
+The [QGIS guide](https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/georeferencer.html) explains how to save points and review residuals.
+:::
+
+## How much can the image bend?
+
+![Each dashed square starts in the same place. Watch the corners and the parallel grid lines as the transformation gains freedom.](images/image-registration/transforms.png){fig-alt="Five grids illustrate a shift, uniform scaling with rotation, shear, perspective convergence and a locally curved warp."}
+
+| Transformation | What can change? | Minimum pairs in a suitable arrangement |
+|:--|:--|:--|
+| Translation | Position | 1 |
+| Similarity | Position, rotation and uniform scale | 2 distinct points |
+| Affine | Also shear and unequal scaling | 3 non-collinear points |
+| Projective (homography) | Also perspective on a plane | 4 with no three collinear |
+| Local warp | Displacement varies across the image | Depends on the model and coverage |
+
+The lab fits an affine transformation by least squares. Each point supplies two equations for six unknowns.
+
+$$
+x' = ax + by + c, \qquad y' = dx + ey + f
+$$
+
+For our planted shift, the ideal coefficients are `[1, 0, -24]` and `[0, 1, 16]`. The hand picks give slightly different values. Extra flexibility can pull an image towards a mistaken click and distort the region between points.
+
+### Warp the pixels
+
+The equations move a **point** forwards. To fill a **raster**, start at each destination centre and work backwards. For example, to fill reference pixel (190, 282), sample moving pixel (214, 266). This avoids holes between projected source centres. Pass the forward matrix to [OpenCV’s warpAffine](https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html) and let it handle the inverse lookup.
+
+If the lookup falls between centres, bilinear interpolation blends four neighbours. Cubic interpolation uses a wider neighbourhood and can overshoot. Use nearest neighbour for class IDs and flag uncovered areas as missing. When possible, combine transformations and sample the original raster once.
+
+## Can the images find their own matches? {#rgb}
+
+**Experiment 2 · Phase correlation.** A shift changes the phase of an image’s Fourier components. Compare the phases, transform back and find the peak. A tapered window reduces the influence of frame edges. The estimated correction was (−24.17, 16.02) pixels. One offset can’t account for rotation or shear.
+
+**Experiment 3 · SIFT and RANSAC.** The scale-invariant feature transform (SIFT) finds distinctive locations and describes the gradient patterns around them. We keep a match only if its descriptor distance is below 75% of the distance to the second choice. Repeating field boundaries can still fool it.
+
+![Most solid lines have a similar slope. Follow the steep dashed lines to see where a local pattern found the wrong partner. [View full size](images/image-registration/matches.jpg)](images/image-registration/matches.jpg){fig-alt="A sample of accepted matches runs almost parallel between two photographs. Rejected matches are dashed, including a long diagonal to a different field."}
+
+Random sample consensus (**RANSAC**) fits trial affine transformations from small samples. Each candidate match that lands within three pixels of its partner supports that trial. We call it an **inlier**. In the CPU run, 357 of 364 matches supported the chosen fit. The lab requires at least six inliers before using an automatic fit. A cluster of inliers can still leave distant corners poorly constrained.
+
+### Measure the error somewhere else
+
+**Target registration error (TRE)** is the straight-line distance from a transformed point to its reference position. In the RGB experiment we know the added displacement everywhere. Use 64 interior checks, separate from the six clicks. With no correction, the error at each is $\sqrt{24^2+16^2}=28.84$ working pixels, or about 72 m.
+
+| RGB method | Mean error (px) | Mean error (m) |
+|:--|--:|--:|
+| No correction | 28.84 | 72.11 |
+| Six visual picks + affine | 0.54 | 1.34 |
+| Phase correlation | 0.17 | 0.42 |
+| SIFT + RANSAC | 0.08 | 0.20 |
+
+Recovering a planted shift to 20 cm on average **doesn’t establish 20 cm location accuracy**. The starting photographs could already have residual errors. Even a small shift can lower a [super-resolution score](super-resolution.qmd#what-if-the-images-are-slightly-misaligned) or create [false building changes](change-detection.qmd#stress-test-the-alignment).
+
+::: {.callout-tip collapse="true"}
+## What if one click is 60 pixels too far right?
+
+Predict which rows will change, then run the last notebook cell. Only the manual fit uses those six clicks. Its mean error rises from 0.54 to 19.81 pixels. The other methods never see the mistake.
+:::
+
+The notebook now tries a learned RGB matcher. We’ll [return to experiment 4](#learned) alongside the learned radar matcher so you can compare which steps the networks replace.
+
+## Put radar on an RGB basemap {#radar}
+
+In [SpaceNet 9](https://www.spacenet.ai/sn9-challenge/) the correspondences come from people comparing actual Umbra synthetic aperture radar (SAR) and Maxar optical observations [@hansch2026sn9]. There’s no planted offset to undo.
+
+![Nine supplied tie points in the same map window. Find point 9 where two roads meet. What else could you match without relying on brightness? [View full size](images/image-registration/radar.jpg)](images/image-registration/radar.jpg){fig-alt="Radar and colour images of the same neighbourhood with nine numbered crosses. Roads appear in both, while rows of buildings show bright returns and dark regions in radar."}
+
+Radar measures returned energy. Speckle gives the image a grainy appearance. A wall and the ground can bounce energy back to the sensor. In **layover**, returns from elevated objects can appear closer to the sensor than their bases. In radar shadow, the sensor can’t illuminate the ground behind an obstacle. Warping can’t reveal hidden ground. Look for shared geometry.
+
+**Experiment 5 · Supplied points.** Both files use UTM zone 37N. The optical spacing is about 0.305 m and the radar spacing about 0.409 m. We average 4 × 4 optical pixels into one working pixel, smooth the radar and use the GeoTIFF transforms to place both on a 768 × 320 grid at **1.22 m per pixel**. These radar values are 8-bit intensities. Check the units before reusing a [Sentinel-1 preprocessing recipe](sar.qmd).
+
+The CSV lists row before column. We swap them, account for the half-pixel difference between raster corners and centres, and map the points to the working grid. Of the 45 pairs inside both views we fit an affine transform on nine and reserve 36 for scoring.
+
+**Experiment 6 · SIFT and mutual information.** With the same settings as before, SIFT kept just three inliers from five candidates. We reject that fit. A second approach asks whether knowing the radar intensity tells us anything about the optical intensity at the same location. **Mutual information** can capture a relationship even when dark features in one view are bright in the other.
+
+We bin each image into 16 grey levels, compare joint histograms on a fixed interior and search translations up to 24 pixels per axis. The best shift we found was nine pixels right and eleven down. Some landmarks need a different correction.
+
+## Can a learned matcher do better? {#learned}
+
+A neural network can propose corresponding locations. We still have to decide which proposals agree, fit the transformation and check the result.
+
+**Experiment 4 · Return to RGB.** [LoFTR](https://kornia.readthedocs.io/en/latest/models/loftr.html) uses a transformer to compare coarse feature grids before refining local matches [@sun2021loftr]. Feed it two greyscale tensors of shape `[1, 1, 480, 480]`. The outdoor model proposed 2,861 pairs. With the same RANSAC rule, its mean error was 0.25 pixels. SIFT did better on this simple shift.
+
+**Experiment 7 · Transfer to radar.** [XoFTR](https://github.com/OnderT/XoFTR) was designed for visible and thermal imagery [@tuzcuoglu2024xoftr]. We apply it to SAR and greyscale optical data without fine-tuning. Of 420 candidates, 60 supported the affine fit.
+
+![The circle stays at the optical target. The cross marks the same radar landmark after each correction. Its error falls from 26.65 to 13.64 to 8.13 pixels. [View full size](images/image-registration/check.jpg)](images/image-registration/check.jpg){fig-alt="A road junction in RGB followed by three radar overlays. The yellow cross approaches the turquoise circle but remains to its left."}
+
+Here are the results for all 36 check points. The median describes a typical error. Root mean squared error (RMSE) squares distances before averaging and taking the square root, giving larger misses more influence.
+
+| Radar to RGB | Mean (m) | Median (px) | RMSE (px) | Within 2 px |
+|:--|--:|--:|--:|--:|
+| Metadata only | 19.02 | 12.21 | 17.17 | 0/36 |
+| Manual affine | 7.28 | 4.98 | 6.80 | 2/36 |
+| SIFT + RANSAC | Rejected | — | — | — |
+| Mutual information | 13.76 | 12.24 | 12.73 | 3/36 |
+| XoFTR + RANSAC | 7.04 | 4.69 | 6.93 | 4/36 |
+
+![Each arrow points from a transformed radar location to its optical target. The same corner of the map is shown at the same scale. [View full size](images/image-registration/residuals.jpg)](images/image-registration/residuals.jpg){fig-alt="Many long arrows point down and right before correction. Both affine fits shorten most arrows, with errors remaining near the junctions."}
+
+**Would you use this to locate a road within three metres?** I wouldn’t. Only **5 of 36** XoFTR checks fell within 3 m. That tolerance spans about 2.46 working pixels. The example junction still misses by nearly ten metres with XoFTR. The learned fit has a slightly smaller mean than the manual fit, while the manual fit has a slightly smaller RMSE. These clustered landmarks in one selected window don’t settle which method transfers to a new city.
+
+### Take the result into a GIS
+
+The notebook exports the manual fit by default. It combines the original radar-to-grid mapping with the residual affine correction and samples the smoothed source directly. Load `registration-rgb.tif` and place `registration-sar.tif` above it in QGIS. Adjust opacity and inspect the roads near point 9. Check the validity mask before using the warped data for [sensor fusion](data-fusion.qmd).
+
+### What else can a network learn?
+
+The earlier [Siamese ShiftNet](https://github.com/simon-donike/Siamese_ShiftNet) predicts displacement directly. Its author has retired the implementation. A single offset is a natural choice for the first exercise. What would it miss in the radar residuals?
+
+Explore the [registration collection](https://github.com/satellite-image-deep-learning/techniques#image-registration) and the [benchmark code from Corley and colleagues](https://github.com/isaaccorley/rsim) [@corley2026registration]. Compare their tiling, geometric filtering and scoring grid with ours before comparing pixel errors.
+
+## Run notes and credits
+
+The [run record](https://github.com/satellite-image-deep-learning/course/blob/main/sources/README.md#image-registration-evidence) gives the CPU environment, exact window and checks. Independent Colab review and GPU timings are pending. AI assisted with code, writing, plots and example selection.
+
+Contains modified Copernicus Sentinel data (2020) and USDA NAIP imagery via [OpenSR-Test](images/super-resolution/OpenSR-Test-LICENSE.txt). SpaceNet Partners supplied the correspondence data. The radar and optical plots use cropped, resampled and annotated Umbra and Maxar Open Data Program images under the [training archive terms](images/image-registration/SpaceNet9-LICENSE.txt). See [figure credits](https://github.com/satellite-image-deep-learning/course/blob/main/images/image-registration/ATTRIBUTION.md).
+
+## References

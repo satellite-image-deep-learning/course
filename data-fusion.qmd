@@ -40,7 +40,7 @@ Pair by event and chip ID. Sorting two directories independently is risky. A sin
 3. **Time.** Inspect the [event metadata](https://storage.googleapis.com/sen1floods11/v1.1/Sen1Floods11_Metadata.geojson). Both Paraguay acquisitions are dated 31 October 2018. In Sri Lanka the optical observation was on 28 May 2017 and radar on 30 May. A shoreline can move in two days, even with perfect registration.
 4. **Coverage.** Require a usable label, finite radar values, valid optical measurements and a positive denominator for the water index below. Score every method on this same set of pixels.
 
-These files already share a grid. If yours differ, [align them to a reference grid](image-preprocessing.qmd#reference-grid) before stacking. Even on matching grids, a riverbank can move between acquisitions. Inspect stable features as well as the water itself.
+These files already share a grid. If yours differ, [align them to a reference grid](image-preprocessing.qmd#reference-grid) before stacking. Even on matching grids, a riverbank can move between acquisitions. Use [stable landmarks to check radar against optical imagery](image-registration.qmd#radar) before interpreting the water boundary.
 
 ### What went into the reference map?
 

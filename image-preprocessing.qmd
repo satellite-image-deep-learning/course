@@ -64,7 +64,7 @@ Choose the western window as the reference. In **Make a grid mismatch**, Rasteri
 
 The second result is a consistency check. We know the answer because we cut both windows from one scene. The remaining 2,400 pixels fall outside the comparison.
 
-**What if the coordinates themselves are wrong?** Inspect stable features such as road junctions in both images. If they disagree, you may need to estimate a shift from matching features or ground control points. Resampling onto a common grid relies on the supplied positions. The [change detection lab](change-detection.qmd) measures the effect of residual shifts, while the [fusion lab](data-fusion.qmd) checks grids supplied by the dataset.
+**What if the coordinates themselves are wrong?** Inspect stable features such as road junctions in both images. If they disagree, [estimate a correction from tie points](image-registration.qmd#tie-points). Resampling onto a common grid relies on the supplied positions. The [change detection lab](change-detection.qmd) measures the effect of residual shifts, while the [fusion lab](data-fusion.qmd) checks grids supplied by the dataset.
 
 ## What happens on a cloudy date? {#missing-dates}
 
@@ -116,7 +116,7 @@ The strip contains 24 × 200 = 4,800 pixels. All 35,200 labels inside the overla
 Only July is clear at that pixel by the cutoff. June 2020 lies in the future. Using it would leak information into a November forecast. Report the gap and the date of the last usable observation.
 :::
 
-Once you have aligned the inputs, keep the grid with the predictions. In [prediction and post-processing](prediction.qmd#export), you’ll use its transform to put field outlines back on the map.
+In [image registration](image-registration.qmd) you’ll measure the error left after aligning grids. Keep the reference grid with the predictions. In [prediction and post-processing](prediction.qmd#export), you’ll use its transform to put field outlines back on the map.
 
 For a worked example of finding matching aerial and satellite observations, [acquire a pair with rslearn](dataset-creation.qmd#acquire).
 

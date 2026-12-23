@@ -245,3 +245,9 @@ sr-seeds.csv
 /notebooks/aircraft-coco/
 /aircraft-coco.zip
 /notebooks/aircraft-coco.zip
+
+# Registration lab
+registration-rgb.tif
+registration-sar.tif
+registration-sar.tif.msk
+registration-figures/

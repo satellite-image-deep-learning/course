@@ -165,7 +165,7 @@ Keep the NAIP reference fixed and move the same OpenSR prediction to the right. 
 
 :::
 
-The reconstruction contains exactly the same features in every tab. A shift of just one output pixel costs 0.74 dB here. Check registration before attributing a score difference to the model.
+The reconstruction contains exactly the same features in every tab. A shift of just one output pixel costs 0.74 dB here. The [registration lab](image-registration.qmd#rgb) estimates a displacement on this same pair. Check alignment before attributing a score difference to the model.
 
 ## 3. Can we recover the original observation?
 
