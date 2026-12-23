@@ -38,8 +38,8 @@ def points(ax, locations):
 # Use the same reference window for both rows. Warp before cropping so the
 # corrected Sentinel-2 view can draw on pixels outside that window.
 crop = np.s_[172:348, 80:320]
-fig, axes = plt.subplots(2, 3, figsize=(12, 5.95), layout="constrained")
-for row, label, correction in zip(axes, ["Before", "After"], [identity, phase]):
+fig, axes = plt.subplots(2, 3, figsize=(12.7, 5.95), layout="constrained")
+for row, label, correction in zip(axes, ["Before\nRegistration", "After\nRegistration"], [identity, phase]):
     satellite = warp(mov, correction, ref)
     comparison = overlay(mov, ref, correction)
     for ax, image in zip(row, [ref, satellite, comparison]):
