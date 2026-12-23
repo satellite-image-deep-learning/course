@@ -1,6 +1,7 @@
 ---
 title: "Which buildings changed?"
 subtitle: "Compare two dates with TorchGeo, Lightning and LEVIR-CD"
+description: "Compare paired images with a shared network and measure how a small shift affects the change map."
 toc: true
 ---
 
@@ -160,11 +161,12 @@ For another area, check the projection, orientation, ground scale and acquisitio
 2. Repeat the alignment experiment with offsets of one and four working pixels. Exclude the same border from all comparisons. What happens to narrow buildings?
 3. A planner asks how many buildings were constructed last year. What information is missing?
 
-::: {.callout-tip collapse="true"}
-## Check your reasoning
+<details class="course-answer">
+<summary>Check your reasoning</summary>
 
 A shadow can change all three channels together. A shared encoder can use the surrounding texture and shape, but can still confuse shadows with structures. Thin objects lose a larger fraction of their overlap under a fixed displacement. A binary mask spanning several years cannot establish the year of construction, separate gains from losses or reliably count adjacent buildings. You would need closer dates, directional labels and a way to separate individual buildings.
-:::
+
+</details>
 
 ## Further reading and code
 

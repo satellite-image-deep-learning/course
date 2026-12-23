@@ -2,6 +2,7 @@
 title: "Where is the water when clouds hide the ground?"
 subtitle: "Sentinel-1 radar, VV and VH backscatter, and five ways to map water"
 aliases: [disaster-response.html, imaging-physics.html]
+description: "Read Sentinel-1 radar measurements and compare simple thresholds with learned water masks."
 toc: true
 ---
 
@@ -13,7 +14,7 @@ We'll use **synthetic aperture radar** (SAR) to map water during flood events. Y
 
 [Open the Sentinel-1 lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/sar.ipynb){.btn .btn-primary}
 
-Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Use a fresh GPU runtime if available. The shorter training schedule runs on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Each network trains for 12 epochs on 256 × 256 crops on GPU or six epochs on 128 × 128 crops on CPU. Allow 2 GB of disk space plus packages. The first run downloads about 734 MB of data and 47 MB of pretrained weights.
 
 ## What makes a pixel bright?
 
@@ -25,7 +26,7 @@ An optical sensor such as Sentinel-2 measures reflected sunlight. Sentinel-1 sen
 - **Vegetation** scatters energy among leaves, branches and stems. The returning wave can have a different polarisation.
 - **Double bounce** occurs when a pulse reflects off two surfaces, such as water and a wall or upright trunk. Flooding can increase the return.
 
-A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (*foreshortening*). On a steep slope the top can appear closer than the foot (*layover*). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. See [NASA's radar interpretation guide](https://airsar.jpl.nasa.gov/documents/genairsar/radar.html).
+A dark patch could also be a smooth dry surface or a radar shadow. A slope facing the sensor can look compressed (*foreshortening*). On a steep slope the top can appear closer than the foot (*layover*). Ground hidden behind a ridge gets no direct illumination. Moving the pixels onto a map cannot recover a missing echo. Compare the three slopes in [figure 11 of ESA’s SAR Basics tutorial](https://step.esa.int/docs/tutorials/S1TBX%20SAR%20Basics%20Tutorial.pdf#page=9).
 
 ## Read both letters
 
@@ -205,13 +206,14 @@ The exported sigmoid score has not been calibrated as a probability. It covers a
 
 A pixel has VV of −12 dB and VH of −18 dB. What is its linear VV/VH power ratio? Would either threshold predict water? What if both returns fell by 10 dB?
 
-::: {.callout-note collapse="true"}
-## Check the ratio and the decisions
+<details class="course-answer">
+<summary>Check the ratio and the decisions</summary>
 
 The difference is $-12 - (-18) = 6$ dB. The linear ratio is $10^{6/10} \approx 3.98$. Neither measurement is below its water cutoff.
 
 After the change, VV is −22 dB and VH is −28 dB. Both rules now predict water. The ratio is still 3.98. Relying on the ratio alone would discard the change in absolute brightness.
-:::
+
+</details>
 
 **Try it on validation.** Find a chip where the two thresholds disagree. Mark pixels where only one rule predicts water and inspect them alongside the reference. How many lie along banks? A third input channel containing VV minus VH would make the contrast explicit, but it carries no additional measurement.
 
@@ -222,13 +224,13 @@ Sen1Floods11's hand labels describe **water at the time of the event**. A perman
 ## Further reading
 
 - [Sen1Floods11 paper](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html) describes the hand and weak labels. We use only the hand-labelled splits.
-- [JRC global flood monitoring report](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119812/global_flood_monitoring.pdf) examines how wind, vegetation and imaging geometry complicate radar water mapping.
+- [Copernicus Global Flood Monitoring](https://global-flood.emergency.copernicus.eu/technical-information/glofas-gfm) explains why its Sentinel-1 flood maps include advisory flags for conditions such as wind, snow and dry soil.
 - [ETCI flood segmentation](https://github.com/sidgan/ETCI-2021-Competition-on-Flood-Detection) explores using model predictions to label extra training data. Consider which false positives could be reinforced.
 - [Flood-Mapping](https://github.com/taylor-millin-reade/Flood-Mapping) compares Sentinel-1, Sentinel-2 and a model with two encoders. Think about what optical evidence could resolve in a radar shadow and what happens under cloud.
 
 For a longer introduction to interpreting radar imagery, watch Iain Woodhouse on *Minds Behind Maps*.
 
-{{< video https://youtu.be/WaY8e7YqaWI >}}
+{{< video https://youtu.be/WaY8e7YqaWI title="Understanding radar with Iain Woodhouse on Minds Behind Maps" >}}
 
 ## Run notes and credits
 

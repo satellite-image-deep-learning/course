@@ -1,6 +1,7 @@
 ---
 title: "Can I search satellite images with words?"
 subtitle: "Vision-language models and image retrieval with CLIP and RemoteCLIP"
+description: "Describe a scene, compare CLIP and RemoteCLIP and check which results you’d keep."
 toc: true
 ---
 
@@ -150,8 +151,8 @@ For your own imagery, make three decisions before you scale up.
 
 Two searches of a tiny gallery each find both relevant images in the first four. Search A finds them at ranks 1 and 4. Search B finds them at ranks 2 and 3. Which would you prefer if you could open only one result? Which has higher AP?
 
-::: {.callout-note collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 Both have precision at four of $2/4$. Only A gives you a match on the first click.
 
@@ -159,7 +160,8 @@ Both have precision at four of $2/4$. Only A gives you a match on the first clic
 - B has AP $(1/2 + 2/3)/2 \approx 0.58$.
 
 A gives you the better first click even though you wait longer for its second match. If you needed both matches as soon as possible, B would finish first.
-:::
+
+</details>
 
 ## Further reading
 

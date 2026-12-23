@@ -1,6 +1,7 @@
 ---
 title: "How tall is the canopy?"
 subtitle: "Pixelwise regression with Open-Canopy, airborne lidar and a TorchGeo U-Net"
+description: "Predict a height in metres for every pixel and check the errors against airborne lidar."
 toc: true
 ---
 
@@ -12,7 +13,7 @@ In [semantic segmentation](segmentation.qmd) we assigned a category to each pixe
 
 [Open the canopy height lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/regression.ipynb){.btn .btn-primary}
 
-You'll need basic PyTorch and familiarity with U-Net. Select a fresh GPU runtime and run the cells in order. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.
+You'll need basic PyTorch and familiarity with U-Net. The U-Net trains for 16 epochs on 192 × 192 crops on GPU or eight epochs on 128 × 128 crops on CPU. Allow about 381 MB for data, 47 MB for encoder weights and extra time for package installation. Reserve 7 GB of disk space for the raster cache. The notebook fetches only the required byte ranges, so the cached files are incomplete outside the selected windows.
 
 ## How do we measure height from above?
 
@@ -118,8 +119,8 @@ Open `canopy-height.tif` and `canopy-residual.tif` together. Both preserve the S
 
 Four pixels have reference heights of 0, 20, 25 and missing. Predictions are 2, 17, 18 and 30 m. Calculate MAE, RMSE and bias. Which prediction contributes most to squared error?
 
-::: {.callout-note collapse="true"}
-## Check your calculation
+<details class="course-answer">
+<summary>Check your calculation</summary>
 
 Keep the genuine zero and drop the missing measurement. The residuals are $+2$, $-3$ and $-7$ m.
 
@@ -128,7 +129,8 @@ Keep the genuine zero and drop the missing measurement. The residuals are $+2$, 
 - Bias is $(2-3-7)/3 \approx -2.67$ m.
 
 The 25 m crown contributes 49 of the 62 square metres of squared error. Including the missing measurement as zero would invent a 30 m error.
-:::
+
+</details>
 
 **Try a registration error.** Shift the validation heights and masks two pixels east, a distance of 3 m. Drop the uncovered strip and compare the original and shifted errors on the same valid pixels. Look at forest edges first. Which changes more, a pixel inside a uniform field or one beside a tall crown?
 

@@ -2,6 +2,7 @@
 title: "How do I build a dataset I can trust?"
 subtitle: "Acquiring imagery with rslearn, annotating GeoTIFFs and testing new places and dates"
 aliases: [dataset-preparation.html]
+description: "Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates."
 toc: true
 ---
 
@@ -174,13 +175,14 @@ Finally, [estimate band means and standard deviations](image-preprocessing.qmd#n
 
 A customer who monitors the same six reservoirs asks you to expand to a new area next summer. Can you keep the 2022 images of San Luis in training? How many independent locations will your new test represent?
 
-::: {.callout-tip collapse="true"}
-## Check your reasoning
+<details class="course-answer">
+<summary>Check your reasoning</summary>
 
 The original request calls for the temporal split. The new request calls for the combined split. Training on San Luis in 2022 would make it a familiar site. Keep only the eight test chips from San Luis and Millerton in 2024.
 
 Those eight chips represent **two reservoirs**. If the decision affects a whole region, the next useful investment is to label more independent reservoirs. Cutting the same two images into smaller chips would increase the count without adding any sites.
-:::
+
+</details>
 
 Download `lake-training.zip` from the Colab Files panel. Open `target.tif` over `s2-20240612.tif` in RustGIS. Check the grey margin from the figure by toggling the mask, then inspect `example.json` and `split-plan.csv`. You should be able to identify the image behind each record and explain why each proposed chip belongs in its group.
 

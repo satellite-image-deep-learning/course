@@ -2,7 +2,7 @@
 
 Learn by answering practical questions with satellite and aerial imagery. Across 21 chapters and 23 runnable notebooks, you’ll train models, compare their predictions with independent observations where available and decide whether the result is useful for a mapping task.
 
-[Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Browse the notebooks](notebooks/)
+[Start with image classification](https://satellite-image-deep-learning.github.io/course/classification.html) · [Find a question in the course guide](https://satellite-image-deep-learning.github.io/course/#course-guide) · [Notebook setup and CPU timings](notebooks/README.md)
 
 | Chapters | What you’ll do | Concepts |
 |---|---|---|
@@ -25,6 +25,10 @@ For your own mapping project, start with [dataset creation](#run-the-dataset-cre
 
 Created by [Robin Cole](https://www.linkedin.com/in/robmarkcole/).
 
+## Reuse and attribution
+
+The [BSD 3-Clause licence](LICENSE) covers original course material and code. Datasets, imagery, weights and third-party code have their own terms, including some research-only or non-commercial restrictions. Read the chapter credits and [source notes](sources/README.md) before sharing outputs or reusing material.
+
 ## Contributing
 
 Found a mistake or a notebook that won’t run? [Search existing issues](https://github.com/satellite-image-deep-learning/course/issues) and add details to a matching report, or [open a new issue](https://github.com/satellite-image-deep-learning/course/issues/new). Include the chapter link and what you expected to happen. For notebook problems, include the failing cell, error message and runtime (Colab or local, CPU or GPU). Remove credentials and private data before sharing logs.
@@ -43,7 +47,7 @@ python3 tools/validate_course.py
 quarto preview
 ```
 
-The validator checks rendered pages, assets, local anchors, reading order, headings, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
+The validator checks rendered pages, sharing metadata, image and video descriptions, exercise controls, assets, local anchors, reading order, headings, citations and notebook links. It does not contact third-party sites. GitHub Actions validates the site on feature branches and pull requests. The separate Notebook runs workflow executes all labs when notebooks or that workflow change. It also supports manual runs. The publishing workflow checks the site again on main and deploys the rendered files to the root of gh-pages. Keep Pages configured for that branch. No custom domain is required.
 
 ## Run the classification labs
 
@@ -90,13 +94,13 @@ jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 not
 
 ## Run the rotated box lab
 
-Open [rotated-boxes.ipynb](notebooks/rotated-boxes.ipynb) in a fresh CPU runtime. It downloads about 135 MB of RF-DETR-Seg Nano weights and NAIP imagery, plus Python packages. You can run it independently of the Faster R-CNN lab.
+Open [rotated-boxes.ipynb](notebooks/rotated-boxes.ipynb) in a fresh CPU runtime. Compare a ship at Long Beach with aircraft at three airports. The lab downloads about 136 MB of RF-DETR-Seg Nano weights and NAIP imagery, plus Python packages. You can run it independently of the Faster R-CNN lab.
 
 ```sh
 jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1500 notebooks/rotated-boxes.ipynb
 ```
 
-The lab writes `hayward-rotated.png`. See the [run record](sources/README.md#rotated-box-evidence) and [imagery credits](images/dataset-creation/ATTRIBUTION.md).
+The lab writes `ship-rotated.png` and `hayward-rotated.png`. See the [run record](sources/README.md#rotated-box-evidence), [ship credits](images/object-detection/ATTRIBUTION.md) and [aircraft credits](images/dataset-creation/ATTRIBUTION.md).
 
 ## Run the field instance segmentation lab
 

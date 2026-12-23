@@ -18,12 +18,22 @@ bibliography: references.bib
 
 website:
   title: "Deep learning with satellite & aerial imagery"
+  site-url: https://satellite-image-deep-learning.github.io/course/
+  description: "Learn to classify land cover, map buildings and floods, and check predictions with 21 worked chapters and 23 runnable notebooks."
+  open-graph:
+    image: images/course-preview.jpg
+    image-alt: "Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach."
+  twitter-card:
+    card-style: summary_large_image
+    image: images/course-preview.jpg
+    image-alt: "Deep learning with satellite and aerial imagery. A rotated box follows a ship in Long Beach."
   page-navigation: true
   sidebar:
     collapse-level: 2
     style: "floating"
     search: true
     logo: "images/logo.png"
+    logo-alt: "Course home"
     contents:
       - text: "Welcome"
         href: index.qmd
@@ -89,7 +99,10 @@ format:
       - quarto
       - tools/lazy-media.lua
     css: styles.css
-    include-after-body: tools/theme-toggle.html
+    hide-description: true
+    include-after-body:
+      - tools/theme-toggle.html
+      - tools/scrollable-content.html
     grid:
       body-width: 1000px
       sidebar-width: 200px

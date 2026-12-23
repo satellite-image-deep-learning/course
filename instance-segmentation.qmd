@@ -1,6 +1,7 @@
 ---
 title: "Where does one field end and another begin?"
 subtitle: "Instance segmentation with Fields of The World, U-Net and watershed"
+description: "Separate touching fields with watershed and turn each field into a polygon."
 toc: true
 ---
 
@@ -12,7 +13,7 @@ In [semantic segmentation](segmentation.qmd), every field pixel can share a clas
 
 [Open the field lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/instance-segmentation.ipynb){.btn .btn-primary}
 
-Use a fresh GPU runtime if available. You should be comfortable with Python and image tensors. Allow 3 GB of disk plus Python packages. The Luxembourg archive is 669 MB and the pretrained encoder adds about 47 MB. There is a smaller CPU training path.
+Use a fresh GPU runtime if available. You should be comfortable with Python and image tensors. Allow 3 GB of disk plus Python packages. The Luxembourg archive is 669 MB and the pretrained encoder adds about 47 MB. On CPU you train on 160 × 160 crops from 320 tiles for eight epochs. On GPU you use all training tiles at 256 × 256 for 12 epochs.
 
 ## Two seasons, eight channels
 
@@ -51,7 +52,7 @@ Section 4 uses TorchGeo and Lightning to fine-tune a U-Net with a ResNet-18 enco
 
 On GPU, a batch of shape `[16, 8, 256, 256]` becomes `[16, 3, 256, 256]`. At every pixel, softmax converts three scores into probabilities for background, interior and boundary. Thin boundaries occupy few pixels, so the cross-entropy loss gives a boundary pixel four times the weight of an interior or background pixel.
 
-GPU training uses all training tiles for 12 epochs with mixed precision. CPU training uses the central 160 × 160 crop of 320 tiles for eight epochs. Both keep the epoch with the lowest validation loss and evaluate complete tiles. The notebook saves the network weights so you can make predictions without a Lightning trainer.
+The GPU run uses mixed precision. Both schedules keep the epoch with the lowest validation loss and evaluate complete tiles. The notebook saves the network weights so you can make predictions without a Lightning trainer.
 
 ## Turn probabilities into fields
 
@@ -78,13 +79,14 @@ A predicted field can have ID 7 while its reference has ID 139016. Comparing the
 
 For this lab a match requires intersection over union (IoU) **strictly greater than 0.50**. Each prediction and each reference can participate in at most one match. Two disjoint predictions cannot both cover more than half the same reference field.
 
-::: {.callout-tip collapse="true"}
-## Two equal fields merge into one perfect outline. What are the scores?
+<details class="course-answer">
+<summary>Two equal fields merge into one perfect outline. What are the scores?</summary>
 
 Suppose each reference field covers four pixels. The prediction covers all eight pixels in one region.
 
 **Field IoU** is 8 / 8 = 1 when we ignore IDs. The merged prediction overlaps each field by 4 / 8 = 0.50. Neither passes our strict threshold, so **instance F1** is zero. **Absolute count error** is |1 − 2| = 1. Try the matching checks in section 6.
-:::
+
+</details>
 
 ## What changed on the test tiles?
 

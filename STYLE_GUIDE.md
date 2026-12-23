@@ -11,7 +11,7 @@ Copy this outline into a root-level .qmd file. Replace the prompts with descript
 3. **Experiment.** Specify the split unit, possible leakage and a simple baseline before introducing the network.
 4. **Worked example.** Trace the tensor shapes and connect the explanation to a runnable notebook cell.
 5. **Evaluation.** Define each metric and interpret a concrete failure. Include a figure with useful alternative text and credit.
-6. **Exercise and answer.** Ask for a prediction or calculation. Provide a collapsible explanation that readers can check.
+6. **Exercise and answer.** Ask for a prediction or calculation. Use a native `<details class="course-answer">` with a short `<summary>` so readers can reveal the answer by keyboard. Leave blank lines around the Markdown body.
 7. **Further reading.** Annotate a small selection of primary sources and reference implementations. Describe any unresolved reproduction gaps.
 8. **Run notes and credits.** Identify the execution environment, review status, AI use and relevant licences. End with a References heading for Quarto.
 
@@ -19,6 +19,6 @@ Copy this outline into a root-level .qmd file. Replace the prompts with descript
 
 Keep paragraphs short. Explain abbreviations on first use. Show the numerator and denominator of an unfamiliar percentage. Use the same train, validation and test terminology across lessons. Check prose and figures against an actual run. Distinguish data observations from hypotheses about model behaviour.
 
-Use Markdown images and Quarto’s `{{< video >}}` shortcode for YouTube embeds. The HTML filter loads the first figure immediately and lets the browser load later figures and videos as readers approach them. Put the opening example first.
+Give each page a short `description` in the front matter for link previews. Give each figure meaningful `fig-alt` text and each video a descriptive `title`. Use Markdown images and Quarto’s `{{< video >}}` shortcode for YouTube embeds. The HTML filter loads the first figure immediately and lets the browser load later figures and videos as readers approach them. Put the opening example first.
 
 Keep chapter sources and editorial notes outside the rendered site. Register new chapters in _quarto.yml and use relative .qmd links so the site works under /course/.

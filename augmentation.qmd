@@ -1,6 +1,7 @@
 ---
 title: "Can we train a better model without collecting more labels?"
 subtitle: "Data augmentation for multispectral images and the maps we make from them"
+description: "Try five ways to train a water mapper and see what happens when a band goes missing or the river is in a new region."
 toc: true
 ---
 
@@ -12,7 +13,7 @@ You have a few hundred labelled satellite images and a request to map water afte
 
 [Open the augmentation lab in Colab](https://colab.research.google.com/github/satellite-image-deep-learning/course/blob/main/notebooks/augmentation.ipynb){.btn .btn-primary .mb-2}
 
-Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Use a fresh GPU runtime if available. Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the [data fusion lab’s](data-fusion.qmd) cache. CPU runs all five comparisons with a shorter training schedule.
+Start with basic PyTorch and [semantic segmentation](segmentation.qmd). Allow 2 GB of disk space plus packages. The lab downloads 1.02 GB of optical imagery and labels and about 47 MB of encoder weights. It can reuse the [data fusion lab’s](data-fusion.qmd) cache. All five runs use ten epochs on 192 × 192 crops on GPU or six epochs on 128 × 128 crops on CPU.
 
 ## What should move with the image? {#geometry}
 
@@ -194,13 +195,14 @@ The order of operations also matters when [combining predictions across tile edg
 
 A pixel has water probabilities 0.90, 0.42, 0.41 and 0.39 after you undo the four rotations. At a threshold of 0.5, would averaging probabilities and taking a majority vote give the same label? Would repeating the prediction on four copies of the original image give the same benefit?
 
-::: {.callout-note collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 The mean is 2.12 / 4 = 0.53, so the averaged prediction is water. Only one of the four views reaches 0.5. A majority vote would call it land. The average retains information about how confident the model was in each view.
 
 A deterministic model in evaluation mode gives the same prediction every time you pass it the unchanged input. Even with rotations, a perfectly equivariant model would give four identical maps after you undo the turns. In either case averaging cannot improve the decision.
-:::
+
+</details>
 
 ## Further reading
 

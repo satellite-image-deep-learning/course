@@ -1,6 +1,7 @@
 ---
 title: "How do I align two images of the same place?"
 subtitle: "Image registration across resolutions and sensors"
+description: "Match landmarks across resolutions and register radar to an RGB basemap. Check the remaining error in metres."
 toc: true
 ---
 
@@ -41,15 +42,16 @@ A **tie point** marks the same feature in two images. A ground control point lin
 
 Use **(x, y) = (column, row)**, with the first pixel centre at (0, 0). The moving image’s point 2 is at (214, 266). Its reference position is (190, 282). Subtract the moving coordinates from the reference coordinates. The correction is **24 pixels left and 16 down**. At 2.5 m per pixel that’s 60 m west and 40 m south on this north-up grid.
 
-::: {.callout-tip collapse="true"}
-## Pick your own points in QGIS
+<details class="course-answer">
+<summary>Pick your own points in QGIS</summary>
 
 1. Open the NAIP reference GeoTIFF from the lab’s `data/registration` directory. To practise on the deliberately shifted image, save it from Colab with `plt.imsave("moving.png", mov)` and download the PNG too.
 2. Choose **Layer → Georeferencer** and open the PNG. Use **Add Point** at a junction, then **From map canvas** to click its partner on the reference. Zoom in and repeat across the image. The reference TIFF includes the two-pixel border, so click the actual junctions.
 3. In **Transformation Settings** choose first-order polynomial (affine), the reference CRS, bilinear resampling and a new GeoTIFF. Start georeferencing. Toggle the result over the reference and inspect landmarks you left out.
 
 The [QGIS guide](https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/georeferencer.html) explains how to save points and review residuals.
-:::
+
+</details>
 
 ## How much can the image bend?
 
@@ -100,11 +102,12 @@ Random sample consensus (**RANSAC**) fits trial affine transformations from smal
 
 Recovering a planted shift to 20 cm on average **doesn’t establish 20 cm location accuracy**. The starting photographs could already have residual errors. Even a small shift can lower a [super-resolution score](super-resolution.qmd#what-if-the-images-are-slightly-misaligned) or create [false building changes](change-detection.qmd#stress-test-the-alignment).
 
-::: {.callout-tip collapse="true"}
-## What if one click is 60 pixels too far right?
+<details class="course-answer">
+<summary>What if one click is 60 pixels too far right?</summary>
 
 Predict which rows will change, then run the last notebook cell. Only the manual fit uses those six clicks. Its mean error rises from 0.54 to 19.81 pixels. The other methods never see the mistake.
-:::
+
+</details>
 
 The notebook now tries a learned RGB matcher. We’ll [return to experiment 4](#learned) alongside the learned radar matcher so you can compare which steps the networks replace.
 

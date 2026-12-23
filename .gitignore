@@ -234,6 +234,8 @@ sr-seeds.csv
 /notebooks/prediction.gpkg
 
 # Rotated box lab
+/ship-rotated.png
+/notebooks/ship-rotated.png
 /hayward-rotated.png
 /notebooks/hayward-rotated.png
 

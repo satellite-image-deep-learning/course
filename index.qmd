@@ -1,7 +1,12 @@
 ---
 title: "Deep learning with satellite and aerial imagery"
 pagetitle: "Welcome"
+open-graph:
+  title: "Deep learning with satellite and aerial imagery"
+twitter-card:
+  title: "Deep learning with satellite and aerial imagery"
 aliases: [welcome.html, introduction.html, mlops.html]
+description: "Train a land-cover classifier, map buildings and floods, and test which predictions you can trust in 21 worked chapters and 23 runnable notebooks."
 toc: false
 ---
 
@@ -11,11 +16,17 @@ toc: false
 
 ## How to use the course
 
-**Working through the course in order?** You’ll need basic Python and some familiarity with tensors. Start with a single land-cover label for each image. Then map individual building pixels and compare two dates to see which buildings changed. Later chapters build on these skills to follow crops through a season and combine radar and optical imagery.
+**Start with your first model.** If you know basic Python and tensors, [chapter 1](classification.qmd) takes you from an image to a land-cover label. The first lab runs on CPU with a 95 MB download and walks through a PyTorch training loop. Then [compare RGB with all 13 Sentinel-2 bands](classification.qmd#torchgeo) using TorchGeo and Lightning (2.07 GB).
 
-**Already have a project in mind?** The [final six chapters](#working-on-your-own-project) cover dataset design, image preprocessing, registration, augmentation, making a map and checking model confidence. Each chapter stands on its own, with a worked example, a notebook and an exercise.
+**Start with a map.** [Open the finished map in chapter 20](prediction.qmd#rustgis) and check whether a field stays intact across a tile boundary. To make the map yourself, run the lab on CPU with saved predictions (about 8 MB plus packages). You can skip training entirely.
 
-**Ready to experiment?** The [first lab](classification.qmd) walks through a plain PyTorch training loop on CPU with a 95 MB download. The [second lab](classification.qmd#torchgeo) introduces TorchGeo and Lightning and downloads 2.07 GB. You’ll compare RGB with all 13 Sentinel-2 bands on the same tiles. You can follow the figures and results without installing anything. Keep the [glossary](glossary.qmd) handy as you go.
+## Before you run a lab {#getting-started}
+
+You can follow the figures and results in your browser. To experiment, open the chapter’s notebook in a fresh Colab runtime, choose the suggested hardware and run the cells in order. Download any files you want to keep before ending the session.
+
+Allow extra disk space for packages and unpacked data. Results vary with hardware and training. Some GPU runs use more data. Check the chapter’s run notes when comparing your results. The [notebook guide](https://github.com/satellite-image-deep-learning/course/tree/main/notebooks#how-long-should-i-allow) lists measured CPU times including setup. Independent Colab checks are still pending.
+
+Use the [glossary](glossary.qmd) as you go, or jump to the [six steps for your own mapping project](uncertainty.qmd#project-checklist).
 
 ## Find a question {#course-guide}
 
@@ -27,14 +38,14 @@ toc: false
 
 ### Counting and measuring
 
-4. [**How many aircraft are parked here?**](object-detection.qmd) Avoid counting the same aircraft twice and see when a [rotated box](object-detection.qmd#rotated-boxes) helps.
+4. [**How many aircraft are parked here?**](object-detection.qmd) Avoid counting the same aircraft twice and compare [rotated boxes](object-detection.qmd#rotated-boxes) around a ship and a jet.
 5. [**Where does one field end and another begin?**](instance-segmentation.qmd) Separate touching fields with watershed and turn each field into a polygon.
 6. [**How tall is the canopy?**](regression.qmd) Predict a height in metres for every pixel and check the errors against airborne lidar.
 
 ### Time series and embeddings {#crops-through-time}
 
 7. [**Which crop is growing here?**](time-series.qmd) Compare a single summer image with a season of Sentinel-2 observations to see when the extra dates help.
-8. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and test how accuracy changes as you collect more labels.
+8. [**How many labelled fields do we need?**](foundation-models.qmd) Reuse features from the OlmoEarth foundation model and measure how macro F1 changes as you collect more labels.
 9. [**Which fields should we label next?**](active-learning.qmd) Spend the same survey budget four ways, then export ten fields for review in RustGIS.
 10. [**Can I search satellite images with words?**](vision-language-models.qmd) Describe a scene, compare CLIP and RemoteCLIP and check which results you’d keep.
 
@@ -51,7 +62,7 @@ toc: false
 
 ### Working on your own project {#working-on-your-own-project}
 
-Follow the six labs from collecting data to checking which predictions need a second look.
+These six labs use different datasets. Apply the same questions to one map of your own.
 
 16. [**How do I build a dataset I can trust?**](dataset-creation.qmd) Acquire satellite and aerial imagery, label water or aircraft in RustGIS and compare ways to hold out places and dates.
 17. [**Can I stack these images?**](image-preprocessing.qmd) Align two windows on a common grid, normalise the bands and handle missing dates in a Sentinel-2 time series.

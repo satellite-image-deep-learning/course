@@ -1,6 +1,7 @@
 ---
 title: "Which fields should we label next?"
 subtitle: "Active learning with Sentinel-2, PASTIS100 and OlmoEarth"
+description: "Spend the same survey budget four ways, then export ten fields for review in RustGIS."
 toc: true
 ---
 
@@ -155,13 +156,14 @@ In **Recover the image grid**, we transform the corners back to the tile’s nat
 
 Suppose reaching a patch costs 20 minutes and checking a field takes five minutes. A team can spend four hours on the first round. Which of the entropy and hybrid batches in the map fits? How would you change the comparison?
 
-::: {.callout-note collapse="true"}
-## Check your answer
+<details class="course-answer">
+<summary>Check your answer</summary>
 
 The entropy batch takes $8 \times 20 + 10 \times 5 = 210$ minutes. The hybrid takes $10 \times 20 + 10 \times 5 = 250$ minutes, ten minutes beyond the allowance.
 
 We compared the two strategies at equal numbers of labels. For a four-hour survey, stop each policy at 240 minutes and plot validation macro F1 against time. Reordering a route may help if travel times vary. Under our simple assumption, you must visit fewer places or inspect fewer fields.
-:::
+
+</details>
 
 ## Further reading
 

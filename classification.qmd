@@ -2,6 +2,7 @@
 title: "What kind of land does this image show?"
 subtitle: "Classify EuroSAT tiles with PyTorch, then compare RGB and multispectral inputs"
 aliases: [hyperspectral.html]
+description: "Train a classifier on EuroSAT and use a confusion matrix to see which land-cover classes it mixes up."
 toc: true
 ---
 
@@ -9,7 +10,7 @@ A motorway runs diagonally across a field. Most pixels show vegetation. If you h
 
 That choice matters before you write any code. A transport planner searching for roads and an ecologist measuring grassland could want different answers from the same pixels. In this lesson the dataset supplies one label per tile, and we train a model to predict that label.
 
-Start with the manual PyTorch loop or jump to [example 2, comparing RGB and multispectral imagery](#torchgeo).
+New to satellite imagery? [Read the tile in four steps](#reading-a-tile). If you already know the PyTorch training loop, jump to [the multispectral comparison](#torchgeo).
 
 ## Example 1. Train a CNN in plain PyTorch
 
@@ -26,6 +27,13 @@ The [EuroSAT dataset](https://github.com/phelber/EuroSAT) contains 27,000 Sentin
 ![One training tile from each class. Cover the labels and see which pairs you find hardest to separate.](images/classification/tiles.png){fig-alt="Ten labelled EuroSAT examples covering crops, forest, vegetation, highway, industry, pasture, homes and water."}
 
 Look for the regular outlines of fields and the fine texture of rooftops. **Forest** describes a type of cover. **Industrial** describes how an area is used. The latter can require clues from several objects and their surroundings. A single roof may tell you very little.
+
+### Read the tile in four steps {#reading-a-tile}
+
+1. **Check the scale.** The visible Sentinel-2 bands sample the ground every 10 m. A 64-pixel side spans about 640 m. A narrow road may share a pixel with grass.
+2. **Check the bands.** Red, green and blue describe visible colour. Near-infrared can help distinguish vegetation, but you cannot recover that measurement from this JPEG.
+3. **Check the date.** The same field can look green in spring and bare after harvest. Consult the source metadata before interpreting colour as a permanent difference.
+4. **Check the neighbours.** Nearby tiles can include the same road or field. A random split may make a model look better than it will in a new region. See [how to hold out places and dates](dataset-creation.qmd#splits).
 
 ### Decide how to test the model
 
@@ -121,11 +129,12 @@ Look at the highway on the right. The road occupies a narrow strip, and averagin
 2. A colleague wants to use this classifier to find every highway tile. Calculate Highway recall from the figure. Would you deploy it?
 3. Why save weights as training progresses instead of keeping the last epoch?
 
-::: {.callout-tip collapse="true"}
-## Check your reasoning
+<details class="course-answer">
+<summary>Check your reasoning</summary>
 
 The Highway row has 11 correct predictions out of 30. At 36.7% recall this model misses 19 highways. It would be a poor choice for finding every road. For the epoch comparison, decide on a validation metric first and save the best weights using that metric. Use fresh held-out examples for a new final assessment if previous test results guided your changes.
-:::
+
+</details>
 
 ## Example 2. Does colour tell the whole story? {#torchgeo}
 
@@ -133,7 +142,7 @@ The Highway row has 11 correct predictions out of 30. At 36.7% recall this model
 
 The first CNN confused crops and other vegetation. Would information beyond visible light help? Before you run this experiment, pick two classes you expect to benefit and write down why.
 
-Select a GPU runtime in Colab if available. [TorchGeo](https://github.com/torchgeo/torchgeo) downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.
+Choose a CPU to compare RGB and all 13 bands once with seed 42, or a GPU to repeat the comparison with three seeds. [TorchGeo](https://github.com/torchgeo/torchgeo) downloads the full multispectral archive (2.07 GB). Allow 3 GB for data. Only the 1,500 selected TIFFs are extracted, and their tensors stay in memory so the next epoch can reuse them.
 
 The two examples now use **exactly the same tile IDs and split assignments**. The notebook reconstructs the first lab's CSV from the TIFF filenames and checks its SHA-256 digest. This guards against accidentally placing a training tile into the test set. Each class contributes 100 training tiles, 20 validation tiles and 30 test tiles.
 
