@@ -80,6 +80,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -353,7 +382,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Crops through time</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Time series and embeddings</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
@@ -374,6 +403,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">9. Active learning</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vision-language-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Vision-language models</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -385,13 +420,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./sar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Radar (SAR)</span></a>
+ <span class="menu-text">11. Radar (SAR)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./data-fusion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. Data fusion</span></a>
+ <span class="menu-text">12. Data fusion</span></a>
   </div>
 </li>
       </ul>
@@ -405,13 +440,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./clouds.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. Clouds and shadows</span></a>
+ <span class="menu-text">13. Clouds and shadows</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./super-resolution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. Super-resolution</span></a>
+ <span class="menu-text">14. Super-resolution</span></a>
   </div>
 </li>
       </ul>
@@ -425,31 +460,31 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dataset-creation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Dataset creation</span></a>
+ <span class="menu-text">15. Dataset creation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-preprocessing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Image preprocessing</span></a>
+ <span class="menu-text">16. Image preprocessing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./image-registration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Image registration</span></a>
+ <span class="menu-text">17. Image registration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./augmentation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Data augmentation</span></a>
+ <span class="menu-text">18. Data augmentation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Prediction and post-processing</span></a>
+ <span class="menu-text">19. Prediction and post-processing</span></a>
   </div>
 </li>
       </ul>
@@ -473,7 +508,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#imagery-and-evaluation" id="toc-imagery-and-evaluation" class="nav-link active" data-scroll-target="#imagery-and-evaluation">Imagery and evaluation</a></li>
   <li><a href="#from-images-to-maps" id="toc-from-images-to-maps" class="nav-link" data-scroll-target="#from-images-to-maps">From images to maps</a></li>
   <li><a href="#counting-and-measuring" id="toc-counting-and-measuring" class="nav-link" data-scroll-target="#counting-and-measuring">Counting and measuring</a></li>
-  <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Crops through time</a></li>
+  <li><a href="#crops-through-time" id="toc-crops-through-time" class="nav-link" data-scroll-target="#crops-through-time">Time series and embeddings</a></li>
   <li><a href="#radar-and-optical-imagery" id="toc-radar-and-optical-imagery" class="nav-link" data-scroll-target="#radar-and-optical-imagery">Radar and optical imagery</a></li>
   <li><a href="#image-quality" id="toc-image-quality" class="nav-link" data-scroll-target="#image-quality">Image quality</a></li>
   <li><a href="#working-on-your-own-project" id="toc-working-on-your-own-project" class="nav-link" data-scroll-target="#working-on-your-own-project">Working on your own project</a>
@@ -575,7 +610,7 @@ ul.task-list li input[type="checkbox"] {
 <p>A signed difference between an estimate and a reference. In the canopy lesson we use prediction minus reference, so a negative value means the estimate is too low.</p>
 </section>
 <section id="crops-through-time" class="level2">
-<h2 class="anchored" data-anchor-id="crops-through-time">Crops through time</h2>
+<h2 class="anchored" data-anchor-id="crops-through-time">Time series and embeddings</h2>
 <p><strong>Phenology</strong></p>
 <p>The timing of seasonal events such as emergence, flowering and leaf loss. A satellite time series can reveal changes in vegetation associated with these events.</p>
 <p><strong>Normalised difference vegetation index (NDVI)</strong></p>
@@ -598,6 +633,14 @@ ul.task-list li input[type="checkbox"] {
 <p>A measure of how spread out a model’s class probabilities are. A near tie among several crops has higher entropy than a prediction concentrated on one crop. A confident mistake can have low entropy.</p>
 <p><strong>Acquisition strategy</strong></p>
 <p>The rule for choosing examples from an unlabelled pool. A diversity strategy can favour a field whose embedding is far from all the embeddings already selected.</p>
+<p><strong>Vision-language model</strong></p>
+<p>A model that connects images and text. In the <a href="./vision-language-models.html">image search lab</a>, CLIP represents a phrase and a satellite image as vectors in a shared space.</p>
+<p><strong>Text-to-image retrieval</strong></p>
+<p>Ranking existing images by how well they match a written query. A search for “a river” returns a shortlist of tiles. You still have to check whether the feature is present.</p>
+<p><strong>Precision at k</strong></p>
+<p>The fraction of the first <span class="math inline">\(k\)</span> results that are relevant. If six of the first ten match the request, precision at ten is 0.6.</p>
+<p><strong>Average precision (retrieval)</strong></p>
+<p>Average the precision at each rank where a relevant item appears, using the full list. Moving a relevant image nearer the top can improve this score even when the same ten images are on the first page.</p>
 </section>
 <section id="radar-and-optical-imagery" class="level2">
 <h2 class="anchored" data-anchor-id="radar-and-optical-imagery">Radar and optical imagery</h2>
@@ -1230,8 +1273,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./prediction.html" class="pagination-link" aria-label="18. Prediction and post-processing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">18. Prediction and post-processing</span>
+      <a href="./prediction.html" class="pagination-link" aria-label="19. Prediction and post-processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">19. Prediction and post-processing</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
